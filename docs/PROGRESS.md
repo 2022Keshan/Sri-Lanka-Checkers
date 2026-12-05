@@ -25,6 +25,8 @@ Updated: M1 complete
 | Tests | `npm test -- --ci` | 2 suites, 4 tests, all pass |
 | Bundle | `npx expo export --platform android` | Success, 1125 modules, 2.4 MB bundle |
 | Config | `npx expo-doctor` | 20/20 checks pass |
+| CI-equivalent clean install | `npm ci` then typecheck, lint, test | Pass (workflow commands verified locally) |
+| Remote CI | GitHub Actions run on `main` | **Not started** — GitHub account locked for billing; see Risks |
 | Device | Expo Go smoke test | Not run — no device or emulator here |
 
 ## Delivered
@@ -53,7 +55,7 @@ Updated: M1 complete
 |---|---|
 | Rules unresolved | Open — gates M3 |
 | No device/emulator on this machine | Open — manual Expo Go check pending; emulator recommended before M4 |
-| GitHub Actions not yet observed | Open — workflow committed; first run result to be checked after push |
+| GitHub Actions blocked | **Open** — the run was not started: account locked due to a billing issue. The same commands pass locally from a clean `npm ci`. Unblock in GitHub billing settings to get remote CI. |
 | Android package id `lk.slcheckers.app` | Provisional until the first build |
 
 ## Next actions

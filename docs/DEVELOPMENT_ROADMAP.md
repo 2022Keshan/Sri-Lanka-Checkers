@@ -41,7 +41,7 @@ Tasks:
 
 Acceptance: `npm test`, `npm run lint`, `npx tsc --noEmit` pass; app opens to an empty home screen on an Android device or emulator; CI green.
 
-**Verified:** typecheck, lint, tests, Android bundle and 20/20 `expo-doctor` checks pass locally. Device check and remote CI result still open.
+**Verified:** typecheck, lint, tests, Android bundle and 20/20 `expo-doctor` checks pass locally; the same commands pass after a clean `npm ci`. Device check and remote CI result still open (GitHub Actions blocked by an account billing lock).
 
 ## M2 — Rules approval
 
