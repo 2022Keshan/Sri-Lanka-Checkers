@@ -12,7 +12,8 @@ Updated: milestone M0
 | Blocking item | Rule confirmation (M2 questionnaire) |
 | Gameplay code | None, by design |
 | App scaffold | Not created yet |
-| Git | Repository initialised; docs committed |
+| Git | Local `main` synced with GitHub `origin/main` |
+| Remote | https://github.com/2022Keshan/Sri-Lanka-Checkers (public, created empty) |
 
 ## Completed
 
@@ -35,6 +36,14 @@ Updated: milestone M0
 
 ## Next actions
 
-1. User reviews and approves `docs/PROJECT_ARCHITECTURE.md`.
-2. Start M1 scaffold.
-3. Schedule the rules questionnaire (M2) in parallel with M1.
+1. User approves the M1 implementation plan and confirms the Android package id.
+2. User decides how the on-device smoke test will run (Expo Go on their phone, or an emulator installed here).
+3. Start M1 scaffold.
+4. Schedule the rules questionnaire (M2) in parallel with M1.
+
+## Repository history
+
+| Date | Event |
+|---|---|
+| M0 | Local repo initialised; docs committed |
+| M0 close | GitHub remote `origin` connected; `main` pushed and tracking `origin/main` |
