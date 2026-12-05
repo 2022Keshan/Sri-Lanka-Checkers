@@ -14,6 +14,7 @@ Architecture decision records. Format: context, decision, consequences, status. 
 | ADR-008 | No gameplay code before rules approval | Accepted |
 | ADR-009 | No backend in v1 | Accepted |
 | ADR-010 | Tap-to-select interaction for v1 | Accepted |
+| ADR-011 | Expo SDK 58 toolchain and test stack | Accepted |
 
 ---
 
@@ -114,6 +115,30 @@ Architecture decision records. Format: context, decision, consequences, status. 
 **Decision.** Tap a piece, then tap a destination square. Legal destinations are shown as dots, captures highlighted. Drag support may follow in M5.
 
 **Consequences.** Simpler, more accessible, works on any screen size. Slightly less tactile.
+
+---
+
+## ADR-011 — Expo SDK 58 toolchain and test stack
+
+**Context.** M1 needed exact, compatible versions before installing. Expo's own engine range, peer dependencies and test tooling had to agree.
+
+**Decision.** Pin the stack below, verified against the npm registry and `expo-doctor` on 2026-12-05.
+
+| Package | Version | Note |
+|---|---|---|
+| expo | 58.1.1 | SDK 58; engine range allows Node `^24.3.0`, so Node 24.14 needs no downgrade |
+| react / react-native | 19.3.0 / 0.88.1 | Expo SDK 58 pair |
+| expo-router | 58.0.34 | File-based routing; entry `expo-router/entry` |
+| react-dom | 19.3.0 | Required by Expo Router's web-only Radix peers; installed to keep npm resolution honest |
+| jest / jest-expo | 30.5.2 / 58.0.16 | Two projects: node for core, RN preset for UI |
+| @testing-library/react-native | 14.1.1 | `render()` is async in v14; tests must `await` it |
+| test-renderer | 1.3.2 | RNTL 14 peer; replaces deprecated React Test Renderer |
+| typescript | 6.0.3 | `baseUrl` is deprecated; path targets use `./` instead |
+| eslint | 9.39.5 | Flat config via `eslint-config-expo/flat`; ESLint 10 not adopted yet |
+
+**Consequences.** No Node downgrade needed. `src/core` tests run under plain Node with a Babel TS transform and cannot resolve React Native, so the isolation rule is real rather than convention. Branded splash assets wait for `expo-splash-screen` in M5 because SDK 58 removed the top-level `splash` key. ESLint 9 is EOL upstream; revisit when the Expo preset supports ESLint 10.
+
+---
 
 ## Open decisions
 

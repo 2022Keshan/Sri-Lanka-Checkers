@@ -1,7 +1,7 @@
 # Development Roadmap
 
-Status: proposed
-Current milestone: **M0 — Architecture**
+Status: in progress
+Current milestone: **M1 complete — next is M2**
 
 Each milestone is small enough to review in one pass and ends with something demonstrable. No milestone starts before the previous one is accepted.
 
@@ -26,6 +26,8 @@ Acceptance: architect's proposal approved by the user; open rule questions ackno
 
 ## M1 — Project scaffold
 
+**Status: complete (2026-12-05).** Delivered with Expo SDK 58; see `PROGRESS.md` for check results and deviations (react-dom peer, test-renderer, splash deferred).
+
 Tasks:
 
 1. `create-expo-app` with the TypeScript template; strip demo screens.
@@ -38,6 +40,8 @@ Tasks:
 8. First commit on `main`; `develop` branch created.
 
 Acceptance: `npm test`, `npm run lint`, `npx tsc --noEmit` pass; app opens to an empty home screen on an Android device or emulator; CI green.
+
+**Verified:** typecheck, lint, tests, Android bundle and 20/20 `expo-doctor` checks pass locally. Device check and remote CI result still open.
 
 ## M2 — Rules approval
 

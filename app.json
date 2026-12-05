@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Sri Lanka Checkers",
+    "slug": "sri-lanka-checkers",
+    "scheme": "slcheckers",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "lk.slcheckers.app",
+      "buildNumber": "1"
+    },
+    "android": {
+      "package": "lk.slcheckers.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#0B0F14",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "tsconfigPaths": true
+    }
+  }
+}

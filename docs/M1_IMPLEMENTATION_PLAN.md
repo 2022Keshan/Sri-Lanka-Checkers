@@ -1,7 +1,19 @@
 # M1 — Technical Scaffold: Implementation Plan
 
-Status: **awaiting approval** (no environment changes made)
+Status: **implemented** — see the result section below
 Prepared: after M0 sign-off
+
+## Implementation result (2026-12-05)
+
+All steps executed. Deviations and actual check output are recorded in `docs/PROGRESS.md`. Summary:
+
+- Expo SDK 58.1.1, React 19.3.0, React Native 0.88.1, TypeScript 6.0.3.
+- `react-dom` 19.3.0 added: Expo Router's web-only Radix peers require it for npm resolution.
+- `test-renderer` 1.3.2 used instead of the deprecated React Test Renderer (RNTL 14 peer).
+- Zustand not installed, per the approved adjustment; it arrives in M4.
+- Splash config removed from `app.json`: SDK 58 moved it to the `expo-splash-screen` plugin, deferred to M5.
+- Typecheck, lint, tests (4/4), Android export bundle and 20/20 `expo-doctor` checks pass locally.
+- Device smoke test and remote CI run remain open.
 
 ## 1. Environment audit (executed, read-only)
 

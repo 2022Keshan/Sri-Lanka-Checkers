@@ -1,24 +1,45 @@
+# dependencies
 node_modules/
+
+# Expo
 .expo/
 dist/
 web-build/
-*.log
-npm-debug.*
-yarn-debug.*
-yarn-error.*
-.DS_Store
-.env
-.env.*
-!.env.example
+expo-env.d.ts
+.metro-health-check*
+
+# Native build output
+/android
+/ios
+
+# Secrets and signing material
 *.jks
 *.p8
 *.p12
 *.key
 *.mobileprovision
+*.pem
+
+# environment
+.env
+.env.*
+!.env.example
+
+# debug
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# editor / OS
+.DS_Store
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# tests and typescript
 coverage/
+*.tsbuildinfo
 
 # OpenBot runtime tooling
 .agents/
