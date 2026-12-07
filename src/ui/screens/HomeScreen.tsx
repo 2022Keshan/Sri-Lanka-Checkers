@@ -1,9 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { RULE_SET_VERSION } from '@core/rules';
 import { colors, radius, spacing, typography } from '@theme/index';
 
-export const RULES_STATUS_LABEL = 'Rules pending approval';
+export const RULES_STATUS_LABEL = `Rules approved - v${RULE_SET_VERSION}`;
 
 /**
  * Placeholder home screen for M1.
@@ -36,7 +37,7 @@ export default function HomeScreen() {
             <Text style={styles.buttonText}>New Game</Text>
           </View>
           <Text style={styles.hint}>
-            Gameplay is blocked until the Sri Lankan rule set is confirmed.
+            Board and gameplay arrive in the next milestone.
           </Text>
         </View>
 

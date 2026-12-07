@@ -1,6 +1,6 @@
 # src/core
 
-Pure game engine. **No gameplay exists yet** - this folder is intentionally empty of logic until `docs/GAME_RULES.md` is approved (milestone M2/M3).
+Pure game engine. **No gameplay logic exists yet** — `rules.ts` holds the approved, frozen `RuleSet` (v1.0.0, `docs/GAME_RULES.md`); move generation and game rules arrive with milestone M3.
 
 ## Boundary rules
 

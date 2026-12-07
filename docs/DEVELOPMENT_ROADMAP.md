@@ -1,7 +1,7 @@
 # Development Roadmap
 
 Status: in progress
-Current milestone: **M1 complete — next is M2**
+Current milestone: **M2 complete - M3 next, awaiting go-ahead**
 
 Each milestone is small enough to review in one pass and ends with something demonstrable. No milestone starts before the previous one is accepted.
 
@@ -43,7 +43,9 @@ Acceptance: `npm test`, `npm run lint`, `npx tsc --noEmit` pass; app opens to an
 
 **Verified:** typecheck, lint, tests, Android bundle and 20/20 `expo-doctor` checks pass locally; the same commands pass after a clean `npm ci`. Device check **passed** on 2026-12-07 (Expo Go on an Android phone, placeholder home screen rendered). Remote CI still open: GitHub Actions is blocked by an account billing lock, not by code.
 
-## M2 — Rules approval
+## M2 - Rules approval
+
+**Status: complete (2026-12-07).** Rules v1.0.0 approved; `DEFAULT_RULES` frozen in `src/core/rules.ts`.
 
 Tasks:
 
@@ -54,6 +56,8 @@ Tasks:
 5. Add the rules version number to the app config and RuleSet.
 
 Acceptance: `GAME_RULES.md` marked `APPROVED`, checklist complete. **This is the gate for all gameplay code.**
+
+Delivered: 21 approved rules, 16 logged decisions, 7 resolved cross-rule interactions, typed `RuleSet` v1.0.0, ADR-012 and ADR-013, rules version in `app.json`. Checks: typecheck, lint and 14 tests pass; `expo-doctor` 20/20. Remote CI still blocked by the GitHub billing lock.
 
 ## M3 — Core engine
 

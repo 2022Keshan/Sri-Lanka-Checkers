@@ -65,7 +65,7 @@ npm run test:ui
 
 1. Install **Expo Go** on an Android phone.
 2. Run `npm start` on this machine and scan the QR code with the phone on the same network.
-3. Expect the placeholder home screen: title, "12 x 12 - offline two-player", a "Rules pending approval" badge and a disabled "New Game" button.
+3. Expect the placeholder home screen: title, "12 x 12 - offline two-player", a "Rules approved - v1.0.0" badge and a disabled "New Game" button.
 
 This manual device check is required for each UI milestone; Android SDK/emulator is not installed on the current machine.
 

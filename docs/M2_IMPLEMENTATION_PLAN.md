@@ -1,10 +1,11 @@
 # M2 Implementation Plan — Rules Approval
 
-Status: **In progress — questionnaire issued, awaiting answers**
+Status: **Complete (2026-12-07)** — rules v1.0.0 approved, `DEFAULT_RULES` frozen
 Owner: Project Architect
 Started: 2026-12-07
+Completed: 2026-12-07
 Depends on: M1 (scaffold accepted, device verified 2026-12-07)
-Blocks: M3 (core engine)
+Unblocks: M3 (core engine; not started)
 
 ## 1. Objective
 
@@ -85,13 +86,13 @@ Each question is phrased with options and one recommendation, so answers can be 
 
 ## 7. Acceptance criteria
 
-- [ ] All 16 questions answered or explicitly deferred with a default recorded as provisional
-- [ ] `GAME_RULES.md` status `APPROVED`, version incremented
-- [ ] Every approved rule cites the user and a date
-- [ ] `DEFAULT_RULES` matches the approved rules exactly, and a test asserts the constants
-- [ ] No 10×10 reference remains in current documents (historical M0/M1 plans may keep theirs as records)
-- [ ] Typecheck, lint and tests still pass
-- [ ] M2 completion report written with actual command output
+- [x] All 16 questions answered or explicitly deferred with a default recorded as provisional
+- [x] `GAME_RULES.md` status `APPROVED`, version incremented
+- [x] Every approved rule cites the user and a date
+- [x] `DEFAULT_RULES` matches the approved rules exactly, and a test asserts the constants
+- [x] No 10×10 reference remains in current documents (historical M0/M1 plans may keep theirs as records)
+- [x] Typecheck, lint and tests still pass
+- [x] M2 completion report written with actual command output
 
 ## 8. Risks
 
@@ -106,3 +107,15 @@ Each question is phrased with options and one recommendation, so answers can be 
 ## 9. Release gate
 
 Unchanged in principle, updated in number: the app must not ship with unapproved rules, and `DEFAULT_RULES.boardSize` must be 12 in any release build after M2.
+
+## 10. Outcome
+
+| Item | Result |
+|---|---|
+| Identity | Modern family variant of Sri Lankan Dām; deliberate departures from Parker documented |
+| Rules | 21 approved rules, 16 logged decisions, 7 cross-rule interactions resolved |
+| Code | `src/core/rules.ts`: typed `RuleSet`, frozen `DEFAULT_RULES`, version `1.0.0`, no logic |
+| Config | `app.json` `extra.rulesVersion = 1.0.0`, `extra.boardSize = 12` |
+| Checks | Typecheck pass, lint 0 problems, 3 suites / 14 tests pass, `expo-doctor` 20/20 |
+| Outstanding | Remote CI blocked by the GitHub account billing lock |
+| Next | M3 core engine, only after the user's go-ahead |

@@ -47,7 +47,7 @@ Pure functions and immutable data. No timers, no randomness at module level, no 
 |---|---|
 | `types.ts` | `Color`, `PieceKind`, `Square`, `Move`, `GameState`, `RuleSet` |
 | `board.ts` | Board creation, indexing, cloning, square arithmetic |
-| `rules.ts` | `RuleSet` type + the single `DEFAULT_RULES` object (currently provisional) |
+| `rules.ts` | `RuleSet` type + the single `DEFAULT_RULES` object (approved v1.0.0) |
 | `movegen.ts` | Pseudo-legal moves, capture paths, mandatory-capture filtering |
 | `validation.ts` | Legality checks, apply-move guards |
 | `apply.ts` | Applies a move, handles captures and promotion, returns a new state |
@@ -64,10 +64,10 @@ Pure functions and immutable data. No timers, no randomness at module level, no 
 
 ### 2.2 Board model
 
-- 10×10 grid, index `0..99` with `index = row * 10 + col`.
-- Squares use algebraic names: columns `a`–`j`, rows `1`–`10` (e.g. `c3`). Orientation of ranks (which side counts as rank 1) is a display concern fixed once in the rules document.
-- Playable squares are the dark squares — 50 of them. Colour parity is derived, never stored.
-- Board is a flat `readonly number[]` of length 100 with piece codes (`0` empty, plus codes for light/dark man/king). Flat arrays are cheap to clone at this size and trivially serialisable.
+- 12×12 grid, index `0..143` with `index = row * 12 + col`.
+- Squares use algebraic names: columns `a`-`l`, rows `1`-`12` (e.g. `c3`). Orientation of ranks (which side counts as rank 1) is a display concern fixed once in the rules document.
+- Playable squares are the dark squares - 72 of them. Colour parity is derived, never stored.
+- Board is a flat `readonly number[]` of length 144 with piece codes (`0` empty, plus codes for light/dark man/king). Flat arrays are cheap to clone at this size and trivially serialisable.
 
 ### 2.3 `src/state` — session layer
 
@@ -131,7 +131,7 @@ Engine tests use notation-based fixtures (ASCII board snippets) so rule reviewer
 
 ## 7. Performance notes
 
-A 10×10 board with ≤40 pieces is small. Move generation can be brute force; no bitboards, no WebAssembly, no worker threads in v1. Memoised per-position legal moves are enough. Revisit only if move ordering for AI becomes a bottleneck.
+A 12×12 board with 60 pieces is still small for move generation. It can be brute force; no bitboards, no WebAssembly, no worker threads in v1. Memoised per-position legal moves are enough. Revisit only if move ordering for AI becomes a bottleneck.
 
 ## 8. Risks
 

@@ -1,234 +1,171 @@
 # Game Rules — Sri Lankan Dam (12×12)
 
-Status: **DRAFT — awaiting user sign-off**
-Rules owner: the user (or a nominated experienced player)
-Rules version: `0.3-draft` (2026-12-07)
-Supersedes: `0.1-draft` (10×10 provisional baseline) and the 10×10 project configuration in the M0 documents.
+Status: **APPROVED**
+Rules version: `1.0.0` (approved 2026-12-07)
+Rules owner: the user
+Supersedes: `0.1-draft` (10×10 provisional baseline) and `0.3-draft` (questionnaire)
+Implementation gate: M3 may start against these rules.
 
-No rule in this file may be implemented until section 5 says APPROVED. Unanswered questions are listed in section 3; nothing is filled in silently.
+## 1. What this game is
 
-## 1. Confirmed requirements
+This is a **modern family variant** of Sri Lankan traditional Dām, played on 12×12 squares with 30 pieces per player. It is inspired by the traditional game and keeps its board, material, flying Kings and compulsory capture, but it is **not** a reproduction of the rules recorded by H. Parker in 1909.
 
-Source for every rule in this section: **the user, 2026-12-07** (message "M2 – Rules Questionnaire"). These are authoritative for this project. Public descriptions are used only to cross-check and to expose gaps, never to override the user.
+| Rule | Parker's Dām (1909) | This game (approved v1.0.0) |
+|---|---|---|
+| Board, material | 12×12, 30 each, five rows | Same |
+| Men step | Forward **and backward** | **Forward only** |
+| Men capture | Backward capture not excluded | Forward **and backward** |
+| Compulsory capture | Yes | Yes |
+| Longest capture required | No | No |
+| Chain completed in one turn | Yes | Yes |
+| Promotion mid-chain | Not stated | No |
+| King movement | Flying | Flying |
+| King multi-capture | Along one diagonal, may turn at the board edge | **Free to turn after every jump** |
 
-| ID | Rule | Source | Status |
-|---|---|---|---|
-| C1 | The board is 12×12 squares (144 total). Only one square colour is playable. | User | Confirmed |
-| C2 | Each player starts with 30 pieces. | User | Confirmed |
-| C3 | Pieces occupy the first five rows on each player's side; the two middle rows start empty. Total 60 pieces. | User | Confirmed |
-| C4 | The setup is symmetric for both players. | User | Confirmed |
-| C5 | Ordinary pieces move diagonally one square at a time, towards the opponent's side, onto an empty playable square. A piece may not land on an occupied square. | User | Confirmed |
-| C6 | A capture is made by jumping diagonally over an adjacent enemy piece, landing on the empty square immediately beyond; the jumped piece is removed. | User | Confirmed |
-| C7 | An ordinary piece that reaches the opponent's final row becomes a King (Dama, දාමා). | User | Confirmed |
-| C8 | A King moves any distance along a diagonal, and can capture at a distance. | User | Confirmed |
-| C9 | Kings must be visually distinguishable from ordinary pieces. | User | Confirmed |
-| C10 | A player wins when all the opponent's pieces have been captured. | User | Confirmed |
-| C11 | The game is offline two-player, alternating turns, on one device. | User + M0 | Confirmed |
+Both variants share compulsory capture and free choice of chain. The two deliberate departures are forward-only men and free-turning Kings. The app, the store listing and the in-app rules screen must describe the game as a modern variant; they must not claim to reproduce Parker's rules exactly.
 
-Note on C1: some sources say play is on the *white* squares, others the *dark* squares. This is a naming convention, not a geometry difference — playable squares are every other square on the board. The user's requirement is to render them dark (C1 rendering note). See Q15.
+## 2. Approved rules
 
-## 2. Identity conflict that must be decided first
+Every rule below is confirmed by the user on 2026-12-07 and is implemented by the matching value in `DEFAULT_RULES` (`src/core/rules.ts`, version `1.0.0`).
 
-Two different games are documented under a Sri Lankan name. The user's confirmed requirements match neither exactly.
+### Board and setup
 
-| Aspect | "Sri Lankan Dām" (Parker, *Ancient Ceylon*, 1909, p. 584; transcribed by Ludii) | "Sri Lankan / Canadian checkers" (12×12, International rules) | This project's confirmed requirements |
-|---|---|---|---|
-| Board | 12×12, 30 each, five rows | 12×12, 30 each, five rows | 12×12, 30 each, five rows |
-| Ordinary move | Diagonally **forward or backward** | Diagonally forward only | **Forward only** |
-| Capture direction | Not stated explicitly | Forward and backward | Not stated |
-| Compulsory capture | Yes (secondary sources) | Yes | Not stated |
-| Must take the longest chain | **No** (per Mats Winther's summary) | **Yes** | Not stated |
-| King | Flying; multiple captures along the same diagonal, may turn at the board edge onto the crossing diagonal | Flying; may change direction freely between jumps | Flying; unrestricted direction |
-| Promotion during a chain | Not stated | No mid-jump promotion | Not stated |
+> **R1** — The board is 12×12 squares (144 total), with 72 playable squares. Playable squares are the dark squares. *Confirmed by: user, 2026-12-07. (Q15 A)*
 
-Consequence: the combination "forward-only men + no maximum-capture rule + free-turning king" is a **modern or family variant**, not the 1909 game. That is a legitimate choice for an app, but it must be recorded as such, and the in-app rules screen must not claim historical authenticity it does not have.
+> **R2** — Each player starts with 30 ordinary pieces, placed on the five rows nearest that player. The two middle rows are empty, for 60 pieces in total. The setup is symmetric. *Confirmed by: user, 2026-12-07.*
 
-## 3. Open decisions (blocking)
+> **R3** — Algebraic notation is used for squares and move records. *Confirmed by: user, 2026-12-07 (M0 decision, retained).*
 
-Each answer goes into section 5 with a source and a date.
+### Ordinary pieces
 
-### Q1 — Which game is this? (the identity decision)
+> **R4** — An ordinary piece moves one square diagonally forward onto an empty playable square. It may not move backwards and may not land on an occupied square. *Confirmed by: user, 2026-12-07. (Q1 B)*
 
-- **A. Documented Dām (Parker 1909):** men move forward *and* backward; capture compulsory; longest chain *not* required; king captures along one diagonal and may turn only at the board edge.
-- **B. Your confirmed spec (forward-only men), with policy choices below.** This is the project baseline unless you say otherwise.
-- **C. Canadian-style:** forward-only men, compulsory maximum capture, free-turning flying kings.
+> **R5** — An ordinary piece captures by jumping an adjacent enemy piece diagonally, forwards or backwards, and landing on the empty square immediately beyond. *Confirmed by: user, 2026-12-07. (Q5 A)*
 
-Recommendation: **B**, recorded as "Sri Lanka Checkers — modern family variant", because it is what you specified and C is a different, well-known game. Choosing A would require changing C5.
+> **R6** — Capturing is compulsory: if any legal capture exists, the player must play a capture. *Confirmed by: user, 2026-12-07. (Q2 A)*
 
-### Q2 — Are captures compulsory?
+> **R7** — When several capture sequences exist, any of them may be played. There is no maximum-capture or majority rule. *Confirmed by: user, 2026-12-07. (Q3 A)*
 
-Options: (a) yes, a capture must be taken when one exists; (b) no, any legal move may be played; (c) compulsory only for men, optional for kings (rare).
+> **R8** — A capture sequence must be continued until no further capture is available with the same piece. The player may not stop early. *Confirmed by: user, 2026-12-07. (Q4 A)*
 
-Impact: decides whether move generation filters or merely flags captures. Affects every fixture.
+> **R9** — Captured pieces are removed at the end of the sequence. No piece may be jumped twice in one sequence. *Confirmed by: user, 2026-12-07. (Q8 A)*
 
-Recommendation: **yes**. Both documented variants are compulsory, and every local player will expect it.
+### Promotion — Dama (දාමා)
 
-### Q3 — When several captures exist, must the maximum be taken?
+> **R10** — An ordinary piece promotes to a King only if it **ends its turn** on the opponent's last row. A piece that reaches the last row in the middle of a capture sequence does not promote; it continues the sequence as an ordinary piece, and promotes only if the sequence ends on that row. *Confirmed by: user, 2026-12-07. (Q6 A)*
 
-Options: (a) any capture is allowed (no majority rule); (b) the sequence capturing the most pieces must be played; (c) the player must capture with the piece that has the longest chain, even on a tie of length.
+> **R11** — A King is visually distinct from an ordinary piece. *Confirmed by: user, 2026-12-07.*
 
-Impact: filter in move generation, plus a UI hint. Changes legal-move sets and therefore tests and future AI.
+### Kings
 
-Recommendation: **a (any)** for the documented Dām and for B; note that this is the single largest difference from International/Canadian play. If your players insist on "take the most", choose **b**.
+> **R12** — A King moves any number of empty squares along a diagonal. *Confirmed by: user, 2026-12-07. (Q1 B, C8)*
 
-### Q4 — Must a capture chain continue until no further capture is possible?
+> **R13** — A King captures an enemy piece at any distance along a diagonal, landing on any empty square beyond it. *Confirmed by: user, 2026-12-07. (Q9 A)*
 
-Options: (a) yes, a turn = the whole chain, and the player cannot stop early; (b) the player may stop after any jump.
+> **R14** — A King may change direction after every jump, capturing along any diagonal. Its whole sequence is one turn, subject to R6 and R8. *Confirmed by: user, 2026-12-07. (Q7 B)*
 
-Impact: turn model and animation sequencing.
+### Endings
 
-Recommendation: **a**. This is universal in the family and matches C6.
+> **R15** — A player loses when they have no pieces left, or when they have no legal move on their turn (blockade). *Confirmed by: user, 2026-12-07. (Q10 A)*
 
-### Q5 — May ordinary pieces capture backwards?
+> **R16** — The game is drawn when 25 consecutive moves by each side (50 plies) contain no capture and no move by an ordinary piece. King moves do not reset this counter. *Confirmed by: user, 2026-12-07. (Q11 A)*
 
-Options: (a) yes, forward and backward, even though men only step forward; (b) no, capture only forwards.
+> **R17** — The game is drawn immediately when both players have only Kings left (King versus King). *Confirmed by: user, 2026-12-07. (Q11 C)*
 
-Impact: move generation only for captures.
+> **R18** — Threefold repetition is not a draw in v1. There is no clock or move limit. *Confirmed by: user, 2026-12-07. (Q11 B and Q16 rejected/deferred)*
 
-Recommendation: **a**, as both documented variants allow it and it is the commonly expected rule. If you want strict symmetry with C5, choose **b**.
+### Play conventions
 
-### Q6 — What happens when a man reaches the promotion row in the middle of a chain?
+> **R19** — The player at the bottom of the screen, playing the ivory pieces, moves first. The board is oriented with the main diagonal running from bottom-right to top-left. *Confirmed by: user, 2026-12-07. (Q12 A + C)*
 
-Options: (a) it is not promoted mid-chain; it finishes the chain as a man, and promotes only if it ends its turn on the last row; (b) it promotes immediately and continues the chain as a King; (c) it promotes and the turn ends immediately.
+> **R20** — Illegal moves are never offered as legal destinations. Tapping an illegal square explains the reason briefly, for example "capture is compulsory". *Confirmed by: user, 2026-12-07. (Q13 A)*
 
-Impact: promotion logic inside apply-move, and the hardest class of engine test.
+> **R21** — Undo is unlimited in local two-player play, one move at a time. *Confirmed by: user, 2026-12-07. (Q14 A)*
 
-Recommendation: **a** (Canadian/International behaviour), because (b) makes chain resolution and move selection significantly more complex and is a rarer local rule.
+## 3. Consistency review
 
-### Q7 — How do Kings capture multiple pieces?
+No contradiction remains between movement, capture, promotion and King rules. The interactions that needed an explicit answer:
 
-Options: (a) along one diagonal per turn, but may turn onto the crossing diagonal when a capture lands it on the board edge (Parker's rule); (b) freely, changing direction after every jump.
+| Interaction | Resolution |
+|---|---|
+| Men move forward only (R4) but may capture backwards (R5) | Deliberate, not a contradiction: stepping and capturing are separate rules. A backward capture is legal even though a backward step is not. |
+| Chain must continue (R8) with no mid-chain promotion (R10) | Reaching the last row mid-chain neither promotes nor ends the turn. The piece keeps capturing as an ordinary piece; promotion applies only to the square where the turn ends. |
+| Capture compulsory (R6) with free choice of chain (R7) | The player must capture, but may choose any available sequence, including a shorter one. |
+| Blockade loss (R15) with compulsory capture (R6) | A player with no capture and no quiet move loses. Having a capture available always means having a legal move. |
+| Quiet-move draw (R16) with compulsory capture (R6) | A capture always resets the counter, so a position with a capture cannot count as quiet. |
+| King vs King draw (R17) with quiet-move draw (R16) | R17 is immediate and takes precedence; R16 never needs to run once both sides have only Kings. |
+| Free-turning Kings (R14) with no piece jumped twice (R9) | A King may pass over the same empty squares repeatedly, but each captured piece leaves the board at sequence end and cannot be counted twice. |
 
-Impact: King jump graph.
+## 4. Deferred rules (not in v1)
 
-Recommendation: **b** for simplicity and because you specified unrestricted flying kings; **a** only if you want the 1909 rule.
-
-### Q8 — May the same enemy piece be jumped twice in one chain?
-
-Options: (a) no, a piece is captured once and removed at the end of the chain; (b) yes, it stays on the board until the chain ends and may be jumped again.
-
-Impact: capture validation and removal timing.
-
-Recommendation: **a**. All sources agree; (b) is effectively a bug in most implementations.
-
-### Q9 — May a flying King land anywhere beyond the captured piece?
-
-Options: (a) any empty square beyond it on the same diagonal; (b) only the first empty square (short king landing).
-
-Impact: King move generation.
-
-Recommendation: **a**, as you specified and as both variants play.
-
-### Q10 — Besides capturing everything, does a player lose when they have no legal move?
-
-Options: (a) loss on no pieces **or** no legal move (blockade); (b) loss only when no pieces remain; a blocked player passes or the game is a draw; (c) draw on blockade.
-
-Impact: status logic; without an answer the app can reach a state with no legal move and no result.
-
-Recommendation: **a**. The user's own note asks for this clarification; Parker is silent on it, so this is a deliberate project decision.
-
-### Q11 — Draw conditions
-
-Options (pick any):
-- (a) N consecutive moves by each side with no capture and no man move → draw. Proposed **N = 25** (i.e. 50 plies), the International/Canadian standard; Ceylon Chat uses 50 moves (100 plies).
-- (b) threefold repetition of the same position with the same side to move → draw.
-- (c) King versus King only → draw after a set number of moves, or immediately.
-- (d) no draw rule at all: play continues until a win.
-
-Impact: status logic plus a position-history store; (b) needs hashing in v1.
-
-Recommendation: **a (N = 25 moves each) plus (c) immediate draw for King vs King**, and defer (b) to v1.1 unless you ask for it. A no-draw game on a 12×12 board can run very long.
-
-### Q12 — Who moves first, and how is the board oriented?
-
-Options for first move: (a) the player at the bottom (ivory/white) moves first; (b) black moves first.
-
-Options for orientation: (c) main diagonal runs bottom-right to top-left (the mirrored "Sri Lankan" board); (d) bottom-left to top-right (the common International/Canadian orientation).
-
-Impact: initial state, notation, starting-layout parity.
-
-Recommendation: **a + c**, matching the Sri Lankan mirrored board and the common local convention that the bottom player opens.
-
-### Q13 — Are illegal moves blocked silently or explained?
-
-Options: (a) illegal destinations never highlight, and a tap on one shows a short reason ("capture is compulsory"); (b) block silently; (c) allow the move and warn.
-
-Impact: UI only, but it shapes the accessibility labels.
-
-Recommendation: **a**.
-
-### Q14 — Is undo allowed in local two-player?
-
-Options: (a) yes, unlimited, one step at a time; (b) yes, but only the last move and only before the turn passes; (c) no.
-
-Impact: state history in M4/M5, not the engine core.
-
-Recommendation: **a**. It costs little and hot-seat players expect it.
-
-### Q15 — Which colour should the playable squares be drawn?
-
-Options: (a) dark squares playable, as you specified; (b) light squares playable, to match Parker's wording.
-
-Impact: rendering only; geometry is identical. The choice only flips which squares carry pieces.
-
-Recommendation: **a**. Keep the user's requirement and note the naming difference in the rules screen.
-
-### Q16 — Is there a move or clock limit in casual play?
-
-Options: (a) none; (b) optional per-move timer; (c) optional total clock.
-
-Recommendation: **a** for v1. A clock is a M5+ feature and needs no rule decision now.
-
-## 4. Provisional assumptions (planning only — not approved, not implemented)
-
-These exist so the engine design in M3 can be estimated. They are what the code will do **if** the matching question is answered with the recommendation.
-
-- Board 12×12, playable squares dark, 30 men each on five rows (C1–C4).
-- Men step forward; capture forward and backward; capture compulsory; any maximal-or-not chain allowed (Q2 a, Q3 a, Q5 a).
-- A chain must be completed in one turn (Q4 a).
-- No promotion mid-chain; promotion only when the turn ends on the last row (Q6 a).
-- Flying Kings: move any distance, capture at distance, land anywhere beyond, may change direction freely between jumps, no piece jumped twice (Q7 b, Q8 a, Q9 a).
-- Loss on all pieces captured or no legal move (Q10 a).
-- Draw: 25 moves each without capture or man move; King vs King immediate draw (Q11 a + c).
-- Bottom player opens; main diagonal bottom-right to top-left (Q12 a + c).
-- Illegal moves explained, not silent (Q13 a); undo enabled (Q14 a); no clock (Q16 a).
-
-## 5. Approved rules
-
-_Empty. Filled in only from confirmed answers, each with a source and date._
-
-Format:
-
-> **R1** — Statement. *Confirmed by: name, date.*
-
-## 6. Decision log
-
-| Date | Question | Decision | Decided by |
-|---|---|---|---|
-| 2026-12-07 | C1–C11 | 12×12, 30 pieces, five rows, flying Kings, win by capture | User |
-| 2026-12-07 | Q1–Q16 | Pending | — |
+| Item | Decision | Revisit |
+|---|---|---|
+| Threefold repetition draw | Not implemented; requires position hashing | v1.1 |
+| Optional rule variants in-app | Not shipped; one approved rule set only | Post-v1 (ADR-010 explicitly keeps a single rule set) |
+| Clock or per-move timer | None | M5 at the earliest |
+| Draws on material other than King vs King | Not defined | v1.1 |
+| Historical Parker mode | Not shipped | Only if requested; it would be a separate `RuleSet` |
+
+## 5. Decision log
+
+| Date | Q | Decision |
+|---|---|---|
+| 2026-12-07 | Q1 | B — modern family variant; men move forward only |
+| 2026-12-07 | Q2 | A — captures compulsory |
+| 2026-12-07 | Q3 | A — any capture sequence allowed, no maximum |
+| 2026-12-07 | Q4 | A — chain must be completed |
+| 2026-12-07 | Q5 | A — men capture backwards and forwards |
+| 2026-12-07 | Q6 | A — no promotion mid-chain; promotion on turn end only |
+| 2026-12-07 | Q7 | B — Kings may change direction between jumps |
+| 2026-12-07 | Q8 | A — a piece may not be jumped twice |
+| 2026-12-07 | Q9 | A — flying King lands anywhere beyond the captured piece |
+| 2026-12-07 | Q10 | A — loss on no pieces or no legal move |
+| 2026-12-07 | Q11 | A + C — 25 quiet moves per side; immediate King vs King draw |
+| 2026-12-07 | Q12 | A + C — bottom player first; main diagonal bottom-right to top-left |
+| 2026-12-07 | Q13 | A — illegal moves explained |
+| 2026-12-07 | Q14 | A — unlimited undo |
+| 2026-12-07 | Q15 | A — dark squares playable |
+| 2026-12-07 | Q16 | A — no clock or move limit |
+
+## 6. Traceability
+
+| Question | Rule | `DEFAULT_RULES` field |
+|---|---|---|
+| Q1 | R4, R12 | `pieces.menMoveBackwards`, `kings.flying` |
+| Q2 | R6 | `captures.compulsory` |
+| Q3 | R7 | `captures.longestChainRequired` |
+| Q4 | R8 | `captures.chainMustContinue` |
+| Q5 | R5 | `pieces.menCaptureBackwards` |
+| Q6 | R10 | `promotion.promotesDuringChain`, `promotion.requiresTurnEndOnLastRow` |
+| Q7 | R14 | `kings.mayChangeDirectionBetweenJumps` |
+| Q8 | R9 | `captures.samePieceMayBeJumpedTwice`, `captures.removeCapturedAtEndOfChain` |
+| Q9 | R13 | `kings.landsAnywhereBeyondCapture` |
+| Q10 | R15 | `endings.lossWhenNoPieces`, `endings.lossWhenNoLegalMove` |
+| Q11 | R16, R17, R18 | `endings.drawAfterQuietMovesPerSide`, `endings.immediateKingVsKingDraw`, `endings.threefoldRepetitionDraw` |
+| Q12 | R19 | `interaction.firstMove`, `interaction.boardOrientation` |
+| Q13 | R20 | `interaction.explainIllegalMoves` |
+| Q14 | R21 | `interaction.undo` |
+| Q15 | R1 | `board.playableSquareColour` |
+| Q16 | R18 | `interaction.clock` |
 
 ## 7. Sign-off checklist
 
-Before M3 begins:
+- [x] Q1–Q16 answered
+- [x] Every answer recorded with a source and date
+- [x] No contradiction between sections 2, 3 and 4
+- [x] Header status `APPROVED`, version `1.0.0`
+- [x] `DEFAULT_RULES` matches section 2 exactly, with a test asserting each value
+- [x] Rules screen text plan matches section 2 (screen arrives with M4)
+- [x] Release-config gate checks `boardSize === 12` and `version === 1.0.0`
 
-- [ ] Q1–Q16 answered
-- [ ] Every answer recorded in section 5 with a source
-- [ ] No contradiction between sections 1, 4 and 5
-- [ ] Header status changed to `APPROVED`
-- [ ] `DEFAULT_RULES` in `src/core` matches section 5 exactly
-- [ ] Engine fixtures derived from section 5, not from section 4
-- [ ] In-app Rules screen text matches section 5
-- [ ] Rules version incremented and shown in the app
-- [ ] Release-config gate updated for 12×12
+Signed off by the user, 2026-12-07, answering the 16-question questionnaire.
 
 ## 8. Sources
 
 | Source | Used for | Reliability |
 |---|---|---|
-| User, 2026-12-07 | Authoritative requirements C1–C11, answers to Q1–Q16 | Authoritative for this project |
-| H. Parker, *Ancient Ceylon* (1909), p. 584–585; rules transcribed in the Ludii Portal entry "Dam (Sri Lanka)" — https://ludii.games/variantDetails.php?keyword=Dam&variant=163 | Board, 30 pieces, backward men, King behaviour, edge-turn capture | Primary historical source; silent on draws and stalemate |
-| Mats Winther, "International / Polish Checkers Variants" — https://mats-winther.github.io/bg/checkersvariants.htm | Compulsory capture; longest chain not mandatory; white squares | Secondary summary; consistent with Parker |
-| Edgepedia, "Draughts (12×12)" — https://edgepedia.org/draughts-12x12 | Canadian/International comparison, draw and stalemate conventions | Tertiary compilation; useful only for the Canadian contrast |
-| Ceylon Chat "Dam" — https://ceylonchat.com/games/dam | Modern local casual app: 8×8/10×10, maximum capture | **Not authoritative** for traditional rules; shows that popular local digital versions differ |
-| Local players / club | Final arbitration where sources disagree | Not yet consulted |
+| User, 2026-12-07 | Authoritative for every approved rule R1–R21 | Authoritative for this project |
+| H. Parker, *Ancient Ceylon* (1909), p. 584–585; transcribed in Ludii Portal, "Dam (Sri Lanka)" — https://ludii.games/variantDetails.php?keyword=Dam&variant=163 | Historical comparison: backward men, King edge-turn, compulsory capture | Primary historical source; silent on draws and stalemate |
+| Mats Winther, "International / Polish Checkers Variants" — https://mats-winther.github.io/bg/checkersvariants.htm | Historical comparison: no maximum-capture rule; capture compulsory | Secondary summary, consistent with Parker |
+| Edgepedia, "Draughts (12×12)" — https://edgepedia.org/draughts-12x12 | Canadian/International contrast | Tertiary compilation; contrast only |
+| Ceylon Chat "Dam" — https://ceylonchat.com/games/dam | Modern local casual app, maximum-capture variant | **Not authoritative** for traditional rules |

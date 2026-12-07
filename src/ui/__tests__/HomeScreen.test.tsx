@@ -10,13 +10,13 @@ describe('HomeScreen', () => {
     expect(screen.getByText('12 x 12 - offline two-player')).toBeOnTheScreen();
   });
 
-  it('states that rules are not approved yet', async () => {
+  it('states that the approved rule set is in force', async () => {
     await render(<HomeScreen />);
 
     expect(screen.getByText(RULES_STATUS_LABEL)).toBeOnTheScreen();
   });
 
-  it('keeps New Game disabled while rules are pending', async () => {
+  it('keeps New Game disabled until gameplay exists', async () => {
     await render(<HomeScreen />);
 
     expect(screen.getByRole('button', { name: 'New Game' })).toBeDisabled();

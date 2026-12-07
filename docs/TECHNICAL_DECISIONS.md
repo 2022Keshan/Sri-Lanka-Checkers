@@ -148,18 +148,32 @@ Architecture decision records. Format: context, decision, consequences, status. 
 
 1. The board is 12×12 (144 squares, 72 playable). Each player has 30 pieces on their first five rows; two middle rows start empty.
 2. This supersedes every 10×10 statement in `README.md`, `docs/PROJECT_ARCHITECTURE.md`, `docs/DEVELOPMENT_ROADMAP.md` and the M0 configuration. Historical M0/M1 plans keep their original text as a record.
-3. The variant identity is an open M2 decision (Q1 in `GAME_RULES.md`). Documented Dām (Parker 1909) lets men move backwards and does not require the longest capture; the user's spec is forward-only. Until answered, the app describes itself as "Sri Lankan Dam" with rules pending, and makes no historical-authenticity claim.
+3. The variant identity was resolved in M2 (ADR-013). Documented Dām (Parker 1909) lets men move backwards and does not require the longest capture; the user's spec is forward-only. Until that decision the app makes no historical-authenticity claim; see ADR-013.
 4. `DEFAULT_RULES.boardSize` will be 12, and the release-config gate checks it.
 
 **Consequences.** No engine rewrite, because none was written. 12×12 raises the playable-square count to 72 and lengthens the longest diagonal to 12, which matters for flying-King move generation in M3 and for board layout in M4 (must fit a phone screen at 12 columns). The 10×10 references in current documents must be swept in M2.
 
 
+## ADR-013 — Approved rule set v1.0.0
+
+**Context.** The user answered the 16-question questionnaire on 2026-12-07. The answers fix the game's identity and every rule that affects move generation, promotion, endings and interaction. M3 cannot start without a frozen, versioned rule set.
+
+**Decision.**
+
+1. `docs/GAME_RULES.md` version `1.0.0` is approved and is the single source of truth.
+2. `src/core/rules.ts` holds the typed `RuleSet` and the frozen `DEFAULT_RULES` object, with `RULE_SET_VERSION = '1.0.0'`. It contains configuration only, no logic.
+3. The game is a **modern family variant** of Sri Lankan Dām: 12×12, 30 pieces, forward-only men that capture in both directions, compulsory capture with free choice of sequence, no mid-chain promotion, flying Kings that may turn after every jump, loss on no pieces or no moves, draw after 25 quiet moves per side or on King versus King.
+4. Deliberate departures from Parker's 1909 rules are documented in `GAME_RULES.md` sections 1 and 4, and must be stated in the app's rules screen and store listing. The app must not claim historical reproduction.
+5. There is one rule set per build. The configuration object exists to keep rules in one place and to allow a future second `RuleSet`, not to ship variant selection in v1.
+
+**Consequences.** The engine must read rules from the object it is given, never from literals, so a later `RuleSet` can be added without touching algorithms. Any rule change requires a version bump plus a `GAME_RULES.md` update in the same commit. `app.json` carries `extra.rulesVersion` and `extra.boardSize` so release builds can be gated on the approved rule set.
+
 ## Open decisions
 
 | Topic | Needed by |
 |---|---|
-| Whether the app ships with optional rule variants | M2 |
 | Board colour theme and piece style | M4 |
 | Sound library | M5 |
-| Undo policy in hot-seat play | M2 (Q14) |
 | Whether iOS ships at v1.0 | M1 |
+
+Resolved in M2: optional rule variants (no, single rule set), undo policy (unlimited, one move at a time), draw rules, and the variant identity.

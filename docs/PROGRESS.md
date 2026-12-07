@@ -1,20 +1,20 @@
 # Development Progress Report
 
-Updated: 2026-12-07 — M2 rules questionnaire issued
+Updated: 2026-12-07 — M2 complete
 
 ## Status
 
 | Item | State |
 |---|---|
-| Overall phase | Rules approval (M2) |
-| Current milestone | M2 — Rules approval: **in progress**, questionnaire awaited |
-| Next milestone | M3 — Core engine (blocked until rules are signed off) |
-| Blocking item | Answers to Q1–Q16 in `GAME_RULES.md` |
+| Overall phase | Rules approved; engine not started |
+| Current milestone | M2 — Rules approval: **complete** |
+| Next milestone | M3 — Core engine (not started; awaits go-ahead) |
+| Blocking item | None. M3 starts when you say so |
 | Gameplay code | None, by design |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
 | Android device check | **Passed, 2026-12-07** — Expo Go on the user's Android phone |
-| Board size | **12×12, 30 pieces** (user decision, supersedes the 10×10 M0 config) |
-| Git | `main` and remote synced; M1 committed |
+| Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
+| Git | `main` and remote synced |
 
 ## M1 results (actual command output)
 
@@ -54,24 +54,55 @@ Updated: 2026-12-07 — M2 rules questionnaire issued
 
 | Risk | Status |
 |---|---|
-| Rules unresolved | Open - Q1-Q16 awaiting answers; gates M3 |
+| Rules unresolved | **Closed** - approved as `GAME_RULES.md` v1.0.0 on 2026-12-07 |
 | No emulator on this machine | Open - device checks run through Expo Go on the user's phone; emulator recommended before M4 |
 | GitHub Actions blocked | **Open** - the run was not started: account locked due to a billing issue. The same commands pass locally from a clean `npm ci`. Unblock in GitHub billing settings to get remote CI. |
 | Android package id `lk.slcheckers.app` | Provisional until the first build |
 
 ## Next actions
 
-1. User answers Q1-Q16 in `GAME_RULES.md`.
-2. Freeze answers, draft `DEFAULT_RULES` values and ADR-012.
-3. Approve `GAME_RULES.md` and produce the M2 completion report.
-4. Start M3 engine work once M2 is signed off.
-5. Re-run CI after the GitHub billing lock clears.
+1. Await the go-ahead for M3 (core engine, pure functions only).
+2. Re-run CI after the GitHub billing lock clears.
+3. Keep the in-app rules screen text aligned with `GAME_RULES.md` v1.0.0 when it is built in M4.
 
-## M2 progress
+## M2 results
+
+| Check | Command | Result |
+|---|---|---|
+| Typecheck | `npm run typecheck` | Pass, 0 errors |
+| Lint | `npm run lint` | Pass, 0 problems |
+| Tests | `npm test -- --ci` | 3 suites, 14 tests, all pass |
+| Config | `npx expo config --type public` | `extra.rulesVersion` 1.0.0, `extra.boardSize` 12 |
+| Expo health | `npx expo-doctor` | 20/20 checks pass |
+| Remote CI | GitHub Actions | Not run - account billing lock remains (no code cause) |
+| Device | Expo Go | Passed in M1, placeholder screen; not re-run for this text-only change |
+
+### Deliverables
+
+| Item | State |
+|---|---|
+| `GAME_RULES.md` v1.0.0 | Approved; 21 rules; 16 decisions logged; variant distinction documented |
+| `DEFAULT_RULES` | `src/core/rules.ts`, frozen, typed, version 1.0.0; 10 tests assert it |
+| ADR-012 / ADR-013 | 12×12 board; approved rule set and variant identity |
+| `app.json` | `extra.rulesVersion` and `extra.boardSize` for release gating |
+| Consistency review | 7 cross-rule interactions resolved explicitly in `GAME_RULES.md` section 3 |
+
+### Acceptance criteria
+
+- [x] All 16 questions answered
+- [x] Every rule cites the user and a date
+- [x] `GAME_RULES.md` status APPROVED, version 1.0.0
+- [x] `DEFAULT_RULES` matches the approved rules, guarded by tests
+- [x] No 10×10 reference in current documents (historical M0/M1 plans kept as records)
+- [x] Typecheck, lint and tests pass
+- [x] M2 completion report written
+- [ ] Remote CI green - blocked by GitHub billing, not code
+
+## M2 timeline
 
 | Date | Event |
 |---|---|
-| 2026-12-07 | Device verification accepted; board size changed to 12x12 with 30 pieces |
+| 2026-12-07 | Device verification accepted; board size changed to 12×12 with 30 pieces |
 | 2026-12-07 | `GAME_RULES.md` rewritten: confirmed rules, 16 open decisions, sources |
 | 2026-12-07 | `M2_IMPLEMENTATION_PLAN.md` created; questionnaire issued |
-| - | Answers, sign-off, `DEFAULT_RULES` still pending |
+| 2026-12-07 | All 16 answers approved; rules v1.0.0 frozen; M2 closed |
