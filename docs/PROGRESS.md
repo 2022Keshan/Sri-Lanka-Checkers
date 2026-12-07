@@ -1,18 +1,19 @@
 # Development Progress Report
 
-Updated: M1 complete
+Updated: 2026-12-07 — M2 rules questionnaire issued
 
 ## Status
 
 | Item | State |
 |---|---|
-| Overall phase | Technical scaffold |
-| Current milestone | M1 — Technical scaffold: **complete** |
-| Next milestone | M2 — Rules approval (blocks all gameplay) |
-| Blocking item | Rule confirmation (Q1-Q21 in `GAME_RULES.md`) |
+| Overall phase | Rules approval (M2) |
+| Current milestone | M2 — Rules approval: **in progress**, questionnaire awaited |
+| Next milestone | M3 — Core engine (blocked until rules are signed off) |
+| Blocking item | Answers to Q1–Q16 in `GAME_RULES.md` |
 | Gameplay code | None, by design |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
-| Android device check | **Pending** — needs Expo Go on the user's phone |
+| Android device check | **Passed, 2026-12-07** — Expo Go on the user's Android phone |
+| Board size | **12×12, 30 pieces** (user decision, supersedes the 10×10 M0 config) |
 | Git | `main` and remote synced; M1 committed |
 
 ## M1 results (actual command output)
@@ -27,7 +28,7 @@ Updated: M1 complete
 | Config | `npx expo-doctor` | 20/20 checks pass |
 | CI-equivalent clean install | `npm ci` then typecheck, lint, test | Pass (workflow commands verified locally) |
 | Remote CI | GitHub Actions run on `main` | **Not started** — GitHub account locked for billing; see Risks |
-| Device | Expo Go smoke test | Not run — no device or emulator here |
+| Device | Expo Go smoke test | **Pass, 2026-12-07** — app opened on the user's Android phone; placeholder home screen confirmed |
 
 ## Delivered
 
@@ -53,14 +54,24 @@ Updated: M1 complete
 
 | Risk | Status |
 |---|---|
-| Rules unresolved | Open — gates M3 |
-| No device/emulator on this machine | Open — manual Expo Go check pending; emulator recommended before M4 |
-| GitHub Actions blocked | **Open** — the run was not started: account locked due to a billing issue. The same commands pass locally from a clean `npm ci`. Unblock in GitHub billing settings to get remote CI. |
+| Rules unresolved | Open - Q1-Q16 awaiting answers; gates M3 |
+| No emulator on this machine | Open - device checks run through Expo Go on the user's phone; emulator recommended before M4 |
+| GitHub Actions blocked | **Open** - the run was not started: account locked due to a billing issue. The same commands pass locally from a clean `npm ci`. Unblock in GitHub billing settings to get remote CI. |
 | Android package id `lk.slcheckers.app` | Provisional until the first build |
 
 ## Next actions
 
-1. User runs the Expo Go smoke test and confirms the home screen.
-2. Answer the rules questionnaire (M2) so the engine can start.
-3. Review the first CI run on GitHub.
+1. User answers Q1-Q16 in `GAME_RULES.md`.
+2. Freeze answers, draft `DEFAULT_RULES` values and ADR-012.
+3. Approve `GAME_RULES.md` and produce the M2 completion report.
 4. Start M3 engine work once M2 is signed off.
+5. Re-run CI after the GitHub billing lock clears.
+
+## M2 progress
+
+| Date | Event |
+|---|---|
+| 2026-12-07 | Device verification accepted; board size changed to 12x12 with 30 pieces |
+| 2026-12-07 | `GAME_RULES.md` rewritten: confirmed rules, 16 open decisions, sources |
+| 2026-12-07 | `M2_IMPLEMENTATION_PLAN.md` created; questionnaire issued |
+| - | Answers, sign-off, `DEFAULT_RULES` still pending |

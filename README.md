@@ -1,11 +1,11 @@
 # Sri Lanka Checkers
 
-A mobile implementation of **traditional Sri Lankan checkers** on a **10×10 board**, built with React Native and Expo in TypeScript.
+A mobile implementation of **traditional Sri Lankan Dam (checkers)** on a **12×12 board**, built with React Native and Expo in TypeScript.
 
 | | |
 |---|---|
 | Project | Sri Lanka Checkers |
-| Board | 10 × 10 |
+| Board | 12 × 12, 30 pieces per player |
 | Variant | Traditional Sri Lankan checkers — **rules not yet confirmed** |
 | First platform | Android |
 | Stack | React Native 0.88 + Expo SDK 58 + TypeScript |
@@ -65,7 +65,7 @@ npm run test:ui
 
 1. Install **Expo Go** on an Android phone.
 2. Run `npm start` on this machine and scan the QR code with the phone on the same network.
-3. Expect the placeholder home screen: title, "10 x 10 - offline two-player", a "Rules pending approval" badge and a disabled "New Game" button.
+3. Expect the placeholder home screen: title, "12 x 12 - offline two-player", a "Rules pending approval" badge and a disabled "New Game" button.
 
 This manual device check is required for each UI milestone; Android SDK/emulator is not installed on the current machine.
 

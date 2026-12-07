@@ -140,6 +140,20 @@ Architecture decision records. Format: context, decision, consequences, status. 
 
 ---
 
+## ADR-012 — Board size 12×12 and variant identity
+
+**Context.** M0/M1 documented the game as 10×10. After the M1 device check (2026-12-07) the user confirmed the authentic board is **12×12 with 30 pieces per player on five rows**, and asked for traditional Sri Lankan Dam rather than a generic checkers app. No board, engine or rules code exists yet, so the change is documentation and placeholder text only.
+
+**Decision.**
+
+1. The board is 12×12 (144 squares, 72 playable). Each player has 30 pieces on their first five rows; two middle rows start empty.
+2. This supersedes every 10×10 statement in `README.md`, `docs/PROJECT_ARCHITECTURE.md`, `docs/DEVELOPMENT_ROADMAP.md` and the M0 configuration. Historical M0/M1 plans keep their original text as a record.
+3. The variant identity is an open M2 decision (Q1 in `GAME_RULES.md`). Documented Dām (Parker 1909) lets men move backwards and does not require the longest capture; the user's spec is forward-only. Until answered, the app describes itself as "Sri Lankan Dam" with rules pending, and makes no historical-authenticity claim.
+4. `DEFAULT_RULES.boardSize` will be 12, and the release-config gate checks it.
+
+**Consequences.** No engine rewrite, because none was written. 12×12 raises the playable-square count to 72 and lengthens the longest diagonal to 12, which matters for flying-King move generation in M3 and for board layout in M4 (must fit a phone screen at 12 columns). The 10×10 references in current documents must be swept in M2.
+
+
 ## Open decisions
 
 | Topic | Needed by |
@@ -147,5 +161,5 @@ Architecture decision records. Format: context, decision, consequences, status. 
 | Whether the app ships with optional rule variants | M2 |
 | Board colour theme and piece style | M4 |
 | Sound library | M5 |
-| Undo policy in hot-seat play | M2 (Q21) |
+| Undo policy in hot-seat play | M2 (Q14) |
 | Whether iOS ships at v1.0 | M1 |

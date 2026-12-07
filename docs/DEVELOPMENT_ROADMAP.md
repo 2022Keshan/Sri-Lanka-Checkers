@@ -41,7 +41,7 @@ Tasks:
 
 Acceptance: `npm test`, `npm run lint`, `npx tsc --noEmit` pass; app opens to an empty home screen on an Android device or emulator; CI green.
 
-**Verified:** typecheck, lint, tests, Android bundle and 20/20 `expo-doctor` checks pass locally; the same commands pass after a clean `npm ci`. Device check and remote CI result still open (GitHub Actions blocked by an account billing lock).
+**Verified:** typecheck, lint, tests, Android bundle and 20/20 `expo-doctor` checks pass locally; the same commands pass after a clean `npm ci`. Device check **passed** on 2026-12-07 (Expo Go on an Android phone, placeholder home screen rendered). Remote CI still open: GitHub Actions is blocked by an account billing lock, not by code.
 
 ## M2 — Rules approval
 

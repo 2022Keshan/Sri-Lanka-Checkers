@@ -7,7 +7,7 @@ describe('HomeScreen', () => {
     await render(<HomeScreen />);
 
     expect(screen.getByText('Checkers')).toBeOnTheScreen();
-    expect(screen.getByText('10 x 10 - offline two-player')).toBeOnTheScreen();
+    expect(screen.getByText('12 x 12 - offline two-player')).toBeOnTheScreen();
   });
 
   it('states that rules are not approved yet', async () => {

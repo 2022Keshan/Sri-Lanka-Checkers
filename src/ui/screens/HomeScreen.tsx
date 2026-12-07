@@ -18,7 +18,7 @@ export default function HomeScreen() {
           <Text style={styles.title} accessibilityRole="header">
             Checkers
           </Text>
-          <Text style={styles.subtitle}>10 x 10 - offline two-player</Text>
+          <Text style={styles.subtitle}>12 x 12 - offline two-player</Text>
         </View>
 
         <View style={styles.badge}>
