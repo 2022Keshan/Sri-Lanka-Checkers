@@ -58,7 +58,7 @@ Only dark squares are used (R1). With this orientation the dark squares are thos
 
 Equivalently, in algebraic terms, a square is playable when its file index and rank have the same parity (`(col - rank) % 2 === 0`). Example: `l1` is file 11 (odd) and rank 1 (odd), so it is playable; `a1` is file 0 (even) and rank 1 (odd), so it is not.
 
-There are 72 playable squares, 6 per row, and 36 on each side of the main diagonal. `l1`, `k2`, ... `a12` are all playable.
+There are 72 playable squares in total, 6 per row: **30 strictly above** the main diagonal, **30 strictly below**, and **12 on the main diagonal itself** (all 12 diagonal squares are dark and therefore playable). `l1`, `k2`, ... `a12` are all playable.
 
 ## 4. Directions
 

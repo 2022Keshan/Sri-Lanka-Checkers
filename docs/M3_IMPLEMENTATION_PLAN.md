@@ -5,7 +5,7 @@ Author: Project Architect
 Date: 2026-12-08
 Inputs: `docs/GAME_RULES.md` v1.0.0, `DEFAULT_RULES` in `src/core/rules.ts`, `docs/PROJECT_ARCHITECTURE.md`, `docs/DEVELOPMENT_ROADMAP.md`
 Blocks: M4 (board and interaction)
-No implementation has started. No dependency will be added.
+M3.1 (types, board, coordinates, initial state) is complete and committed to `develop`; M3.2 awaits approval. No dependency has been added.
 
 ## 1. Objective
 
@@ -38,7 +38,7 @@ Rules **not** in v1 and therefore not implemented: threefold repetition, clocks,
 ### 3.1 Indexing
 
 - Flat array of 144 cells, `index = row * 12 + col`, row 0 at the top (ebony's back row), row 11 at the bottom (ivory's back row).
-- Playable squares: dark squares only. With the approved orientation (main diagonal bottom-right to top-left, R19) the bottom-right corner `(11,11)` is playable, so **`(row + col) % 2 === 0` is playable**. This yields exactly 72 squares, 36 per side of the main diagonal.
+- Playable squares: dark squares only. With the approved orientation (main diagonal bottom-right to top-left, R19) the bottom-right corner `(11,11)` is playable, so **`(row + col) % 2 === 0` is playable**. This yields exactly 72 squares: 30 strictly above the main diagonal, 30 strictly below, and 12 on the diagonal itself.
 - Algebraic name: column letter `a`–`l` left to right from ivory's seat, rank `1` at row 11 up to rank `12` at row 0. `name = file + rank`; `rank = 12 - row`, `file = col`.
   - `(11,0)` = `a1` (ivory's left back corner), `(0,11)` = `l12` (ebony's right back corner).
 - The parity and letter mapping are geometry fixed by R1 and R19, not new rules. No numeric board constant is written into logic: the engine reads `rules.board.size`.
