@@ -5,12 +5,16 @@ Current milestone: **M2 complete - M3 next, awaiting go-ahead**
 
 Each milestone is small enough to review in one pass and ends with something demonstrable. No milestone starts before the previous one is accepted.
 
+## Validation strategy
+
+Development and validation are local. Every milestone must run, in order, `npm ci`, `npm run typecheck`, `npm run lint`, `npm test -- --ci` and `npx expo-doctor`, plus `npx expo export --platform android` when dependencies, config, routing or UI change; UI milestones also need an Expo Go device check. Results are recorded per milestone and never carried forward. GitHub is version control only, and its Actions workflow is disabled (ADR-014). The full procedure is in `docs/LOCAL_VALIDATION.md`.
+
 ## Overview
 
 | # | Milestone | Outcome | Depends on |
 |---|---|---|---|
 | M0 | Architecture & documentation | This document set, approved | — |
-| M1 | Project scaffold | Expo app boots on Android, lint + tests run in CI | M0 |
+| M1 | Project scaffold | Expo app boots on Android, lint + tests run locally | M0 |
 | M2 | Rules approval | Signed `GAME_RULES.md`, `RuleSet` frozen to v1 | M0, user input |
 | M3 | Core engine | Fully tested pure engine, no UI | M1, M2 |
 | M4 | Playable offline game | Two-player hot-seat on device | M3 |
@@ -36,12 +40,12 @@ Tasks:
 4. Configure `jest` (node env) for `src/core` and `jest-expo` for components.
 5. Add folder-boundary lint rules.
 6. Set app identity: name, slug, Android package id, icon and splash placeholders.
-7. Add a CI workflow: typecheck, lint, test.
+7. Add a CI workflow: typecheck, lint, test (retained but disabled as of ADR-014).
 8. First commit on `main`; `develop` branch created.
 
-Acceptance: `npm test`, `npm run lint`, `npx tsc --noEmit` pass; app opens to an empty home screen on an Android device or emulator; CI green.
+Acceptance: `npm test`, `npm run lint`, `npx tsc --noEmit` pass; app opens to an empty home screen on an Android device or emulator. Local validation is the gate; CI is not.
 
-**Verified:** typecheck, lint, tests, Android bundle and 20/20 `expo-doctor` checks pass locally; the same commands pass after a clean `npm ci`. Device check **passed** on 2026-12-07 (Expo Go on an Android phone, placeholder home screen rendered). Remote CI still open: GitHub Actions is blocked by an account billing lock, not by code.
+**Verified:** typecheck, lint, tests, Android bundle and 20/20 `expo-doctor` checks pass locally; the same commands pass after a clean `npm ci`. Device check **passed** on 2026-12-07 (Expo Go on an Android phone, placeholder home screen rendered). GitHub Actions was never able to run (account billing lock); the workflow was intentionally disabled on 2026-12-08, so remote CI is no longer an acceptance item.
 
 ## M2 - Rules approval
 
@@ -57,7 +61,7 @@ Tasks:
 
 Acceptance: `GAME_RULES.md` marked `APPROVED`, checklist complete. **This is the gate for all gameplay code.**
 
-Delivered: 21 approved rules, 16 logged decisions, 7 resolved cross-rule interactions, typed `RuleSet` v1.0.0, ADR-012 and ADR-013, rules version in `app.json`. Checks: typecheck, lint and 14 tests pass; `expo-doctor` 20/20. Remote CI still blocked by the GitHub billing lock.
+Delivered: 21 approved rules, 16 logged decisions, 7 resolved cross-rule interactions, typed `RuleSet` v1.0.0, ADR-012 and ADR-013, rules version in `app.json`. Checks: typecheck, lint and 14 tests pass; `expo-doctor` 20/20. Remote CI is not part of acceptance (ADR-014).
 
 ## M3 — Core engine
 

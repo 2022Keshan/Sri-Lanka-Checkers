@@ -1,6 +1,6 @@
 # Development Progress Report
 
-Updated: 2026-12-07 — M2 complete
+Updated: 2026-12-08 — local-first validation adopted; GitHub Actions disabled
 
 ## Status
 
@@ -15,6 +15,7 @@ Updated: 2026-12-07 — M2 complete
 | Android device check | **Passed, 2026-12-07** — Expo Go on the user's Android phone |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
 | Git | `main` and remote synced |
+| Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
 
 ## M1 results (actual command output)
 
@@ -56,14 +57,27 @@ Updated: 2026-12-07 — M2 complete
 |---|---|
 | Rules unresolved | **Closed** - approved as `GAME_RULES.md` v1.0.0 on 2026-12-07 |
 | No emulator on this machine | Open - device checks run through Expo Go on the user's phone; emulator recommended before M4 |
-| GitHub Actions blocked | **Open** - the run was not started: account locked due to a billing issue. The same commands pass locally from a clean `npm ci`. Unblock in GitHub billing settings to get remote CI. |
+| GitHub Actions blocked | **Closed** - the workflow is deliberately disabled (ADR-014); validation is local in `docs/LOCAL_VALIDATION.md`. Cost stays zero. |
+| Local checks are the only gate | Accepted risk - no remote second opinion; mitigated by recording each milestone's real results and requiring a device check for UI work |
 | Android package id `lk.slcheckers.app` | Provisional until the first build |
 
 ## Next actions
 
 1. Await the go-ahead for M3 (core engine, pure functions only).
-2. Re-run CI after the GitHub billing lock clears.
-3. Keep the in-app rules screen text aligned with `GAME_RULES.md` v1.0.0 when it is built in M4.
+2. Keep the in-app rules screen text aligned with `GAME_RULES.md` v1.0.0 when it is built in M4.
+3. Run the local validation sequence at the end of every milestone.
+
+## Local validation — 2026-12-08 (after the CI change)
+
+| Check | Command | Result |
+|---|---|---|
+| Clean install | `npm ci` | Pass; dependency warnings only (deprecated transitive packages) |
+| Typecheck | `npm run typecheck` | Pass, 0 errors |
+| Lint | `npm run lint` | Pass, 0 problems |
+| Tests | `npm test -- --ci` | 3 suites, 14 tests, all pass |
+| Expo health | `npx expo-doctor` | 20/20 checks pass |
+| Android export | `npx expo export --platform android` | Success, 2.4 MB Hermes bundle, `dist/` |
+| Remote CI | GitHub Actions workflow | Disabled (`disabled_manually`); no run on push |
 
 ## M2 results
 
@@ -74,7 +88,7 @@ Updated: 2026-12-07 — M2 complete
 | Tests | `npm test -- --ci` | 3 suites, 14 tests, all pass |
 | Config | `npx expo config --type public` | `extra.rulesVersion` 1.0.0, `extra.boardSize` 12 |
 | Expo health | `npx expo-doctor` | 20/20 checks pass |
-| Remote CI | GitHub Actions | Not run - account billing lock remains (no code cause) |
+| Remote CI | GitHub Actions | Disabled by decision (ADR-014); validation is local |
 | Device | Expo Go | Passed in M1, placeholder screen; not re-run for this text-only change |
 
 ### Deliverables
@@ -96,7 +110,7 @@ Updated: 2026-12-07 — M2 complete
 - [x] No 10×10 reference in current documents (historical M0/M1 plans kept as records)
 - [x] Typecheck, lint and tests pass
 - [x] M2 completion report written
-- [ ] Remote CI green - blocked by GitHub billing, not code
+- [x] Remote CI is not an acceptance item (workflow disabled, local validation adopted)
 
 ## M2 timeline
 

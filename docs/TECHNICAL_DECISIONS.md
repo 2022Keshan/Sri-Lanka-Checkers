@@ -168,6 +168,20 @@ Architecture decision records. Format: context, decision, consequences, status. 
 
 **Consequences.** The engine must read rules from the object it is given, never from literals, so a later `RuleSet` can be added without touching algorithms. Any rule change requires a version bump plus a `GAME_RULES.md` update in the same commit. `app.json` carries `extra.rulesVersion` and `extra.boardSize` so release builds can be gated on the approved rule set.
 
+## ADR-014 — Local-first validation; GitHub Actions disabled
+
+**Context.** GitHub Actions cannot start jobs because the account is locked for billing. Fixing it is unnecessary for a project whose build, tests and device run all happen on one Windows machine. A remote check that never executes is worse than an honest local one: it creates failed runs on every push and a false sense of coverage.
+
+**Decision.**
+
+1. Validation is local and mandatory, in this order: `npm ci`, `npm run typecheck`, `npm run lint`, `npm test -- --ci`, `npx expo-doctor`; add `npx expo export --platform android` when dependencies, config, routing or UI change. Device checks in Expo Go remain required for UI milestones.
+2. `.github/workflows/ci.yml` is retained unchanged but **disabled** in the repository (`state: disabled_manually`). No run starts on push.
+3. GitHub is used only for version control and remote storage. No paid CI or build service is adopted, and the billing issue is deliberately not pursued.
+4. Milestone acceptance no longer includes "CI green". A milestone is accepted on recorded local results plus, for UI work, a real device check.
+5. Branching is unchanged: `develop` for work, `main` for approved milestones.
+
+**Consequences.** The workflow file can be re-enabled later if the account and policy change, but nothing depends on it. `docs/LOCAL_VALIDATION.md` is the procedure of record. The cost of a mistake shifts from a remote run to the developer's discipline, so results are recorded per milestone and results are never carried forward. GitHub still shows historical failed runs; they are not acceptance evidence.
+
 ## Open decisions
 
 | Topic | Needed by |

@@ -117,5 +117,5 @@ Unchanged in principle, updated in number: the app must not ship with unapproved
 | Code | `src/core/rules.ts`: typed `RuleSet`, frozen `DEFAULT_RULES`, version `1.0.0`, no logic |
 | Config | `app.json` `extra.rulesVersion = 1.0.0`, `extra.boardSize = 12` |
 | Checks | Typecheck pass, lint 0 problems, 3 suites / 14 tests pass, `expo-doctor` 20/20 |
-| Outstanding | Remote CI blocked by the GitHub account billing lock |
+| Outstanding | None. Remote CI is not part of acceptance; the workflow is disabled (ADR-014) |
 | Next | M3 core engine, only after the user's go-ahead |

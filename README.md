@@ -13,21 +13,21 @@ A mobile implementation of **traditional Sri Lankan Dam (checkers)** on a **12×
 | Repo | https://github.com/2022Keshan/Sri-Lanka-Checkers |
 | Status | **M1 technical scaffold complete. No gameplay.** |
 
-## Important: the rules are not defined yet
+## Rules are approved
 
-The Sri Lankan variant is played differently in different regions and families. Piece count, movement of men and kings, capture obligations, promotion timing and draw conditions are **not confirmed**.
-
-Per project rules, no rules are assumed. See [docs/GAME_RULES.md](docs/GAME_RULES.md) for the 21 open questions and the sign-off checklist. Gameplay work is blocked until that document is approved.
+The game is a **modern family variant** of Sri Lankan Dām on a 12×12 board with 30 pieces per player. The 21 approved rules, the deliberate differences from Parker's 1909 game and the 16 logged decisions are in [docs/GAME_RULES.md](docs/GAME_RULES.md) (version 1.0.0). `src/core/rules.ts` holds the frozen rule set.
 
 ## Documentation
 
 | Document | Purpose |
 |---|---|
 | [docs/PROJECT_ARCHITECTURE.md](docs/PROJECT_ARCHITECTURE.md) | Layers, modules, data flow, folder layout |
-| [docs/GAME_RULES.md](docs/GAME_RULES.md) | Rule decisions, unknowns, sign-off checklist |
+| [docs/GAME_RULES.md](docs/GAME_RULES.md) | Approved rules, decisions, sign-off checklist |
 | [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) | Milestones, tasks, acceptance criteria |
 | [docs/TECHNICAL_DECISIONS.md](docs/TECHNICAL_DECISIONS.md) | Architecture decision records (ADRs) |
+| [docs/LOCAL_VALIDATION.md](docs/LOCAL_VALIDATION.md) | Mandatory local check sequence before any merge |
 | [docs/M1_IMPLEMENTATION_PLAN.md](docs/M1_IMPLEMENTATION_PLAN.md) | M1 plan and what was actually built |
+| [docs/M2_IMPLEMENTATION_PLAN.md](docs/M2_IMPLEMENTATION_PLAN.md) | M2 rules-approval plan and outcome |
 | [docs/PROGRESS.md](docs/PROGRESS.md) | Current status and progress report |
 
 ## Repository layout
@@ -37,13 +37,13 @@ app/                 Expo Router screens (routing only)
   _layout.tsx        Root stack, safe area, status bar
   index.tsx          Home route -> src/ui/screens/HomeScreen
 src/
-  core/              Pure game engine (empty of logic until rules are approved)
+  core/              Pure game engine (rule set only; logic arrives in M3)
   state/             Session store and persistence adapters (M4)
   ui/                Components and screens
   theme/             Colours, spacing, type tokens
 assets/              Icons and splash images
 docs/                Project documentation
-.github/workflows/   CI: typecheck, lint, test
+.github/workflows/   Retained workflow, disabled; validation is local
 ```
 
 ## Getting started
@@ -60,6 +60,21 @@ npm test             # Jest: core (node) + UI (jest-expo)
 npm run test:core
 npm run test:ui
 ```
+
+### Validating a milestone
+
+Validation is local. GitHub stores code only; its Actions workflow is disabled.
+
+```bash
+npm ci
+npm run typecheck
+npm run lint
+npm test -- --ci
+npx expo-doctor
+npx expo export --platform android   # when config, deps or UI change
+```
+
+See [docs/LOCAL_VALIDATION.md](docs/LOCAL_VALIDATION.md) for what each step proves and how results are recorded.
 
 ### Running on a phone
 
