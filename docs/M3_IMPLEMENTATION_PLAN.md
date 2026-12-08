@@ -1,11 +1,11 @@
 # M3 Implementation Plan — Core Engine
 
-Status: **Approved 2026-12-08. M3.1 complete; M3.2 awaiting approval.**
+Status: **Approved 2026-12-08. M3.1 and M3.2 complete; M3.3 awaiting approval.**
 Author: Project Architect
 Date: 2026-12-08
 Inputs: `docs/GAME_RULES.md` v1.0.0, `DEFAULT_RULES` in `src/core/rules.ts`, `docs/PROJECT_ARCHITECTURE.md`, `docs/DEVELOPMENT_ROADMAP.md`
 Blocks: M4 (board and interaction)
-M3.1 (types, board, coordinates, initial state) is complete and committed to `develop`; M3.2 awaits approval. No dependency has been added.
+M3.1 (types, board, coordinates, initial state) and M3.2 (man steps, single captures, compulsory filter) are complete and committed to `develop`; M3.3 awaits approval. No dependency has been added.
 
 ## 1. Objective
 
@@ -261,6 +261,12 @@ o . o . o . o . o . o .
 - **Property checks** (no dependency): applying any generated legal move always yields a valid state (144 cells, one king per side at most, non-negative counters), and undo returns byte-identical serialization.
 
 Coverage target: at least 90 % of branches in `src/core`, measured with `jest --coverage` (already available, no new package).
+
+### 12.4 M3.2 delivery note
+
+`src/core/movegen.ts` exports `generateMoves`, `legalMoves`, `legalMovesFrom` and `hasCaptureAvailable`. It reads every rule value from the state's `RuleSet`, generates only for the side to move, and returns frozen, deterministically sorted moves.
+
+Compulsory capture is evaluated for the whole side before any square is generated, so `legalMovesFrom` cannot leak a quiet move while another piece can capture. One deliberate boundary: a jump that a chain would have to continue is withheld, because R8 forbids stopping early and chains arrive in M3.3. A position whose only captures must continue therefore returns no moves until M3.3; this is tested and documented rather than offered as an illegal early stop.
 
 ## 13. Milestones
 

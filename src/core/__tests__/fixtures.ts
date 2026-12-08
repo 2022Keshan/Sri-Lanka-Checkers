@@ -7,7 +7,7 @@
 
 import { createGeometry, createEmptyBoard } from '../board';
 import type { RuleSet } from '../rules';
-import { PIECE, type PieceCode } from '../types';
+import { PIECE, type Color, type GameState, type GameStatus, type PieceCode } from '../types';
 
 const CHAR_TO_PIECE: Readonly<Record<string, PieceCode>> = {
   '.': PIECE.empty,
@@ -70,3 +70,35 @@ export function fixtureFromBoard(rules: RuleSet, board: readonly PieceCode[]): s
 export function emptyFixture(rules: RuleSet): string[] {
   return fixtureFromBoard(rules, createEmptyBoard(rules));
 }
+
+export interface FixtureStateOptions {
+  readonly turn?: Color;
+  readonly quietPlies?: number;
+  readonly ply?: number;
+  readonly captured?: Readonly<Record<Color, number>>;
+  readonly status?: GameStatus;
+}
+
+/** Build a complete, frozen GameState from an ASCII board for move tests. */
+export function stateFromFixture(
+  rules: RuleSet,
+  lines: readonly string[],
+  options: FixtureStateOptions = {},
+): GameState {
+  return Object.freeze({
+    rules,
+    board: Object.freeze(boardFromFixture(rules, lines)),
+    turn: options.turn ?? 'ivory',
+    quietPlies: options.quietPlies ?? 0,
+    ply: options.ply ?? 0,
+    captured: Object.freeze(options.captured ?? { ivory: 0, ebony: 0 }),
+    status: Object.freeze(options.status ?? ({ kind: 'active' } as const)),
+    history: Object.freeze([]),
+  });
+}
+
+/** Replace one row of a fixture, for compact test setups. */
+export function withRow(lines: readonly string[], row: number, line: string): string[] {
+  return lines.map((current, index) => (index === row ? line : current));
+}
+

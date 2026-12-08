@@ -6,16 +6,35 @@ Updated: 2026-12-08 — local-first validation adopted; GitHub Actions disabled
 
 | Item | State |
 |---|---|
-| Overall phase | M3 core engine in progress; M3.1 done, awaiting review |
-| Current milestone | M3 — Core engine: **M3.1 complete**, M3.2 awaits approval |
-| Next milestone | M3.2 — man moves and compulsory captures |
-| Blocking item | None for M3.1; M3.2 needs the user's go-ahead |
-| Engine code | Board geometry, coordinates and initial state (M3.1); no move logic yet |
+| Overall phase | M3 core engine in progress; M3.1 and M3.2 done |
+| Current milestone | M3 — Core engine: **M3.1 and M3.2 complete**, M3.3 awaits approval |
+| Next milestone | M3.3 — capture chains and promotion timing |
+| Blocking item | None for M3.2; M3.3 needs the user's go-ahead |
+| Engine code | Board geometry and initial state (M3.1); man steps, single captures and compulsory filter (M3.2); no chains or kings yet |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
 | Android device check | **Passed, 2026-12-07** — Expo Go on the user's Android phone |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
-| Git | M3.1 committed on `develop`; `main` unchanged until milestone review |
+| Git | M3.1 and M3.2 committed on `develop`; `main` unchanged until milestone review |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
+
+## M3.2 results — man steps, single captures, compulsory filter
+
+**Scope delivered.** `src/core/movegen.ts` generates man steps and single jumps, applies compulsory capture across the whole side, and exposes `generateMoves`, `legalMoves`, `legalMovesFrom` and `hasCaptureAvailable`. No chains, kings or move application, by milestone design.
+
+| Check | Command | Result |
+|---|---|---|
+| Clean install | `npm ci` | Pass; deprecated transitive packages only |
+| Typecheck | `npm run typecheck` | Pass, 0 errors |
+| Lint | `npm run lint` | Pass, 0 problems |
+| Tests | `npm test -- --ci` | 6 suites, 63 tests, all pass (31 new) |
+| Expo health | `npx expo-doctor` | 20/20 checks pass |
+| Android export | `npx expo export --platform android` | Success, 2.4 MB Hermes bundle |
+
+**Tests added.** `src/core/__tests__/man-moves.test.ts` covers forward-only steps for both colours, edges, blocked and occupied squares, captures in both directions for both colours, capturing a king, no friendly captures, missing landing squares, compulsory suppression by the capturer and by other pieces, turn isolation, promotion flags for steps and captures, determinism, frozen results and the agreement between the three public generators. The initial position is pinned at 11 legal ivory steps, hand-counted from the bottom row.
+
+**Known boundary.** A jump that a chain would have to continue is withheld, since R8 forbids stopping early and chains are M3.3. Tested explicitly. No illegal move is offered; a position with only chain captures returns no moves until M3.3.
+
+**Next:** M3.3 (capture chains, captured-square blocking, promotion timing) only after approval.
 
 ## M3.1 results — types, board, coordinates, initial state
 
@@ -94,7 +113,7 @@ Updated: 2026-12-08 — local-first validation adopted; GitHub Actions disabled
 
 ## Next actions
 
-1. Review and approve M3.1, then authorise M3.2 (man quiet moves and compulsory captures).
+1. Review and approve M3.2, then authorise M3.3 (capture chains and promotion timing).
 2. Keep the in-app rules screen text aligned with `GAME_RULES.md` v1.0.0 when it is built in M4.
 3. Run the local validation sequence at the end of every milestone.
 
