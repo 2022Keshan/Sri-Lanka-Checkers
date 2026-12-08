@@ -1,6 +1,6 @@
 # M3 Implementation Plan — Core Engine
 
-Status: **Proposed, awaiting approval**
+Status: **Approved 2026-12-08. M3.1 complete; M3.2 awaiting approval.**
 Author: Project Architect
 Date: 2026-12-08
 Inputs: `docs/GAME_RULES.md` v1.0.0, `DEFAULT_RULES` in `src/core/rules.ts`, `docs/PROJECT_ARCHITECTURE.md`, `docs/DEVELOPMENT_ROADMAP.md`
@@ -171,7 +171,7 @@ The worst case for flying kings is a sparse board with long diagonals. Branching
 
 `quietPlies` increments every ply and resets to 0 after a capture or a move by a man, exactly as R16 states. King moves do not reset it.
 
-**Decision needing your confirmation:** R17 says a draw when both players have only Kings. Read literally, two kings against one king is also a draw. That is how this plan implements it. If you mean only exactly one king each, say so before M3.
+**Confirmed 2026-12-08:** R17 is read literally, so any position where neither player has a man is an immediate draw, including two kings against one. Elimination and blockade wins are evaluated first and take precedence, as implemented in the order above.
 
 ## 9. Undo and restoration
 
@@ -186,7 +186,7 @@ The worst case for flying kings is a sparse board with long diagonals. Branching
 ```
 src/core/
   types.ts        Color, PieceCode, Square, Move, GameStatus, GameState, PositionSnapshot
-  board.ts        createEmptyBoard, initialBoard, parity, neighbours, name/parse, piece helpers
+  board.ts        createEmptyBoard, initial position, parity, indexing, name/parse, piece helpers
   movegen.ts      pseudo moves, capture DFS, compulsory filtering, legalMoves, legalMovesFrom
   validation.ts   isLegalMove, moveKey, assertLegal
   apply.ts        applyMove, undo, statusOf, createInitialState
@@ -297,11 +297,11 @@ Board rendering, touch handling, store, persistence, sound, animation, AI, onlin
 
 ## 16. Approval checklist
 
-- [ ] Board geometry and 12×12 indexing accepted
-- [ ] Move model with `path` and `captures` accepted
-- [ ] King-only draw reading confirmed
-- [ ] Undo by snapshots accepted
-- [ ] Engine interface accepted
-- [ ] Milestone split accepted
+- [x] Board geometry and 12×12 indexing accepted
+- [x] Move model with `path` and `captures` accepted
+- [x] King-only draw reading confirmed
+- [x] Undo by snapshots accepted
+- [x] Engine interface accepted
+- [x] Milestone split accepted
 
 On approval, implementation starts at M3.1 and proceeds in order, with local validation after each milestone.

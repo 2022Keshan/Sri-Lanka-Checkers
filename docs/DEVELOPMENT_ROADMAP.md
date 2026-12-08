@@ -63,7 +63,9 @@ Acceptance: `GAME_RULES.md` marked `APPROVED`, checklist complete. **This is the
 
 Delivered: 21 approved rules, 16 logged decisions, 7 resolved cross-rule interactions, typed `RuleSet` v1.0.0, ADR-012 and ADR-013, rules version in `app.json`. Checks: typecheck, lint and 14 tests pass; `expo-doctor` 20/20. Remote CI is not part of acceptance (ADR-014).
 
-## M3 — Core engine
+## M3 - Core engine
+
+**Status: in progress. M3.1 (types, board, coordinates, initial state) complete 2026-12-08; M3.2 next, awaiting approval.**
 
 Order matters; each step is testable on its own.
 

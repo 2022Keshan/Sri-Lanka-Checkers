@@ -26,6 +26,7 @@ The game is a **modern family variant** of Sri Lankan Dām on a 12×12 board wit
 | [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) | Milestones, tasks, acceptance criteria |
 | [docs/TECHNICAL_DECISIONS.md](docs/TECHNICAL_DECISIONS.md) | Architecture decision records (ADRs) |
 | [docs/LOCAL_VALIDATION.md](docs/LOCAL_VALIDATION.md) | Mandatory local check sequence before any merge |
+| [docs/BOARD_COORDINATES.md](docs/BOARD_COORDINATES.md) | Normative index, row, column and algebraic mapping |
 | [docs/M1_IMPLEMENTATION_PLAN.md](docs/M1_IMPLEMENTATION_PLAN.md) | M1 plan and what was actually built |
 | [docs/M2_IMPLEMENTATION_PLAN.md](docs/M2_IMPLEMENTATION_PLAN.md) | M2 rules-approval plan and outcome |
 | [docs/PROGRESS.md](docs/PROGRESS.md) | Current status and progress report |

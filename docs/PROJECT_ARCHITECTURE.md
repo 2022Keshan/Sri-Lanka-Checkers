@@ -64,9 +64,10 @@ Pure functions and immutable data. No timers, no randomness at module level, no 
 
 ### 2.2 Board model
 
-- 12×12 grid, index `0..143` with `index = row * 12 + col`.
-- Squares use algebraic names: columns `a`-`l`, rows `1`-`12` (e.g. `c3`). Orientation of ranks (which side counts as rank 1) is a display concern fixed once in the rules document.
-- Playable squares are the dark squares - 72 of them. Colour parity is derived, never stored.
+- 12×12 grid, index `0..143` with `index = row * 12 + col`; row 0 is the top, row 11 the bottom.
+- Algebraic names: columns `a`-`l`, ranks `1`-`12` counting up from ivory's back row, so `a1` is the bottom-left and `l12` the top-right.
+- Playable squares are the dark squares, where `(row + col) % 2 === 0`: 72 in total. Colour parity is derived, never stored.
+- The full mapping, including the parity formula and the name of every corner, is normative in [`BOARD_COORDINATES.md`](BOARD_COORDINATES.md). The UI must use the geometry helpers rather than its own arithmetic.
 - Board is a flat `readonly number[]` of length 144 with piece codes (`0` empty, plus codes for light/dark man/king). Flat arrays are cheap to clone at this size and trivially serialisable.
 
 ### 2.3 `src/state` — session layer

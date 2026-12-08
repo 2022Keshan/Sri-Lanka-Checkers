@@ -6,16 +6,47 @@ Updated: 2026-12-08 — local-first validation adopted; GitHub Actions disabled
 
 | Item | State |
 |---|---|
-| Overall phase | Rules approved; engine not started |
-| Current milestone | M2 — Rules approval: **complete** |
-| Next milestone | M3 — Core engine (not started; awaits go-ahead) |
-| Blocking item | None. M3 starts when you say so |
-| Gameplay code | None, by design |
+| Overall phase | M3 core engine in progress; M3.1 done, awaiting review |
+| Current milestone | M3 — Core engine: **M3.1 complete**, M3.2 awaits approval |
+| Next milestone | M3.2 — man moves and compulsory captures |
+| Blocking item | None for M3.1; M3.2 needs the user's go-ahead |
+| Engine code | Board geometry, coordinates and initial state (M3.1); no move logic yet |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
 | Android device check | **Passed, 2026-12-07** — Expo Go on the user's Android phone |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
-| Git | `main` and remote synced |
+| Git | M3.1 committed on `develop`; `main` unchanged until milestone review |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
+
+## M3.1 results — types, board, coordinates, initial state
+
+**Scope delivered.** Types, piece encoding, geometry, square naming, parity, initial board and state, and test fixtures. No move generation.
+
+| Check | Command | Result |
+|---|---|---|
+| Clean install | `npm ci` | Pass; audit warning about deprecated transitive packages only |
+| Typecheck | `npm run typecheck` | Pass, 0 errors |
+| Lint | `npm run lint` | Pass, 0 problems |
+| Tests | `npm test -- --ci` | 5 suites, 32 tests, all pass |
+| Expo health | `npx expo-doctor` | 20/20 checks pass |
+| Android export | Not run | No dependency, config, routing or UI change in M3.1 |
+
+**Files added or changed.**
+
+| File | Purpose |
+|---|---|
+| `docs/BOARD_COORDINATES.md` | Normative index/row/column/name mapping, parity formula, corners, directions |
+| `src/core/types.ts` | `Color`, `PieceCode`, branded `Square`, `Move`, statuses, state, snapshot |
+| `src/core/errors.ts` | `EngineError` with typed codes |
+| `src/core/board.ts` | Geometry, names, parity, initial board and state, piece helpers |
+| `src/core/__tests__/fixtures.ts` | ASCII board reader/writer for readable tests |
+| `src/core/__tests__/board-geometry.test.ts` | 9 tests: 144 cells, 72 playable, corners, round trips, bad names |
+| `src/core/__tests__/initial-state.test.ts` | 10 tests: 30 per side, empty middle rows, freeze, helpers, fixtures |
+
+**Facts pinned by tests:** `a1` is bottom-left and unplayable, `l1` is bottom-right and playable, `a12` top-left playable, `l12` top-right unplayable, `f7` is index 65, every one of the 144 names round-trips.
+
+**Deviation from the plan's module sketch:** `createInitialState` lives in `board.ts` because M3.1 is board and starting-position work; `apply.ts` will hold move application, undo and status in M3.5. No behavior was implemented early.
+
+**Next:** M3.2 (man quiet moves and compulsory captures) only after approval.
 
 ## M1 results (actual command output)
 
@@ -63,7 +94,7 @@ Updated: 2026-12-08 — local-first validation adopted; GitHub Actions disabled
 
 ## Next actions
 
-1. Await the go-ahead for M3 (core engine, pure functions only).
+1. Review and approve M3.1, then authorise M3.2 (man quiet moves and compulsory captures).
 2. Keep the in-app rules screen text aligned with `GAME_RULES.md` v1.0.0 when it is built in M4.
 3. Run the local validation sequence at the end of every milestone.
 
