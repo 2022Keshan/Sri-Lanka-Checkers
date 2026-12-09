@@ -105,16 +105,29 @@ describe('capture chains', () => {
     expect(captured(moves[0] as Move)).toEqual([sq(7, 7), sq(5, 5)]);
   });
 
-  it('cannot re-enter a square it has already left in the same chain', () => {
-    // A bounce back would need to jump (5,5) again, which the rule forbids.
+  it('may return to its vacated starting square during a chain', () => {
+    const origin = geometry.index(6, 6);
     const state = position({
-      [sq(8, 8)]: 'o',
-      [sq(7, 7)]: 'x',
+      [sq(6, 6)]: 'o',
       [sq(5, 5)]: 'x',
+      [sq(3, 5)]: 'x',
+      [sq(3, 7)]: 'x',
+      [sq(5, 7)]: 'x',
     });
+
     const moves = legalMoves(state);
-    const visited = path(moves[0] as Move).filter((square) => square === sq(6, 6));
-    expect(visited).toHaveLength(1);
+    // The four enemies can be taken clockwise or anticlockwise, so both
+    // complete chains exist and both finish back on the now-empty origin.
+    expect(moves).toHaveLength(2);
+    expect(moves.every((move) => move.from === origin)).toBe(true);
+
+    const clockwise = moves.filter((move) => path(move)[0] === sq(4, 4));
+    expect(clockwise).toHaveLength(1);
+    const move = clockwise[0] as Move;
+
+    expect(path(move)).toEqual([sq(4, 4), sq(2, 6), sq(4, 8), sq(6, 6)]);
+    expect(captured(move)).toEqual([sq(5, 5), sq(3, 5), sq(3, 7), sq(5, 7)]);
+    expect(path(move).at(-1)).toBe(geometry.name(origin));
   });
 
   it('offers both complete branches when a chain can fork', () => {
