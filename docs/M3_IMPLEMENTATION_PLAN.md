@@ -1,11 +1,11 @@
 # M3 Implementation Plan — Core Engine
 
-Status: **Approved 2026-12-08. M3.1 and M3.2 complete; M3.3 awaiting approval.**
+Status: **Approved 2026-12-08. M3.1, M3.2 and M3.3 complete; M3.4 awaiting approval.**
 Author: Project Architect
 Date: 2026-12-08
 Inputs: `docs/GAME_RULES.md` v1.0.0, `DEFAULT_RULES` in `src/core/rules.ts`, `docs/PROJECT_ARCHITECTURE.md`, `docs/DEVELOPMENT_ROADMAP.md`
 Blocks: M4 (board and interaction)
-M3.1 (types, board, coordinates, initial state) and M3.2 (man steps, single captures, compulsory filter) are complete and committed to `develop`; M3.3 awaits approval. No dependency has been added.
+M3.1 (types, board, coordinates, initial state), M3.2 (man steps, single captures, compulsory filter) and M3.3 (capture chains and promotion timing) are complete and committed to `develop`; M3.4 awaits approval. No dependency has been added.
 
 ## 1. Objective
 
@@ -266,7 +266,11 @@ Coverage target: at least 90 % of branches in `src/core`, measured with `jest --
 
 `src/core/movegen.ts` exports `generateMoves`, `legalMoves`, `legalMovesFrom` and `hasCaptureAvailable`. It reads every rule value from the state's `RuleSet`, generates only for the side to move, and returns frozen, deterministically sorted moves.
 
-Compulsory capture is evaluated for the whole side before any square is generated, so `legalMovesFrom` cannot leak a quiet move while another piece can capture. One deliberate boundary: a jump that a chain would have to continue is withheld, because R8 forbids stopping early and chains arrive in M3.3. A position whose only captures must continue therefore returns no moves until M3.3; this is tested and documented rather than offered as an illegal early stop.
+Compulsory capture is evaluated for the whole side before any square is generated, so `legalMovesFrom` cannot leak a quiet move while another piece can capture. M3.2 initially withheld a jump that a chain would have to continue, since R8 forbids stopping early. That boundary was removed in M3.3, where the full chain is generated as one move.
+
+### 12.5 M3.3 delivery note
+
+The man capture search is now a depth-first search over jumps. Captured pieces stay in the board array for the whole sequence and are mirrored in a `captured` set, so they block both landing and any second jump; the square the man vacated is treated as empty so it can be used as a landing later. Every leaf of the search is a complete chain, carried in one `Move` with one landing and one captured square per jump. `promotes` is evaluated only on the final square, and the search continues through the far row when a backward capture exists. The same piece and colour rules are used as in M3.2.
 
 ## 13. Milestones
 

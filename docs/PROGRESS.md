@@ -6,16 +6,35 @@ Updated: 2026-12-08 — local-first validation adopted; GitHub Actions disabled
 
 | Item | State |
 |---|---|
-| Overall phase | M3 core engine in progress; M3.1 and M3.2 done |
-| Current milestone | M3 — Core engine: **M3.1 and M3.2 complete**, M3.3 awaits approval |
-| Next milestone | M3.3 — capture chains and promotion timing |
-| Blocking item | None for M3.2; M3.3 needs the user's go-ahead |
-| Engine code | Board geometry and initial state (M3.1); man steps, single captures and compulsory filter (M3.2); no chains or kings yet |
+| Overall phase | M3 core engine in progress; M3.1 to M3.3 done |
+| Current milestone | M3 — Core engine: **M3.1, M3.2 and M3.3 complete**, M3.4 awaits approval |
+| Next milestone | M3.4 — flying kings |
+| Blocking item | None for M3.3; M3.4 needs the user's go-ahead |
+| Engine code | Board and initial state (M3.1); man steps, captures and compulsory filter (M3.2); full man chains and promotion timing (M3.3); no kings yet |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
 | Android device check | **Passed, 2026-12-07** — Expo Go on the user's Android phone |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
-| Git | M3.1 and M3.2 committed on `develop`; `main` unchanged until milestone review |
+| Git | M3.1 to M3.3 committed on `develop`; `main` unchanged until milestone review |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
+
+## M3.3 results — capture chains and promotion timing
+
+**Scope delivered.** Man capture generation is now a depth-first search for complete chains. Captured pieces stay on the board and block the rest of the sequence, cannot be captured twice, direction may change after every jump, and promotion is evaluated only on the final square. Kings, move application, undo and status remain out of scope by design.
+
+| Check | Command | Result |
+|---|---|---|
+| Clean install | `npm ci` | Pass; deprecated transitive packages only |
+| Typecheck | `npm run typecheck` | Pass, 0 errors |
+| Lint | `npm run lint` | Pass, 0 problems |
+| Tests | `npm test -- --ci` | 7 suites, 80 tests, all pass (17 new) |
+| Expo health | `npx expo-doctor` | 19/20; only the SDK version check failed on upstream patch drift (see note) |
+| Android export | `npx expo export --platform android` | Success, 2.4 MB Hermes bundle |
+
+**Expo version note.** `expo-doctor` passed 20/20 with the same `package.json` on 2026-12-08. It now expects newer SDK 58 patches published upstream: `expo` ~58.1.2 (found 58.1.1), `expo-router` ~58.0.35 (58.0.34), `expo-status-bar` ~58.0.6 (58.0.5), `@expo/metro-runtime` ~58.0.19 (58.0.18), `react-native-screens` ~4.31.0 (4.30.1). No dependency was changed in M3.3, per the milestone restriction. Aligning these versions needs a separate, approved maintenance step.
+
+**Tests added.** `src/core/__tests__/capture-chains.test.ts` covers two- and three-jump chains, both colours, direction changes, the captured piece blocking a second jump, branching chains, occupied and off-board landings, friendly pieces mid-chain, promotion only at the end of a completed chain, no promotion when the chain leaves the far row, compulsory capture alongside a non-capturing piece, determinism and immutability. One M3.2 test changed from "withheld until chains exist" to asserting the full chain.
+
+**Next:** M3.4 (flying kings) only after approval.
 
 ## M3.2 results — man steps, single captures, compulsory filter
 
@@ -32,7 +51,7 @@ Updated: 2026-12-08 — local-first validation adopted; GitHub Actions disabled
 
 **Tests added.** `src/core/__tests__/man-moves.test.ts` covers forward-only steps for both colours, edges, blocked and occupied squares, captures in both directions for both colours, capturing a king, no friendly captures, missing landing squares, compulsory suppression by the capturer and by other pieces, turn isolation, promotion flags for steps and captures, determinism, frozen results and the agreement between the three public generators. The initial position is pinned at 11 legal ivory steps, hand-counted from the bottom row.
 
-**Known boundary.** A jump that a chain would have to continue is withheld, since R8 forbids stopping early and chains are M3.3. Tested explicitly. No illegal move is offered; a position with only chain captures returns no moves until M3.3.
+**Known boundary (closed in M3.3).** A jump that a chain would have to continue was withheld, since R8 forbids stopping early and chains were not implemented yet. M3.3 generates the full chain instead.
 
 **Next:** M3.3 (capture chains, captured-square blocking, promotion timing) only after approval.
 
@@ -113,7 +132,7 @@ Updated: 2026-12-08 — local-first validation adopted; GitHub Actions disabled
 
 ## Next actions
 
-1. Review and approve M3.2, then authorise M3.3 (capture chains and promotion timing).
+1. Review and approve M3.3, then authorise M3.4 (flying kings).
 2. Keep the in-app rules screen text aligned with `GAME_RULES.md` v1.0.0 when it is built in M4.
 3. Run the local validation sequence at the end of every milestone.
 

@@ -1,7 +1,7 @@
 # Development Roadmap
 
 Status: in progress
-Current milestone: **M3 in progress - M3.1 and M3.2 complete, M3.3 awaiting go-ahead**
+Current milestone: **M3 in progress - M3.1 to M3.3 complete, M3.4 awaiting go-ahead**
 
 Each milestone is small enough to review in one pass and ends with something demonstrable. No milestone starts before the previous one is accepted.
 
@@ -65,7 +65,7 @@ Delivered: 21 approved rules, 16 logged decisions, 7 resolved cross-rule interac
 
 ## M3 - Core engine
 
-**Status: in progress. M3.1 (types, board, coordinates, initial state) and M3.2 (man steps, single captures, compulsory filter) complete 2026-12-08; M3.3 next, awaiting approval.**
+**Status: in progress. M3.1 (types, board, coordinates, initial state), M3.2 (man steps, single captures, compulsory filter) and M3.3 (capture chains, promotion timing) complete 2026-12-08; M3.4 next, awaiting approval.**
 
 Order matters; each step is testable on its own.
 

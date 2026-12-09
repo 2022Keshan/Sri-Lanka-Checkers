@@ -1,14 +1,15 @@
 /**
- * Move generation. M3.2 scope: men only.
+ * Move generation. M3.3 scope: men, including complete capture chains.
  *
  * Implemented:
  * - man quiet steps, forward only (R4, repeats `rules.pieces.menMoveBackwards`)
- * - man single captures, forwards and backwards (R5)
- * - compulsory capture filter: no quiet move while any capture exists (R6)
+ * - man capture chains, forwards and backwards, with direction changes (R5, R8)
+ * - captured pieces stay on the board for the whole chain and block it (R9)
+ * - no piece captured twice in one chain (R9)
+ * - promotion only when the completed chain ends on the far row (R10)
+ * - compulsory capture filtered across the whole side (R6)
  *
  * Not yet implemented, by milestone design:
- * - capture chains (M3.3); a jump that could continue is withheld rather than
- *   offered as an early stop, which R8 forbids
  * - flying kings (M3.4), so kings generate no moves yet
  * - applying moves and recomputing status (M3.5)
  *
@@ -76,16 +77,8 @@ function manStepDirections(rules: RuleSet, color: Color): readonly (readonly [nu
   return directions;
 }
 
-/**
- * Directions a man may jump along. When backward captures are disabled,
- * `captureDirectionAllowed` filters by the forward delta instead, because the
- * allowed direction depends on colour.
- */
-function captureDirectionAllowed(
-  rules: RuleSet,
-  color: Color,
-  rowDelta: number,
-): boolean {
+/** Whether a man may jump along this row delta. */
+function captureDirectionAllowed(rules: RuleSet, color: Color, rowDelta: number): boolean {
   return rules.pieces.menCaptureBackwards || rowDelta === forwardDelta(color);
 }
 
@@ -94,7 +87,14 @@ interface JumpTarget {
   readonly landing: Square;
 }
 
-/** All single jumps a man on `from` could make, optionally ignoring squares. */
+/**
+ * Single jumps available to a man standing on `from`.
+ *
+ * The board is the real board, so pieces captured earlier in the same chain
+ * are still present. `blocked` holds the squares captured so far: they stay
+ * occupied and cannot be jumped again. `vacated` is the square the man left at
+ * the start of the chain, which is empty for the rest of it.
+ */
 function manJumpTargets(
   board: readonly PieceCode[],
   geometry: BoardGeometry,
@@ -102,6 +102,7 @@ function manJumpTargets(
   from: Square,
   color: Color,
   blocked: ReadonlySet<number>,
+  vacated: Square | null = null,
 ): JumpTarget[] {
   const row = geometry.rowOf(from);
   const col = geometry.colOf(from);
@@ -111,9 +112,7 @@ function manJumpTargets(
     if (!captureDirectionAllowed(rules, color, rowDelta)) {
       continue;
     }
-    const overRow = row + rowDelta;
-    const overCol = col + colDelta;
-    const over = geometry.maybeIndex(overRow, overCol);
+    const over = geometry.maybeIndex(row + rowDelta, col + colDelta);
     if (over === null || blocked.has(over)) {
       continue;
     }
@@ -124,26 +123,13 @@ function manJumpTargets(
     if (landing === null || blocked.has(landing) || !geometry.isPlayable(landing)) {
       continue;
     }
-    if (pieceAt(board, landing) !== PIECE.empty) {
+    if (landing !== vacated && pieceAt(board, landing) !== PIECE.empty) {
       continue;
     }
     targets.push({ over, landing });
   }
 
   return targets;
-}
-
-/** True when the man would still have a jump after landing, i.e. a chain. */
-function hasFurtherJump(
-  board: readonly PieceCode[],
-  geometry: BoardGeometry,
-  rules: RuleSet,
-  landing: Square,
-  color: Color,
-  justCaptured: Square,
-): boolean {
-  const blocked = new Set<number>([justCaptured]);
-  return manJumpTargets(board, geometry, rules, landing, color, blocked).length > 0;
 }
 
 function manQuietMoves(
@@ -171,26 +157,60 @@ function manQuietMoves(
   return moves;
 }
 
-function manCaptures(
+/**
+ * Every complete capture chain for one man, each represented as one move.
+ *
+ * The search extends while a jump exists, so a partial chain is never
+ * returned: R8 forbids stopping early. Promotion is only evaluated on the final
+ * square of the completed chain (R10), never mid-chain.
+ */
+function manCaptureChains(
   state: GameState,
   geometry: BoardGeometry,
   from: Square,
   color: Color,
 ): Move[] {
   const promotion = promotionRow(state.rules, color);
-  const complete: Move[] = [];
+  const chains: Move[] = [];
+  const captured: Square[] = [];
+  const path: Square[] = [];
+  const capturedSet = new Set<number>();
 
-  for (const target of manJumpTargets(state.board, geometry, state.rules, from, color, new Set())) {
-    if (hasFurtherJump(state.board, geometry, state.rules, target.landing, color, target.over)) {
-      // Chains arrive in M3.3; an early stop is illegal under R8.
-      continue;
-    }
-    complete.push(
-      makeMove(from, [target.landing], [target.over], geometry.rowOf(target.landing) === promotion),
+  const visit = (current: Square, capturedCount: number): void => {
+    const targets = manJumpTargets(
+      state.board,
+      geometry,
+      state.rules,
+      current,
+      color,
+      capturedSet,
+      from,
     );
-  }
 
-  return complete;
+    if (targets.length === 0) {
+      if (capturedCount > 0) {
+        chains.push(
+          makeMove(from, path, captured, geometry.rowOf(current) === promotion),
+        );
+      }
+      return;
+    }
+
+    for (const target of targets) {
+      path.push(target.landing);
+      captured.push(target.over);
+      capturedSet.add(target.over);
+
+      visit(target.landing, capturedCount + 1);
+
+      capturedSet.delete(target.over);
+      captured.pop();
+      path.pop();
+    }
+  };
+
+  visit(from, 0);
+  return chains;
 }
 
 function compareMoves(a: Move, b: Move): number {
@@ -208,10 +228,7 @@ function compareMoves(a: Move, b: Move): number {
   return a.captures.length - b.captures.length;
 }
 
-function moverSquares(
-  state: GameState,
-  from: Square | undefined,
-): Square[] {
+function moverSquares(state: GameState, from: Square | undefined): Square[] {
   if (from !== undefined) {
     return [from];
   }
@@ -224,6 +241,23 @@ function moverSquares(
   return squares;
 }
 
+function sideHasCapture(state: GameState, geometry: BoardGeometry, color: Color): boolean {
+  for (let square = 0; square < geometry.squareCount; square += 1) {
+    const piece = pieceAt(state.board, square as Square);
+    if (colorOf(piece) !== color) {
+      continue;
+    }
+    if (piece !== PIECE.ivoryMan && piece !== PIECE.ebonyMan) {
+      continue;
+    }
+    const from = square as Square;
+    if (manJumpTargets(state.board, geometry, state.rules, from, color, new Set(), from).length > 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Every legal move for the side to move, or only those starting on `from`.
  * Compulsory capture is applied across the whole side, not per piece.
@@ -231,9 +265,6 @@ function moverSquares(
 export function generateMoves(state: GameState, from?: Square): readonly Move[] {
   const geometry = createGeometry(state.rules);
   const color = state.turn;
-
-  // Compulsory capture is a property of the whole side, even when the caller
-  // only asks about one square.
   const anyCapture = state.rules.captures.compulsory
     ? sideHasCapture(state, geometry, color)
     : false;
@@ -247,7 +278,7 @@ export function generateMoves(state: GameState, from?: Square): readonly Move[] 
       continue;
     }
     if (piece === PIECE.ivoryMan || piece === PIECE.ebonyMan) {
-      captures.push(...manCaptures(state, geometry, square, color));
+      captures.push(...manCaptureChains(state, geometry, square, color));
       if (!anyCapture) {
         quiet.push(...manQuietMoves(state, geometry, square, color));
       }
@@ -260,22 +291,6 @@ export function generateMoves(state: GameState, from?: Square): readonly Move[] 
   return Object.freeze(moves);
 }
 
-function sideHasCapture(state: GameState, geometry: BoardGeometry, color: Color): boolean {
-  for (let square = 0; square < geometry.squareCount; square += 1) {
-    const piece = pieceAt(state.board, square as Square);
-    if (colorOf(piece) !== color) {
-      continue;
-    }
-    if (piece !== PIECE.ivoryMan && piece !== PIECE.ebonyMan) {
-      continue;
-    }
-    if (manJumpTargets(state.board, geometry, state.rules, square as Square, color, new Set()).length > 0) {
-      return true;
-    }
-  }
-  return false;
-}
-
 /** Legal moves for the side to move from one square. */
 export function legalMovesFrom(state: GameState, from: Square): readonly Move[] {
   return generateMoves(state, from);
@@ -286,7 +301,7 @@ export function legalMoves(state: GameState): readonly Move[] {
   return generateMoves(state);
 }
 
-/** True when the side to move has at least one capture, complete or not. */
+/** True when the side to move has at least one capture. */
 export function hasCaptureAvailable(state: GameState): boolean {
   const geometry = createGeometry(state.rules);
   return sideHasCapture(state, geometry, state.turn);

@@ -142,11 +142,13 @@ describe('man captures', () => {
     expect(keys(legalMoves(state))).toEqual(['d9:c10', 'd9:e10', 'f7:g8']);
   });
 
-  it('withholds a jump that must continue, until chains arrive in M3.3', () => {
-    // f7 jumps e8 to d9, and from d9 could jump c10 to b11.
+  it('completes a chain instead of stopping after the first jump', () => {
+    // f7 jumps e8 to d9, and must continue over c10 to b11 (R8).
     const state = position({ f7: 'o', e8: 'x', c10: 'x' });
     expect(hasCaptureAvailable(state)).toBe(true);
-    expect(legalMoves(state)).toEqual([]);
+    const moves = legalMoves(state);
+    expect(moves).toHaveLength(1);
+    expect(keys(moves)).toEqual(['f7:d9+b11:e8+c10']);
   });
 });
 
