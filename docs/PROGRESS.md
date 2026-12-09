@@ -6,16 +6,35 @@ Updated: 2026-12-08 — local-first validation adopted; GitHub Actions disabled
 
 | Item | State |
 |---|---|
-| Overall phase | M3 core engine in progress; M3.1 to M3.3 done |
-| Current milestone | M3 — Core engine: **M3.1, M3.2 and M3.3 complete**, M3.4 awaits approval |
-| Next milestone | M3.4 — flying kings |
-| Blocking item | None for M3.3; M3.4 needs the user's go-ahead |
-| Engine code | Board and initial state (M3.1); man steps, captures and compulsory filter (M3.2); full man chains and promotion timing (M3.3); no kings yet |
+| Overall phase | M3 core engine in progress; M3.1 to M3.4 done |
+| Current milestone | M3 — Core engine: **M3.1, M3.2, M3.3 and M3.4 complete**, M3.5 awaiting approval |
+| Next milestone | M3.5 — apply, undo, status, typed errors |
+| Blocking item | None for M3.4; M3.5 needs the user's go-ahead |
+| Engine code | Board and initial state (M3.1); man steps, captures and compulsory filter (M3.2); full man chains and promotion timing (M3.3); flying kings, multi-landing captures and king chains (M3.4) |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
 | Android device check | **Passed, 2026-12-07** — Expo Go on the user's Android phone |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
 | Git | M3.1 to M3.3 committed on `develop`; `main` unchanged until milestone review |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
+
+## M3.4 results — flying kings
+
+**Scope delivered.** `src/core/movegen.ts` now generates flying-king quiet slides and king capture chains alongside the existing man logic. A king slides any distance along a diagonal until an edge or an occupied square. It captures the first enemy on a ray and may land on any empty playable square beyond it, up to the next blocker. Captured pieces stay on the board for the whole chain, cannot be captured twice, block the ray, and the vacated origin remains usable as a landing. Kings change direction between jumps, never promote, and compulsory capture is still applied across the whole side before any quiet move. Move application, undo, status and typed gameplay errors remain out of scope (M3.5).
+
+| Check | Command | Result |
+|---|---|---|
+| Clean install | `npm ci` | Pass; audit warnings about deprecated transitive packages only |
+| Typecheck | `npm run typecheck` | Pass, 0 errors |
+| Lint | `npm run lint` | Pass, 0 problems |
+| Tests | `npm test -- --ci` | 8 suites, 101 tests, all pass (21 new) |
+| Expo health | `npx expo-doctor` | 19/20; only the SDK version check failed on upstream drift (see note) |
+| Android export | `npx expo export --platform android` | Success, 2.4 MB Hermes bundle |
+
+**Expo version note (unchanged).** The SDK check still reports upstream patch drift: `expo` ~58.1.2 (58.1.1), `expo-router` ~58.0.35 (58.0.34), `expo-status-bar` ~58.0.6 (58.0.5), `@expo/metro-runtime` ~58.0.19 (58.0.18). It now also reports `react-native-screens` ~4.31.0 (4.30.1) as a minor mismatch. No dependency was changed in M3.4; aligning these needs a separate, approved maintenance step.
+
+**Tests added.** `src/core/__tests__/flying-kings.test.ts` covers quiet slides in all four directions, edge and friendly blocking, captures at a distance, every landing beyond the enemy, occupied landings, two- and three-jump chains with direction changes, a four-jump chain returning to the vacated origin, captured-piece blocking, no double capture, branching chains, compulsory capture between men and kings, deterministic ordering, frozen output and men capturing kings. `src/core/__tests__/fixtures.ts` gained a test-only `stateFromPieces` helper.
+
+**Next:** M3.5 (move application, undo, status, typed errors) only after approval.
 
 ## M3.3 results — capture chains and promotion timing
 

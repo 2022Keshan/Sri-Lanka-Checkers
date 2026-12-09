@@ -1,16 +1,16 @@
 /**
- * Move generation. M3.3 scope: men, including complete capture chains.
+ * Move generation. M3.4 scope: men and flying kings, including capture chains.
  *
  * Implemented:
- * - man quiet steps, forward only (R4, repeats `rules.pieces.menMoveBackwards`)
+ * - man quiet steps, forward only (R4)
  * - man capture chains, forwards and backwards, with direction changes (R5, R8)
+ * - flying king quiet slides and capture chains at any distance (R12-R14)
  * - captured pieces stay on the board for the whole chain and block it (R9)
  * - no piece captured twice in one chain (R9)
- * - promotion only when the completed chain ends on the far row (R10)
+ * - promotion only for men, only when the completed chain ends on the far row (R10)
  * - compulsory capture filtered across the whole side (R6)
  *
  * Not yet implemented, by milestone design:
- * - flying kings (M3.4), so kings generate no moves yet
  * - applying moves and recomputing status (M3.5)
  *
  * Every rule value is read from the RuleSet in the state. Nothing here
@@ -41,6 +41,8 @@ const DIAGONALS: readonly (readonly [number, number])[] = [
   [1, -1],
   [1, 1],
 ];
+
+type Kind = 'man' | 'king';
 
 /** Rows move one step forward: ivory up the board, ebony down. */
 function forwardDelta(color: Color): number {
@@ -80,6 +82,13 @@ function manStepDirections(rules: RuleSet, color: Color): readonly (readonly [nu
 /** Whether a man may jump along this row delta. */
 function captureDirectionAllowed(rules: RuleSet, color: Color, rowDelta: number): boolean {
   return rules.pieces.menCaptureBackwards || rowDelta === forwardDelta(color);
+}
+
+interface Jump {
+  readonly over: Square;
+  readonly landings: readonly Square[];
+  readonly rowDelta: number;
+  readonly colDelta: number;
 }
 
 interface JumpTarget {
@@ -132,6 +141,95 @@ function manJumpTargets(
   return targets;
 }
 
+function manJumps(
+  board: readonly PieceCode[],
+  geometry: BoardGeometry,
+  rules: RuleSet,
+  from: Square,
+  color: Color,
+  captured: ReadonlySet<number>,
+  vacated: Square | null,
+): Jump[] {
+  return manJumpTargets(board, geometry, rules, from, color, captured, vacated).map((target) => ({
+    over: target.over,
+    landings: [target.landing],
+    rowDelta: geometry.rowOf(target.over) - geometry.rowOf(from),
+    colDelta: geometry.colOf(target.over) - geometry.colOf(from),
+  }));
+}
+
+/**
+ * Jumps available to a king, scanning each diagonal.
+ *
+ * The ray stops at the board edge, a captured square, or any occupied square.
+ * The first occupied square may be captured if it holds an enemy; every empty
+ * square beyond it, up to the next blocker, is then a landing option.
+ */
+function kingJumps(
+  board: readonly PieceCode[],
+  geometry: BoardGeometry,
+  rules: RuleSet,
+  from: Square,
+  color: Color,
+  blocked: ReadonlySet<number>,
+  vacated: Square | null = null,
+): Jump[] {
+  const row = geometry.rowOf(from);
+  const col = geometry.colOf(from);
+  const jumps: Jump[] = [];
+
+  for (const [rowDelta, colDelta] of DIAGONALS) {
+    let overStep: number | null = null;
+
+    for (let step = 1; ; step += 1) {
+      const square = geometry.maybeIndex(row + rowDelta * step, col + colDelta * step);
+      if (square === null || blocked.has(square)) {
+        break;
+      }
+      if (square === vacated || pieceAt(board, square) === PIECE.empty) {
+        continue;
+      }
+      if (isEnemyPiece(pieceAt(board, square), color)) {
+        overStep = step;
+      }
+      break;
+    }
+
+    if (overStep === null) {
+      continue;
+    }
+    if (!rules.kings.flying && overStep !== 1) {
+      continue;
+    }
+
+    const over = geometry.maybeIndex(row + rowDelta * overStep, col + colDelta * overStep);
+    if (over === null) {
+      continue;
+    }
+
+    const landings: Square[] = [];
+    for (let step = overStep + 1; ; step += 1) {
+      const landing = geometry.maybeIndex(row + rowDelta * step, col + colDelta * step);
+      if (landing === null || blocked.has(landing)) {
+        break;
+      }
+      if (landing !== vacated && pieceAt(board, landing) !== PIECE.empty) {
+        break;
+      }
+      landings.push(landing);
+      if (!rules.kings.landsAnywhereBeyondCapture) {
+        break;
+      }
+    }
+
+    if (landings.length > 0) {
+      jumps.push({ over, landings, rowDelta, colDelta });
+    }
+  }
+
+  return jumps;
+}
+
 function manQuietMoves(
   state: GameState,
   geometry: BoardGeometry,
@@ -157,59 +255,101 @@ function manQuietMoves(
   return moves;
 }
 
+function kingQuietMoves(
+  state: GameState,
+  geometry: BoardGeometry,
+  from: Square,
+): Move[] {
+  const row = geometry.rowOf(from);
+  const col = geometry.colOf(from);
+  const moves: Move[] = [];
+
+  for (const [rowDelta, colDelta] of DIAGONALS) {
+    for (let step = 1; ; step += 1) {
+      const target = geometry.maybeIndex(row + rowDelta * step, col + colDelta * step);
+      if (target === null || !geometry.isPlayable(target)) {
+        break;
+      }
+      if (pieceAt(state.board, target) !== PIECE.empty) {
+        break;
+      }
+      moves.push(makeMove(from, [target], [], false));
+      if (!state.rules.kings.flying) {
+        break;
+      }
+    }
+  }
+
+  return moves;
+}
+
 /**
- * Every complete capture chain for one man, each represented as one move.
+ * Every complete capture chain for one piece, each represented as one move.
  *
  * The search extends while a jump exists, so a partial chain is never
- * returned: R8 forbids stopping early. Promotion is only evaluated on the final
- * square of the completed chain (R10), never mid-chain.
+ * returned: R8 forbids stopping early. A man promotes only when the completed
+ * chain ends on the far row; a king never promotes.
  */
-function manCaptureChains(
+function captureChains(
   state: GameState,
   geometry: BoardGeometry,
   from: Square,
   color: Color,
+  kind: Kind,
 ): Move[] {
-  const promotion = promotionRow(state.rules, color);
+  const rules = state.rules;
+  const promotion = promotionRow(rules, color);
   const chains: Move[] = [];
-  const captured: Square[] = [];
   const path: Square[] = [];
+  const captured: Square[] = [];
   const capturedSet = new Set<number>();
 
-  const visit = (current: Square, capturedCount: number): void => {
-    const targets = manJumpTargets(
-      state.board,
-      geometry,
-      state.rules,
-      current,
-      color,
-      capturedSet,
-      from,
-    );
+  const jumpsFrom = (current: Square, last: Jump | null): Jump[] => {
+    const jumps =
+      kind === 'man'
+        ? manJumps(state.board, geometry, rules, current, color, capturedSet, from)
+        : kingJumps(state.board, geometry, rules, current, color, capturedSet, from);
 
-    if (targets.length === 0) {
-      if (capturedCount > 0) {
-        chains.push(
-          makeMove(from, path, captured, geometry.rowOf(current) === promotion),
-        );
+    if (kind === 'man' || rules.kings.mayChangeDirectionBetweenJumps) {
+      return jumps;
+    }
+    if (last === null) {
+      return jumps;
+    }
+    return jumps.filter(
+      (jump) =>
+        jump.rowDelta === last.rowDelta && jump.colDelta === last.colDelta,
+    );
+  };
+
+  const visit = (current: Square, last: Jump | null): void => {
+    const jumps = jumpsFrom(current, last);
+
+    if (jumps.length === 0) {
+      if (path.length > 0) {
+        const promotes =
+          kind === 'man' && geometry.rowOf(current) === promotion;
+        chains.push(makeMove(from, path, captured, promotes));
       }
       return;
     }
 
-    for (const target of targets) {
-      path.push(target.landing);
-      captured.push(target.over);
-      capturedSet.add(target.over);
+    for (const jump of jumps) {
+      for (const landing of jump.landings) {
+        path.push(landing);
+        captured.push(jump.over);
+        capturedSet.add(jump.over);
 
-      visit(target.landing, capturedCount + 1);
+        visit(landing, jump);
 
-      capturedSet.delete(target.over);
-      captured.pop();
-      path.pop();
+        capturedSet.delete(jump.over);
+        captured.pop();
+        path.pop();
+      }
     }
   };
 
-  visit(from, 0);
+  visit(from, null);
   return chains;
 }
 
@@ -241,17 +381,37 @@ function moverSquares(state: GameState, from: Square | undefined): Square[] {
   return squares;
 }
 
+function kindOf(piece: PieceCode): Kind | null {
+  if (piece === PIECE.ivoryMan || piece === PIECE.ebonyMan) {
+    return 'man';
+  }
+  if (piece === PIECE.ivoryKing || piece === PIECE.ebonyKing) {
+    return 'king';
+  }
+  return null;
+}
+
+function hasCapture(
+  state: GameState,
+  geometry: BoardGeometry,
+  from: Square,
+  color: Color,
+  kind: Kind,
+): boolean {
+  return kind === 'man'
+    ? manJumpTargets(state.board, geometry, state.rules, from, color, new Set(), from).length > 0
+    : kingJumps(state.board, geometry, state.rules, from, color, new Set(), from).length > 0;
+}
+
 function sideHasCapture(state: GameState, geometry: BoardGeometry, color: Color): boolean {
   for (let square = 0; square < geometry.squareCount; square += 1) {
-    const piece = pieceAt(state.board, square as Square);
+    const from = square as Square;
+    const piece = pieceAt(state.board, from);
     if (colorOf(piece) !== color) {
       continue;
     }
-    if (piece !== PIECE.ivoryMan && piece !== PIECE.ebonyMan) {
-      continue;
-    }
-    const from = square as Square;
-    if (manJumpTargets(state.board, geometry, state.rules, from, color, new Set(), from).length > 0) {
+    const kind = kindOf(piece);
+    if (kind !== null && hasCapture(state, geometry, from, color, kind)) {
       return true;
     }
   }
@@ -277,13 +437,19 @@ export function generateMoves(state: GameState, from?: Square): readonly Move[] 
     if (colorOf(piece) !== color) {
       continue;
     }
-    if (piece === PIECE.ivoryMan || piece === PIECE.ebonyMan) {
-      captures.push(...manCaptureChains(state, geometry, square, color));
-      if (!anyCapture) {
-        quiet.push(...manQuietMoves(state, geometry, square, color));
-      }
+    const kind = kindOf(piece);
+    if (kind === null) {
+      continue;
     }
-    // Kings are added in M3.4.
+
+    captures.push(...captureChains(state, geometry, square, color, kind));
+    if (!anyCapture) {
+      quiet.push(
+        ...(kind === 'man'
+          ? manQuietMoves(state, geometry, square, color)
+          : kingQuietMoves(state, geometry, square)),
+      );
+    }
   }
 
   const moves = anyCapture ? captures : [...captures, ...quiet];

@@ -102,3 +102,31 @@ export function withRow(lines: readonly string[], row: number, line: string): st
   return lines.map((current, index) => (index === row ? line : current));
 }
 
+export type FixturePiece = 'o' | 'O' | 'x' | 'X';
+
+/**
+ * Build a state from a sparse map of algebraic square -> piece character.
+ * Every other square is empty, so a test states only the squares it needs.
+ */
+export function stateFromPieces(
+  rules: RuleSet,
+  pieces: Readonly<Record<string, FixturePiece>>,
+  options: FixtureStateOptions = {},
+): GameState {
+  const geometry = createGeometry(rules);
+  const lines = emptyFixture(rules);
+  const grid = lines.map((line) => line.split(''));
+
+  for (const [name, cell] of Object.entries(pieces)) {
+    const square = geometry.parse(name);
+    const row = grid[geometry.rowOf(square)];
+    if (row === undefined) {
+      throw new Error(`bad fixture row for ${name}`);
+    }
+    row[geometry.colOf(square)] = cell;
+  }
+
+  return stateFromFixture(rules, grid.map((row) => row.join('')), options);
+}
+
+
