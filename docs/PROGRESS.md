@@ -1,21 +1,49 @@
 # Development Progress Report
 
-Updated: 2026-12-10 — M3.5 documentation corrected for final review
+Updated: 2026-12-10 — M3.6 serialization and public API complete
 
 ## Status
 
 | Item | State |
 |---|---|
-| Overall phase | M3 core engine in progress; M3.1 to M3.5 done |
-| Current milestone | M3 — Core engine: **M3.1 through M3.5 complete**, subject to final approval of M3.5 |
-| Next milestone | M3.6 — awaiting explicit user authorisation |
-| Blocking item | None for M3.5; M3.6 needs the user's go-ahead |
-| Engine code | Board and initial state (M3.1); man steps, captures and compulsory filter (M3.2); full man chains and promotion timing (M3.3); flying kings, multi-landing captures and king chains (M3.4); move application, undo and game status (M3.5) |
+| Overall phase | M3 core engine in progress; M3.1 to M3.6 done |
+| Current milestone | M3 — Core engine: **M3.1 through M3.5 complete; M3.6 complete subject to review** |
+| Next milestone | M3.7 — awaiting explicit user authorisation |
+| Blocking item | None for M3.6; M3.7 needs the user's go-ahead |
+| Engine code | Board and initial state (M3.1); man steps, captures and compulsory filter (M3.2); full man chains and promotion timing (M3.3); flying kings, multi-landing captures and king chains (M3.4); move application, undo and game status (M3.5); serialization, move keys and public API (M3.6) |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
 | Android device check | **Passed, 2026-12-07** — Expo Go on the user's Android phone |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
-| Git | M3.1 to M3.5 committed and pushed on `develop`; `main` unchanged until milestone review |
+| Git | M3.1 to M3.5 committed and pushed on `develop`; M3.6 committed locally pending push |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
+
+## M3.6 results — serialization and public engine API
+
+**Scope delivered.** The engine now serializes and restores complete games, gives every move a stable key, and exposes one public entry point. New modules are `src/core/serialize.ts` (`serialize`, `deserialize`), `src/core/validation.ts` (`moveKey`, `isLegalMove`), `src/core/engine.ts` (`createEngine`, `CheckersEngine`) and `src/core/index.ts`. Existing M3.1 to M3.5 modules were not changed except for two added error codes.
+
+**Serialization format.** Deterministic JSON with format name `sl-checkers-state` and schema version `1`. The envelope stores `rulesVersion`, then `board` (144 cells), `turn`, `quietPlies`, `ply`, `captured` counts, `status`, and the full `history` array. Each history entry carries the same snapshot fields as `PositionSnapshot` (board, turn, quietPlies, ply, captured, status), so undo survives a save and reload. No functions, class instances or runtime-only objects are written, and the original state is never mutated.
+
+**Deserialization validation.** `deserialize` never trusts valid JSON. It rejects malformed JSON, non-string input, wrong format, unsupported schema version (`UNSUPPORTED_SERIALIZED_VERSION`), mismatched rule version (`INVALID_RULES_VERSION`), wrong board length, invalid piece codes, pieces on unplayable squares, invalid colours, negative or non-integer counters, out-of-range captured counts, malformed status shapes, history plies that do not strictly increase or are not older than the current ply, and any status that does not match the recomputed position. All other corruption raises `INVALID_SERIALIZED_STATE`. The restored state is deeply frozen and behaves exactly like the original.
+
+**Public API (`src/core/index.ts`).** Re-exports without duplicating implementations: `createEngine`, `createInitialState`, `legalMoves`, `legalMovesFrom`, `isLegalMove`, `applyMove`, `undo`, `canUndo`, `statusOf`, `serialize`, `deserialize`, `moveKey`. Also exported are `CheckersEngine`, `BoardGeometry`, `PIECE`, `Color`, `PieceCode`, `Square`, `Move`, `GameState`, `GameStatus`, `PositionSnapshot`, `DEFAULT_RULES`, `RULE_SET_VERSION`, the rule interfaces, `EngineError` and `EngineErrorCode`. Board helpers (`createGeometry`, `pieceAt`, `colorOf`, `isMan`, `isKing`, `pieceCode`, `createInitialBoard`, `createEmptyBoard`) and `hasCaptureAvailable` stay available for M4.
+
+**`moveKey`.** Format `from:path:captures:promotes`, with dots inside each square list and `1`/`0` for promotion. It covers start square, full landing path, captured squares in order and promotion, so quiet moves, single captures, multi-capture chains, different king landings and promotion variants all differ. It is pure and does not mutate the move.
+
+| Check | Command | Result |
+|---|---|---|
+| Clean install | `npm ci` | Pass; 22 moderate audit warnings in transitive packages only |
+| Typecheck | `npm run typecheck` | Pass, 0 errors |
+| Lint | `npm run lint` | Pass, 0 problems |
+| Tests | `npm test -- --ci` | 11 suites, 168 tests, all pass (47 new core tests) |
+| Expo health | `npx expo-doctor` | 19/20; only the SDK version check failed on known upstream drift (see note) |
+| Android export | `npx expo export --platform android` | Success, 2.4 MB Hermes bundle |
+
+**Tests added.** `src/core/__tests__/serialize.test.ts` (33 tests) covers the envelope, determinism, immutability, quiet moves, captures, multi-capture chains, promotion, king movement, non-zero counters, draw and win status, exact restoration, continued play, full undo history, malformed and non-string input, unsupported versions, missing fields, bad board length, bad piece codes, unplayable squares, bad colours, counters, captured counts, status shapes, status mismatch and corrupt history. `src/core/__tests__/public-api.test.ts` (14 tests) covers the exported functions, rules, errors, `createEngine` end-to-end, `isLegalMove`, and `moveKey` for quiet moves, captures, king landings, promotion and capture order.
+
+**Expo version note (unchanged).** The SDK check still reports upstream drift and now also flags `react-native` 0.88.2 (found 0.88.1): `expo` ~58.1.2 (58.1.1), `expo-router` ~58.0.35 (58.0.34), `expo-status-bar` ~58.0.6 (58.0.5), `@expo/metro-runtime` ~58.0.19 (58.0.18), `react-native-screens` ~4.31.0 (4.30.1). No dependency was changed in M3.6; aligning the versions needs a separate, approved maintenance step.
+
+**Next:** M3.7 only after the user reviews and explicitly authorises it.
+
 
 ## M3.5 results — apply, undo and game status
 
@@ -176,7 +204,7 @@ Updated: 2026-12-10 — M3.5 documentation corrected for final review
 
 ## Next actions
 
-1. Final approval of M3.5, then explicit authorisation of M3.6.
+1. Review M3.6, then explicitly authorise M3.7.
 2. Keep the in-app rules screen text aligned with `GAME_RULES.md` v1.0.0 when it is built in M4.
 3. Run the local validation sequence at the end of every milestone.
 

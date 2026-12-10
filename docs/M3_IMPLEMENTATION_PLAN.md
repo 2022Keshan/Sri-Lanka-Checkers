@@ -1,11 +1,11 @@
 # M3 Implementation Plan — Core Engine
 
-Status: **Approved 2026-12-08. M3.1, M3.2 and M3.3 complete; M3.4 awaiting approval.**
+Status: **Approved 2026-12-08. M3.1 through M3.5 complete and approved; M3.6 implemented, awaiting review.**
 Author: Project Architect
 Date: 2026-12-08
 Inputs: `docs/GAME_RULES.md` v1.0.0, `DEFAULT_RULES` in `src/core/rules.ts`, `docs/PROJECT_ARCHITECTURE.md`, `docs/DEVELOPMENT_ROADMAP.md`
 Blocks: M4 (board and interaction)
-M3.1 (types, board, coordinates, initial state), M3.2 (man steps, single captures, compulsory filter) and M3.3 (capture chains and promotion timing) are complete and committed to `develop`; M3.4 awaits approval. No dependency has been added.
+M3.1 (types, board, coordinates, initial state), M3.2 (man steps, single captures, compulsory filter), M3.3 (capture chains and promotion timing), M3.4 (flying kings) and M3.5 (apply, undo, status, typed errors) are complete and committed to `develop`. M3.6 (serialization, move keys and public API) is implemented and awaits review. No dependency has been added.
 
 ## 1. Objective
 
@@ -271,6 +271,10 @@ Compulsory capture is evaluated for the whole side before any square is generate
 ### 12.5 M3.3 delivery note
 
 The man capture search is now a depth-first search over jumps. Captured pieces stay in the board array for the whole sequence and are mirrored in a `captured` set, so they block both landing and any second jump; the square the man vacated is treated as empty so it can be used as a landing later. Every leaf of the search is a complete chain, carried in one `Move` with one landing and one captured square per jump. `promotes` is evaluated only on the final square, and the search continues through the far row when a backward capture exists. The same piece and colour rules are used as in M3.2.
+
+### 12.6 M3.6 delivery note
+
+`src/core/serialize.ts` writes `{ format: 'sl-checkers-state', version: 1, rulesVersion, board, turn, quietPlies, ply, captured, status, history }` as deterministic JSON and restores it as a deeply frozen `GameState`, including every undo snapshot. `deserialize` validates the envelope, every cell, colours, counters, captured counts, status shape, history ordering and the recomputed status; corruption raises `EngineError` with `INVALID_SERIALIZED_STATE`, `UNSUPPORTED_SERIALIZED_VERSION` or `INVALID_RULES_VERSION`. `src/core/validation.ts` adds `moveKey` (`from:path:captures:promotes`) and `isLegalMove`. `src/core/engine.ts` adds the `createEngine` facade, and `src/core/index.ts` is now the single public import path. No serialization dependency was added. Files are as sketched in section 10; `validation.ts` holds only the two move helpers, since `applyMove` keeps its own validated comparison.
 
 ## 13. Milestones
 

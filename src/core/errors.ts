@@ -13,7 +13,9 @@ export type EngineErrorCode =
   | 'NO_PIECE'
   | 'NOT_YOUR_PIECE'
   | 'ILLEGAL_MOVE'
-  | 'NOTHING_TO_UNDO';
+  | 'NOTHING_TO_UNDO'
+  | 'INVALID_SERIALIZED_STATE'
+  | 'UNSUPPORTED_SERIALIZED_VERSION';
 
 export class EngineError extends Error {
   readonly code: EngineErrorCode;
