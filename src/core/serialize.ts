@@ -111,8 +111,8 @@ function parseColor(value: unknown, field: string): Color {
 }
 
 function parseCounter(value: unknown, field: string): number {
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
-    invalid(`${field} must be a non-negative integer`);
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
+    invalid(`${field} must be a non-negative safe integer`);
   }
   return value;
 }
@@ -156,7 +156,8 @@ function parseStatus(value: unknown): GameStatus {
 function parseSnapshot(
   value: unknown,
   size: number,
-  previousPly: number,
+  rules: RuleSet,
+  previousPly: number | null,
   currentPly: number,
 ): PositionSnapshot {
   if (!isRecord(value)) {
@@ -169,11 +170,25 @@ function parseSnapshot(
   const captured = parseCaptured(value.captured);
   const status = parseStatus(value.status);
 
-  if (ply <= previousPly) {
-    invalid('history plies must strictly increase');
+  if (previousPly !== null && ply !== previousPly + 1) {
+    invalid('history plies must advance one ply at a time');
   }
   if (ply >= currentPly) {
     invalid('history ply must be older than the current ply');
+  }
+
+  const recomputed = statusOf({
+    rules,
+    board,
+    turn,
+    quietPlies,
+    ply,
+    captured,
+    status,
+    history: Object.freeze([]),
+  });
+  if (!statusEquals(status, recomputed)) {
+    invalid('history status does not match its restored position');
   }
 
   return Object.freeze({ board, turn, quietPlies, ply, captured, status });
@@ -182,17 +197,24 @@ function parseSnapshot(
 function parseHistory(
   value: unknown,
   size: number,
+  rules: RuleSet,
   currentPly: number,
 ): readonly PositionSnapshot[] {
   if (!Array.isArray(value)) {
     invalid('history must be an array');
   }
   const history: PositionSnapshot[] = [];
-  let previousPly = -1;
+  let previousPly: number | null = null;
   for (const entry of value) {
-    const snapshot = parseSnapshot(entry, size, previousPly, currentPly);
+    const snapshot = parseSnapshot(entry, size, rules, previousPly, currentPly);
     previousPly = snapshot.ply;
     history.push(snapshot);
+  }
+  if (history.length > 0) {
+    const last = history[history.length - 1];
+    if (!last || last.ply !== currentPly - 1) {
+      invalid('last history snapshot must be immediately before the current ply');
+    }
   }
   return Object.freeze(history);
 }
@@ -249,7 +271,7 @@ export function deserialize(json: string): GameState {
   const ply = parseCounter(parsed.ply, 'ply');
   const captured = parseCaptured(parsed.captured);
   const status = parseStatus(parsed.status);
-  const history = parseHistory(parsed.history, size, ply);
+  const history = parseHistory(parsed.history, size, rules, ply);
 
   const state: GameState = Object.freeze({
     rules,

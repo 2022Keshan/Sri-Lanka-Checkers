@@ -1,4 +1,4 @@
-import { applyMove } from '../apply';
+import { applyMove, undo } from '../apply';
 import { createGeometry, createInitialState } from '../board';
 import { EngineError } from '../errors';
 import { legalMoves, legalMovesFrom } from '../movegen';
@@ -60,6 +60,23 @@ function expectSameState(restored: GameState, original: GameState): void {
 
 function roundTrip(state: GameState): GameState {
   return deserialize(serialize(state));
+}
+
+function tamperedState(
+  state: GameState,
+  mutate: (data: Record<string, unknown>) => void,
+): string {
+  const data = JSON.parse(serialize(state)) as Record<string, unknown>;
+  mutate(data);
+  return JSON.stringify(data);
+}
+
+function playQuietMoves(count: number): GameState {
+  let state = createInitialState(rules);
+  for (let turn = 0; turn < count; turn += 1) {
+    state = applyMove(state, legalMoves(state)[0] as Move);
+  }
+  return state;
 }
 
 describe('serialize', () => {
@@ -393,5 +410,153 @@ describe('deserialize', () => {
       (((badBoard.history as Record<string, unknown>[])[0] as Record<string, unknown>).board as number[])[5] = 9;
       expectErrorCode(() => deserialize(JSON.stringify(badBoard)), 'INVALID_SERIALIZED_STATE');
     });
+  });
+});
+
+describe('deserialize history snapshot integrity', () => {
+  it('rejects a historical snapshot with a forged win status', () => {
+    const state = playQuietMoves(2);
+    const json = tamperedState(state, (data) => {
+      (data.history as Record<string, unknown>[])[0]!.status = {
+        kind: 'win',
+        winner: 'ebony',
+        reason: 'all-captured',
+      };
+    });
+    expectErrorCode(() => deserialize(json), 'INVALID_SERIALIZED_STATE');
+  });
+
+  it('rejects a historical snapshot with a forged draw status', () => {
+    const state = playQuietMoves(2);
+    const json = tamperedState(state, (data) => {
+      (data.history as Record<string, unknown>[])[0]!.status = {
+        kind: 'draw',
+        reason: 'quiet-moves',
+      };
+    });
+    expectErrorCode(() => deserialize(json), 'INVALID_SERIALIZED_STATE');
+  });
+
+  it('restores valid historical snapshots with their recomputed statuses', () => {
+    const state = playQuietMoves(3);
+    const restored = roundTrip(state);
+
+    expectSameState(restored, state);
+    restored.history.forEach((snapshot) => {
+      expect(snapshot.status).toEqual(statusOf(restored));
+      expect(snapshot.status).toEqual({ kind: 'active' });
+    });
+  });
+
+  it('restores the correct historical status after undo', () => {
+    const state = playQuietMoves(3);
+    const restored = roundTrip(state);
+    const undone = undo(restored);
+
+    expect(undone.status).toEqual(state.history[state.history.length - 1]!.status);
+    expect(serialize(undone)).toBe(serialize(undo(state)));
+  });
+
+  it('rejects history with a missing intermediate ply', () => {
+    const state = playQuietMoves(3);
+    const json = tamperedState(state, (data) => {
+      (data.history as Record<string, unknown>[]).splice(1, 1);
+    });
+    expectErrorCode(() => deserialize(json), 'INVALID_SERIALIZED_STATE');
+  });
+
+  it('rejects history whose last snapshot is not immediately before the current ply', () => {
+    const state = playQuietMoves(2);
+    const json = tamperedState(state, (data) => {
+      (data.history as Record<string, unknown>[]).pop();
+    });
+    expectErrorCode(() => deserialize(json), 'INVALID_SERIALIZED_STATE');
+  });
+
+  it('accepts empty history with a non-zero ply', () => {
+    const state = Object.freeze({ ...createInitialState(rules), ply: 5 });
+    const restored = roundTrip(state);
+
+    expect(restored.ply).toBe(5);
+    expect(restored.history).toHaveLength(0);
+  });
+
+  it('supports multiple undo operations after a round trip', () => {
+    const state = playQuietMoves(3);
+    let restored = roundTrip(state);
+
+    restored = undo(restored);
+    restored = undo(restored);
+
+    expect(restored.history).toHaveLength(1);
+    expect(restored.ply).toBe(1);
+    expect(serialize(restored)).toBe(serialize(undo(undo(state))));
+  });
+});
+
+describe('deserialize safe integer counters', () => {
+  it('rejects ply beyond Number.MAX_SAFE_INTEGER', () => {
+    const json = tamperedState(createInitialState(rules), (data) => {
+      data.ply = Number.MAX_SAFE_INTEGER + 1;
+    });
+    expectErrorCode(() => deserialize(json), 'INVALID_SERIALIZED_STATE');
+  });
+
+  it('rejects quiet-move counters beyond Number.MAX_SAFE_INTEGER', () => {
+    const json = tamperedState(createInitialState(rules), (data) => {
+      data.quietPlies = Number.MAX_SAFE_INTEGER + 2;
+    });
+    expectErrorCode(() => deserialize(json), 'INVALID_SERIALIZED_STATE');
+  });
+
+  it('rejects fractional and negative counters', () => {
+    expectErrorCode(
+      () =>
+        deserialize(
+          tamperedState(createInitialState(rules), (data) => void (data.quietPlies = 0.5)),
+        ),
+      'INVALID_SERIALIZED_STATE',
+    );
+    expectErrorCode(
+      () =>
+        deserialize(
+          tamperedState(createInitialState(rules), (data) => void (data.ply = -1)),
+        ),
+      'INVALID_SERIALIZED_STATE',
+    );
+  });
+
+  it('rejects non-numeric counters that JSON can express', () => {
+    expectErrorCode(
+      () => deserialize(tamperedState(createInitialState(rules), (data) => void (data.ply = null))),
+      'INVALID_SERIALIZED_STATE',
+    );
+    expectErrorCode(
+      () =>
+        deserialize(
+          tamperedState(
+            playQuietMoves(1),
+            (data) => void ((data.history as Record<string, unknown>[])[0]!.quietPlies = null),
+          ),
+        ),
+      'INVALID_SERIALIZED_STATE',
+    );
+  });
+
+  it('rejects unsafe historical counters', () => {
+    const json = tamperedState(playQuietMoves(1), (data) => {
+      (data.history as Record<string, unknown>[])[0]!.quietPlies =
+        Number.MAX_SAFE_INTEGER + 1;
+    });
+    expectErrorCode(() => deserialize(json), 'INVALID_SERIALIZED_STATE');
+  });
+
+  it('accepts the safe integer boundary', () => {
+    const state = Object.freeze({
+      ...createInitialState(rules),
+      ply: Number.MAX_SAFE_INTEGER,
+    });
+    const restored = roundTrip(state);
+    expect(restored.ply).toBe(Number.MAX_SAFE_INTEGER);
   });
 });
