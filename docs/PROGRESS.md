@@ -1,21 +1,46 @@
 # Development Progress Report
 
-Updated: 2026-12-08 — local-first validation adopted; GitHub Actions disabled
+Updated: 2026-12-10 — M3.5 documentation corrected for final review
 
 ## Status
 
 | Item | State |
 |---|---|
-| Overall phase | M3 core engine in progress; M3.1 to M3.4 done |
-| Current milestone | M3 — Core engine: **M3.1, M3.2, M3.3 and M3.4 complete**, M3.5 awaiting approval |
-| Next milestone | M3.5 — apply, undo, status, typed errors |
-| Blocking item | None for M3.4; M3.5 needs the user's go-ahead |
-| Engine code | Board and initial state (M3.1); man steps, captures and compulsory filter (M3.2); full man chains and promotion timing (M3.3); flying kings, multi-landing captures and king chains (M3.4) |
+| Overall phase | M3 core engine in progress; M3.1 to M3.5 done |
+| Current milestone | M3 — Core engine: **M3.1 through M3.5 complete**, subject to final approval of M3.5 |
+| Next milestone | M3.6 — awaiting explicit user authorisation |
+| Blocking item | None for M3.5; M3.6 needs the user's go-ahead |
+| Engine code | Board and initial state (M3.1); man steps, captures and compulsory filter (M3.2); full man chains and promotion timing (M3.3); flying kings, multi-landing captures and king chains (M3.4); move application, undo and game status (M3.5) |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
 | Android device check | **Passed, 2026-12-07** — Expo Go on the user's Android phone |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
-| Git | M3.1 to M3.3 committed on `develop`; `main` unchanged until milestone review |
+| Git | M3.1 to M3.5 committed and pushed on `develop`; `main` unchanged until milestone review |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
+
+## M3.5 results — apply, undo and game status
+
+**Scope delivered.** The engine can now apply a validated legal move, undo an arbitrary number of turns from immutable snapshots, and report game status. `src/core/apply.ts` provides `applyMove(state, move)`, `undo(state)` and `canUndo(state)`; `src/core/status.ts` provides `statusOf(state)` and the shared `opponent(color)` helper. State and snapshots are never mutated: every applied turn returns a new frozen state with a new snapshot, so consecutive undos walk back through prior positions exactly. Captured pieces are removed only after the complete capture chain resolves, promotion happens only when a completed move ends on the promotion row, and the player switches on a successful turn.
+
+**Status detection.** `statusOf` reports elimination victory when the opponent has no pieces, blockade victory when the opponent has no legal moves, the 50-ply draw (25 moves per side with no capture and no man move), and the immediate draw when neither side has any men remaining regardless of king counts. Elimination and blockade take precedence over draw conditions, and further moves are rejected once the game is finished.
+
+**Typed errors.** Invalid moves, illegal moves, finished games and invalid states raise the existing `EngineError` with typed codes, following the M3.1 error conventions.
+
+| Check | Command | Result |
+|---|---|---|
+| Clean install | `npm ci` | Pass; 1277 packages installed, audit warnings only |
+| Typecheck | `npm run typecheck` | Pass, 0 errors |
+| Lint | `npm run lint` | Pass, 0 problems |
+| Tests | `npm test -- --ci` | 9 suites, 121 tests, all pass (20 new) |
+| Expo health | `npx expo-doctor` | 19/20; only the SDK version check failed on known upstream drift (see note) |
+| Android export | `npx expo export --platform android` | Success, 2.4 MB Hermes bundle |
+
+**Tests added.** `src/core/__tests__/apply-undo-status.test.ts` covers legal and illegal application, quiet moves, single and multi-capture chains, captured-piece removal timing, end-of-turn promotion, player switching, capture and man-move draw-counter resets, king quiet moves and captures, elimination victory, blockade victory, the 50-ply draw, the king-only draw with unequal king counts, victory precedence over draws, moves rejected after completion, single and multiple undo, exact state restoration, immutable originals and snapshots, and invalid state and typed-error handling.
+
+**Expo version note (unchanged).** The SDK check still reports upstream patch drift; no dependency was changed in M3.5. Aligning the versions needs a separate, approved maintenance step.
+
+**Git.** Commit `46e0742` on `develop` (`feat(core): implement applyMove, undo, and statusOf (M3.5)`), pushed to `origin develop`.
+
+**Next:** M3.6 only after the user reviews and explicitly authorises it.
 
 ## M3.4 results — flying kings
 
@@ -151,7 +176,7 @@ Updated: 2026-12-08 — local-first validation adopted; GitHub Actions disabled
 
 ## Next actions
 
-1. Review and approve M3.3, then authorise M3.4 (flying kings).
+1. Final approval of M3.5, then explicit authorisation of M3.6.
 2. Keep the in-app rules screen text aligned with `GAME_RULES.md` v1.0.0 when it is built in M4.
 3. Run the local validation sequence at the end of every milestone.
 
