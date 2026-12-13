@@ -1,9 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Color } from '@core/index';
-import { colors, layout, radius, spacing, typography } from '@theme/index';
+import { border, colors, layout, radius, spacing, typography, wood } from '@theme/index';
 
 import { Piece } from './Piece';
+import { WoodGrain } from './Texture';
 
 interface ShowcaseEntry {
   readonly color: Color;
@@ -21,14 +22,15 @@ const ENTRIES: readonly ShowcaseEntry[] = [
 /**
  * Design-reference strip showing all four piece appearances.
  *
- * Development-only: retained for the M4.1 visual approval process and removed
- * from the production gameplay screen when promoted pieces ship in M4.3.
- * The starting position contains only men, so this strip exists purely so the
- * king treatment can be reviewed on a phone before then.
+ * Development-only: retained for the visual approval process and removed from
+ * the production gameplay screen when promoted pieces ship in M4.3. The
+ * starting position contains only men, so this strip exists purely so the king
+ * treatment can be reviewed on a phone before then.
  */
 export function PieceShowcase() {
   return (
     <View style={styles.card} testID="piece-showcase">
+      <WoodGrain tone="walnut" lines={3} />
       <Text style={styles.heading} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
         Piece set preview
       </Text>
@@ -40,7 +42,7 @@ export function PieceShowcase() {
             accessible
             accessibilityLabel={entry.label}
           >
-            <Piece color={entry.color} king={entry.king} size={38} />
+            <Piece color={entry.color} king={entry.king} size={34} />
             <Text
               style={styles.label}
               numberOfLines={1}
@@ -57,16 +59,17 @@ export function PieceShowcase() {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: wood.walnut,
+    borderWidth: border.hairline,
+    borderColor: wood.walnutLight,
     borderRadius: radius.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.xs,
     paddingHorizontal: spacing.sm,
-    gap: spacing.xs,
+    gap: spacing.xxs,
+    overflow: 'hidden',
   },
   heading: {
-    color: colors.textMuted,
+    color: colors.accent,
     fontSize: typography.micro,
     fontWeight: '700',
     letterSpacing: 1.2,

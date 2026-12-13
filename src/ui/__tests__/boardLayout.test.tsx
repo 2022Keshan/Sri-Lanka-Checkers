@@ -51,7 +51,7 @@ describe('computeBoardMetrics', () => {
       boardSize: 12,
     });
 
-    expect(metrics.side).toBe(312);
+    expect(metrics.side).toBe(300);
   });
 
   it('never produces a fractional or negative cell', () => {

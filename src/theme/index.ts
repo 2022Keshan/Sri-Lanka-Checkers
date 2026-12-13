@@ -1,13 +1,14 @@
 /**
- * Design tokens for Sri Lanka Checkers (M4.1).
+ * Design tokens for Sri Lanka Checkers (M4.1, refined in M4.1-R2).
  *
  * This file is the single source of visual truth. Components must read colours,
  * spacing, radii, type and piece styling from here; no component may hard-code a
  * colour or spacing literal.
  *
- * The palette is a proposal for visual review, not a permanent theme. Deep
- * forest green carries the Sri Lankan board-game heritage, cream squares and
- * ivory pieces give contrast, and bronze accents mark selection and promotion.
+ * M4.1-R2 replaces the flat palette with a traditional handcrafted board-game
+ * direction: deep green felt, maple and teak squares, a walnut frame with a
+ * restrained gold inlay, and polished wooden pieces. The textures are drawn
+ * procedurally with native Views, so no image files or licences are involved.
  */
 
 import { Platform } from 'react-native';
@@ -17,45 +18,98 @@ import { Platform } from 'react-native';
  * Keys kept from M1 so existing screens continue to compile unchanged.
  */
 export const colors = {
-  background: '#0A1712',
-  backgroundDeep: '#06100C',
-  surface: '#11221A',
-  surfaceRaised: '#172C22',
-  border: '#27402F',
-  text: '#F4EEE0',
-  textMuted: '#93A79A',
-  accent: '#C9A25A',
-  accentMuted: '#5A4726',
+  background: '#0B2418',
+  backgroundDeep: '#06150D',
+  surface: '#3A2717',
+  surfaceRaised: '#4A3320',
+  border: '#6E4E2E',
+  text: '#F6ECD9',
+  textMuted: '#C6B08D',
+  accent: '#D8B26A',
+  accentMuted: '#6B5327',
   danger: '#B4544A',
-  success: '#6E9B78',
+  success: '#7FA383',
 } as const;
 
-/** Board-specific colours. Playable squares are muted green, the rest cream. */
+/**
+ * Wood tones shared by the board frame, panels, buttons and pieces.
+ * Maple is the pale square and ivory material; teak is the playable square;
+ * walnut carries frames and chrome.
+ */
+export const wood = {
+  walnut: '#3A2415',
+  walnutDeep: '#211207',
+  walnutLight: '#5A3B22',
+  teak: '#7C4F2B',
+  teakLight: '#9A6738',
+  maple: '#EBD7AE',
+  mapleLight: '#F5E6C6',
+  /** Warm grain lines drawn over lighter surfaces. */
+  grainLight: 'rgba(255, 231, 186, 0.16)',
+  /** Dark grain lines drawn over teak and walnut. */
+  grainDark: 'rgba(38, 20, 7, 0.20)',
+  /** Thin gold inlay used on frames and buttons. */
+  inlay: 'rgba(216, 178, 106, 0.62)',
+  inlaySoft: 'rgba(216, 178, 106, 0.28)',
+} as const;
+
+/** Board-specific colours: maple light squares, teak playable squares. */
 export const board = {
-  frame: '#1E3327',
-  frameEdge: '#3B573F',
-  dark: '#4C6F55',
-  darkAlt: '#456650',
-  light: '#E7DCC3',
-  lightAlt: '#DDD1B5',
-  line: 'rgba(10, 23, 18, 0.28)',
-  highlight: 'rgba(201, 162, 90, 0.22)',
-  lastMove: 'rgba(201, 162, 90, 0.16)',
-  destinationDot: 'rgba(244, 238, 224, 0.72)',
+  frame: wood.teak,
+  frameEdge: wood.walnutDeep,
+  frameLight: wood.teakLight,
+  frameInlay: wood.inlay,
+  dark: '#8A5A33',
+  darkAlt: '#7E5029',
+  light: '#EBD7AE',
+  lightAlt: '#E1C99A',
+  grainLight: wood.grainLight,
+  grainDark: wood.grainDark,
+  bevelLight: 'rgba(255, 236, 198, 0.24)',
+  bevelDark: 'rgba(40, 21, 8, 0.30)',
+  line: 'rgba(43, 23, 10, 0.30)',
+  highlight: 'rgba(216, 178, 106, 0.30)',
+  lastMove: 'rgba(216, 178, 106, 0.18)',
+  destinationDot: 'rgba(255, 247, 228, 0.82)',
   shadow: 'rgba(0, 0, 0, 0.45)',
+  /** Total frame thickness around the grid per side, in logical pixels. */
+  frameInset: 8,
 } as const;
 
 /** Piece body, rim and detail colours for both sides. */
 export const piece = {
-  ivoryBody: '#F6EEDA',
-  ivoryRim: '#C9BB9C',
-  ivoryHighlight: '#FFFCF4',
-  ivoryShadow: '#B5A588',
-  ebonyBody: '#24211D',
-  ebonyRim: '#4A443B',
-  ebonyHighlight: '#5F574B',
-  ebonyShadow: '#000000',
-  crown: '#C9A25A',
+  ivoryBody: '#F3E4C2',
+  ivoryRim: '#C8A97B',
+  ivoryHighlight: '#FFF7E4',
+  ivoryShadow: '#A8895C',
+  ivoryRing: '#8E6E45',
+  ebonyBody: '#2A1D14',
+  ebonyRim: '#8A6647',
+  ebonyHighlight: '#B98F62',
+  ebonyShadow: '#0B0704',
+  ebonyRing: '#6B4C33',
+  crown: '#E0BC76',
+  crownShade: '#A98341',
+} as const;
+
+/** Felt environment behind the board. */
+export const felt = {
+  base: colors.background,
+  deep: colors.backgroundDeep,
+  light: '#123322',
+  sheen: 'rgba(216, 178, 106, 0.05)',
+  textureDark: 'rgba(0, 0, 0, 0.16)',
+  textureLight: 'rgba(255, 255, 255, 0.025)',
+} as const;
+
+/** Tactile control styling. */
+export const control = {
+  face: '#4A3320',
+  faceLight: '#5C4128',
+  edge: '#2A1A0D',
+  disabledFace: '#332519',
+  disabledEdge: '#4A3A2A',
+  glyph: colors.accent,
 } as const;
 
 /** Spacing scale in logical pixels. */
@@ -105,27 +159,34 @@ export const border = {
   heavy: 4,
 } as const;
 
-/** Layered shadows. Kept small: the board should carry the page, not the chrome. */
+/** Layered shadows. Warm and deep, as if lit from the room above. */
 export const elevation = {
   panel: {
     shadowColor: '#000000',
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.28,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
     elevation: 3,
   },
   board: {
     shadowColor: '#000000',
-    shadowOpacity: 0.45,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 8,
+    shadowOpacity: 0.55,
+    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 9,
   },
   piece: {
     shadowColor: '#000000',
-    shadowOpacity: 0.35,
+    shadowOpacity: 0.4,
     shadowRadius: 3,
     shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  gold: {
+    shadowColor: colors.accent,
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 0 },
     elevation: 2,
   },
 } as const;
@@ -135,7 +196,7 @@ export const layout = {
   /** The board never grows wider than this on tablets. */
   boardMaxWidth: 560,
   /** Fraction of the cell a piece occupies, leaving a visible square margin. */
-  pieceScale: 0.78,
+  pieceScale: 0.8,
   /** Minimum comfortable touch target outside the board. */
   minTouchTarget: 44,
   /**
@@ -148,8 +209,11 @@ export const layout = {
 /** Aggregated theme, handy for tests and future theming. */
 export const theme = {
   colors,
+  wood,
   board,
   piece,
+  felt,
+  control,
   spacing,
   radius,
   typography,

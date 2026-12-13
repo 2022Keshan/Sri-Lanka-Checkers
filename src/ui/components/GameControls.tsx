@@ -1,6 +1,16 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, layout, radius, spacing, typography } from '@theme/index';
+import {
+  border,
+  colors,
+  control,
+  fonts,
+  layout,
+  radius,
+  spacing,
+  typography,
+  wood,
+} from '@theme/index';
 
 export type ControlKey = 'undo' | 'restart' | 'rules' | 'menu';
 
@@ -23,6 +33,14 @@ const DEFAULT_ACTIONS: readonly ControlAction[] = [
   { key: 'rules', label: 'Rules' },
   { key: 'menu', label: 'Menu' },
 ];
+
+/** Simple recognisable glyphs, each paired with a full text label. */
+const ICON: Record<ControlKey, string> = {
+  undo: '↶',
+  restart: '↻',
+  rules: '?',
+  menu: '⌂',
+};
 
 /**
  * Secondary gameplay controls.
@@ -56,6 +74,14 @@ export function GameControls({ actions = DEFAULT_ACTIONS, note }: GameControlsPr
                 pressed && enabled ? styles.pressed : null,
               ]}
             >
+              <View pointerEvents="none" style={styles.sheen} />
+              <Text
+                testID={`control-icon-${action.key}`}
+                style={[styles.icon, enabled ? styles.iconEnabled : null]}
+                maxFontSizeMultiplier={1.2}
+              >
+                {ICON[action.key]}
+              </Text>
               <Text
                 style={[styles.label, enabled ? styles.labelEnabled : null]}
                 numberOfLines={1}
@@ -90,23 +116,42 @@ const styles = StyleSheet.create({
     flexBasis: '47%',
     minWidth: 0,
     minHeight: layout.minTouchTarget,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: spacing.xs,
     borderRadius: radius.md,
-    borderWidth: 1,
+    borderWidth: border.hairline,
     paddingHorizontal: spacing.sm,
+    overflow: 'hidden',
   },
   buttonEnabled: {
-    backgroundColor: colors.surfaceRaised,
+    backgroundColor: control.face,
     borderColor: colors.accentMuted,
   },
   buttonDisabled: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    opacity: 0.65,
+    backgroundColor: control.disabledFace,
+    borderColor: control.disabledEdge,
+    opacity: 0.72,
   },
   pressed: {
-    opacity: 0.75,
+    backgroundColor: control.faceLight,
+  },
+  sheen: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: spacing.xxs,
+    backgroundColor: wood.inlaySoft,
+  },
+  icon: {
+    color: colors.textMuted,
+    fontSize: typography.body,
+    fontFamily: fonts.display,
+  },
+  iconEnabled: {
+    color: control.glyph,
   },
   label: {
     fontSize: typography.label,

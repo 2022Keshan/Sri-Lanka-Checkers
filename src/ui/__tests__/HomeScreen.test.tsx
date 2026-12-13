@@ -56,6 +56,6 @@ describe('HomeScreen', () => {
     await render(<HomeScreen />);
 
     expect(screen.getByText(/Full gameplay and controls arrive/)).toBeOnTheScreen();
-    expect(screen.getByText('v0.1.0 · M4.1 visual prototype')).toBeOnTheScreen();
+    expect(screen.getByText('v0.1.0 · R2 wooden theme')).toBeOnTheScreen();
   });
 });

@@ -10,7 +10,8 @@ import { GameControls, type ControlAction } from '../components/GameControls';
 import { GameHeader } from '../components/GameHeader';
 import { PieceShowcase } from '../components/PieceShowcase';
 import { PlayerPanel } from '../components/PlayerPanel';
-import { computeBoardMetrics } from '../boardLayout';
+import { FeltBackdrop } from '../components/Texture';
+import { BOARD_FRAME_INSET, computeBoardMetrics } from '../boardLayout';
 import { buildBoardViewModel } from '../viewModel';
 
 export interface GameScreenProps {
@@ -23,23 +24,23 @@ export interface GameScreenProps {
 const CONTROLS_NOTE = 'Controls unlock in later M4 steps · this screen is a visual prototype';
 
 /**
- * Gameplay screen prototype (M4.1).
+ * Gameplay screen prototype (M4.1, restyled in M4.1-R2).
  *
- * Renders the real engine starting position, player panels and the approved
- * visual language. Selection, legal-move highlighting and the controls are
- * deliberately not interactive yet.
+ * Renders the real engine starting position, player panels and the wooden
+ * traditional visual language. Selection, legal-move highlighting and the
+ * controls are deliberately not interactive yet. The layout keeps chrome
+ * compact so the board receives the largest practical share of the screen.
  */
 export function GameScreen({ state, onBack, onOpenRules }: GameScreenProps) {
   const { width, height } = useWindowDimensions();
   const view = useMemo(() => buildBoardViewModel(state), [state]);
 
-  // First-frame estimate before the slot reports its real size. The frame
-  // thickness is ignored here and applied once the slot is measured.
+  // First-frame estimate before the slot reports its real size.
   const fallback = computeBoardMetrics({
-    availableWidth: width - spacing.md * 2 - spacing.xs * 2,
+    availableWidth: width - spacing.md * 2,
     availableHeight: height * 0.5,
     boardSize: view.geometry.size,
-    frameInset: 0,
+    frameInset: BOARD_FRAME_INSET,
   });
   const [cellSize, setCellSize] = useState(fallback.cellSize);
 
@@ -52,6 +53,7 @@ export function GameScreen({ state, onBack, onOpenRules }: GameScreenProps) {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <FeltBackdrop />
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -104,7 +106,7 @@ export function GameScreen({ state, onBack, onOpenRules }: GameScreenProps) {
             {`${view.geometry.size} × ${view.geometry.size} board · ${view.ivory.remaining} ivory · ${view.ebony.remaining} ebony`}
           </Text>
           <Text testID="prototype-tag" style={styles.footerTag}>
-            Visual prototype · M4.2
+            Visual prototype · R2 wooden theme
           </Text>
         </View>
       </ScrollView>
@@ -120,8 +122,8 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    gap: spacing.sm,
+    paddingVertical: spacing.xs,
+    gap: spacing.xs + 2,
   },
   boardSlot: {
     flex: 1,

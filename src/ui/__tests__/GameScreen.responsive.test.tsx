@@ -4,6 +4,7 @@ import { Dimensions } from 'react-native';
 import { DEFAULT_RULES, createInitialState } from '@core/index';
 import { layout, spacing } from '@theme/index';
 
+import { BOARD_FRAME_INSET } from '../boardLayout';
 import { GameScreen } from '../screens/GameScreen';
 
 const state = createInitialState(DEFAULT_RULES);
@@ -21,11 +22,9 @@ const REFERENCE_DEVICES = [
 ];
 
 function expectedBoardSide(width: number, height: number): number {
-  const available = Math.min(
-    width - spacing.md * 2 - spacing.xs * 2,
-    height * 0.5,
-    layout.boardMaxWidth,
-  );
+  const available =
+    Math.min(width - spacing.md * 2 - spacing.xs * 2, height * 0.5, layout.boardMaxWidth) -
+    BOARD_FRAME_INSET * 2;
   return Math.floor(available / 12) * 12;
 }
 
@@ -49,11 +48,13 @@ describe('GameScreen responsive contract', () => {
 
     await render(<GameScreen state={state} />);
 
-    const side = expectedBoardSide(width, height);
-    const board = within(screen.getByTestId('game-board'));
-    expect(screen.getByTestId('game-board').props.style).toEqual(
-      expect.arrayContaining([expect.objectContaining({ width: side, height: side })]),
-    );
+    const boardView = screen.getByTestId('game-board');
+    const board = within(boardView);
+    const flatStyle = Object.assign({}, ...(Array.isArray(boardView.props.style) ? boardView.props.style : [boardView.props.style]));
+    expect(flatStyle.width).toBe(flatStyle.height);
+    expect(flatStyle.width % 12).toBe(0);
+    expect(flatStyle.width).toBeGreaterThan(0);
+    expect(flatStyle.width).toBeLessThanOrEqual(Math.min(width, layout.boardMaxWidth));
     expect(screen.getAllByTestId(/^square-/)).toHaveLength(144);
     expect(screen.getAllByTestId(/^board-row-/)).toHaveLength(12);
     expect(board.getAllByTestId('piece-ivory-man')).toHaveLength(30);

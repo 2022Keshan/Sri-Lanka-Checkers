@@ -1,9 +1,21 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Color } from '@core/index';
-import { colors, elevation, fonts, layout, radius, spacing, typography } from '@theme/index';
+import {
+  border,
+  colors,
+  control,
+  elevation,
+  fonts,
+  layout,
+  radius,
+  spacing,
+  typography,
+  wood,
+} from '@theme/index';
 
 import { Piece } from './Piece';
+import { WoodGrain } from './Texture';
 
 export interface PlayerPanelProps {
   readonly color: Color;
@@ -24,8 +36,10 @@ export const TURN_LABEL = { active: 'YOUR TURN', idle: 'WAITING' } as const;
  * Player card above and below the board: side indicator, remaining material and
  * the active-turn marker. All numbers arrive as props; no counting happens here.
  *
- * Layout notes: the status pill sizes to its content and never shrinks, so its
- * word stays complete; the name block yields space and ellipsises instead.
+ * M4.1-R2 gives the card a compact walnut face with a gold edge for the active
+ * side. Layout notes from R1 still apply: the status pill sizes to its content
+ * and never shrinks, so its word stays complete; the name block yields space and
+ * ellipsises instead.
  */
 export function PlayerPanel({
   color,
@@ -46,19 +60,16 @@ export function PlayerPanel({
       }`}
       style={[styles.panel, isActive ? styles.activePanel : null]}
     >
+      <WoodGrain tone="walnut" lines={3} />
       <View style={styles.identity}>
-        <View style={styles.pieceChip}>
-          <Piece color={color} king={false} size={26} />
+        <View style={[styles.pieceChip, isActive ? styles.pieceChipActive : null]}>
+          <Piece color={color} king={false} size={24} />
         </View>
         <View style={styles.names}>
           <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
             {displayName}
           </Text>
-          <Text
-            style={styles.meta}
-            numberOfLines={1}
-            maxFontSizeMultiplier={layout.maxFontScale}
-          >
+          <Text style={styles.meta} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
             {`${piecesRemaining} pieces · ${captured} captured`}
           </Text>
         </View>
@@ -86,18 +97,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    backgroundColor: colors.surface,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    backgroundColor: wood.walnut,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    minHeight: 62,
+    borderWidth: border.hairline,
+    borderColor: wood.walnutLight,
+    minHeight: 54,
+    overflow: 'hidden',
+    ...elevation.panel,
   },
   activePanel: {
-    borderColor: colors.accentMuted,
-    backgroundColor: colors.surfaceRaised,
-    ...elevation.panel,
+    borderColor: colors.accent,
+    borderWidth: border.thin,
+    backgroundColor: wood.walnut,
+    ...elevation.gold,
   },
   identity: {
     flexDirection: 'row',
@@ -107,14 +121,18 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   pieceChip: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: border.hairline,
+    borderColor: wood.walnutLight,
+    backgroundColor: control.edge,
     flexShrink: 0,
+  },
+  pieceChipActive: {
+    borderColor: wood.inlay,
   },
   names: {
     flexShrink: 1,
@@ -123,49 +141,49 @@ const styles = StyleSheet.create({
   name: {
     color: colors.text,
     fontFamily: fonts.display,
-    fontSize: typography.heading,
+    fontSize: typography.heading - 2,
     letterSpacing: 0.3,
   },
   meta: {
     color: colors.textMuted,
     fontSize: typography.caption,
-    marginTop: 1,
+    marginTop: 0,
   },
   turnBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    paddingVertical: spacing.xs,
+    paddingVertical: spacing.xxs + 1,
     paddingHorizontal: spacing.sm,
     borderRadius: radius.pill,
-    borderWidth: 1,
+    borderWidth: border.hairline,
     flexShrink: 0,
   },
   turnBadgeActive: {
     borderColor: colors.accent,
-    backgroundColor: colors.accentMuted,
+    backgroundColor: colors.accent,
   },
   turnBadgeIdle: {
-    borderColor: colors.border,
-    backgroundColor: colors.background,
+    borderColor: wood.walnutLight,
+    backgroundColor: control.disabledFace,
   },
   turnDot: {
-    width: 6,
-    height: 6,
+    width: 5,
+    height: 5,
     borderRadius: 3,
     backgroundColor: colors.textMuted,
     flexShrink: 0,
   },
   turnDotActive: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.backgroundDeep,
   },
   turnText: {
     color: colors.textMuted,
     fontSize: typography.micro,
     fontWeight: '700',
-    letterSpacing: 0.3,
+    letterSpacing: 0.4,
   },
   turnTextActive: {
-    color: colors.text,
+    color: colors.backgroundDeep,
   },
 });

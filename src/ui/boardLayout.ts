@@ -1,11 +1,12 @@
-import { border, layout, spacing } from '@theme/index';
+import { board, layout } from '@theme/index';
 
 /**
- * Total frame thickness around the grid per side: inner padding plus border.
- * The screen subtracts this from the measured slot so the framed board fits
- * without clipping or overlapping the surrounding panels.
+ * Total frame thickness around the grid per side: the nested walnut, gold and
+ * teak layers in `GameBoard`. The screen subtracts this from the measured slot
+ * so the framed board fits without clipping or overlapping the surrounding
+ * panels. Keep it equal to `board.frameInset` so the contract stays honest.
  */
-export const BOARD_FRAME_INSET = spacing.xxs + border.thin;
+export const BOARD_FRAME_INSET = board.frameInset;
 
 export interface BoardMetricsInput {
   /** Width of the slot the framed board must fit inside, in logical pixels. */

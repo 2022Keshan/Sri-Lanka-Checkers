@@ -5,6 +5,7 @@ import { colorOf, isKing, type PieceCode, type Square } from '@core/index';
 import { board as boardTokens, border, elevation, layout } from '@theme/index';
 
 import { Piece } from './Piece';
+import { WoodGrain } from './Texture';
 
 /**
  * Visual state a square may carry. The engine or a future controller decides
@@ -69,9 +70,10 @@ function describe(piece: PieceCode): string {
 /**
  * One square on the 12 x 12 board.
  *
- * Purely presentational: it paints a cell and, if a piece code is supplied, a
- * `Piece`. A playable square reports its engine index when tapped, but the
- * square itself never selects, moves, promotes or changes the board.
+ * Purely presentational: it paints a maple or teak cell with a procedural grain
+ * and a bevelled edge and, if a piece code is supplied, a `Piece`. A playable
+ * square reports its engine index when tapped, but the square itself never
+ * selects, moves, promotes or changes the board.
  *
  * A non-interactive square renders as a plain `View`, not a disabled
  * `Pressable`: it has no tap action at all, and 144 static cells stay cheap.
@@ -112,6 +114,9 @@ export const BoardSquare = memo(function BoardSquare({
 
   const content = (
     <>
+      <WoodGrain tone={playable ? 'teak' : 'maple'} lines={2} />
+      {/* Bevelled edge: light from the upper left, shadow at the lower right. */}
+      <View pointerEvents="none" style={styles.bevel} />
       {isPreviousMove ? (
         <View style={[styles.fill, { backgroundColor: boardTokens.lastMove }]} pointerEvents="none" />
       ) : null}
@@ -187,6 +192,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: boardTokens.line,
+    overflow: 'hidden',
+  },
+  bevel: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderLeftWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderTopColor: boardTokens.bevelLight,
+    borderLeftColor: boardTokens.bevelLight,
+    borderBottomColor: boardTokens.bevelDark,
+    borderRightColor: boardTokens.bevelDark,
   },
   pressed: {
     opacity: 0.82,

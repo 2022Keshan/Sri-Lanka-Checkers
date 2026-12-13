@@ -2,9 +2,10 @@ import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { BoardGeometry, PieceCode, Square } from '@core/index';
-import { board as boardTokens, border, elevation, radius, spacing } from '@theme/index';
+import { board as boardTokens, border, elevation, radius, spacing, wood } from '@theme/index';
 
 import { BoardSquare, type SquareHighlight } from './BoardSquare';
+import { WoodGrain } from './Texture';
 
 export interface GameBoardProps {
   /**
@@ -41,6 +42,10 @@ export interface GameBoardProps {
  * including partially occupied, mid-game and terminal positions. It performs no
  * move generation, legality or status work and never mutates the supplied board.
  *
+ * M4.1-R2 dresses the grid in a handcrafted walnut-and-teak frame with a thin
+ * gold inlay. The frame is composed of nested native Views; its total thickness
+ * per side must stay equal to `board.frameInset` so sizing stays exact.
+ *
  * Sizing: the grid side is always `cellSize * size`, an exact multiple of the
  * cell size, so rows and columns cannot drift away from the frame. `cellSize` is
  * computed from measured space by `computeBoardMetrics`.
@@ -67,34 +72,40 @@ export function GameBoard({
   );
 
   return (
-    <View style={styles.frame}>
-      <View
-        testID="game-board"
-        accessible={false}
-        accessibilityRole="image"
-        accessibilityLabel={`${geometry.size} by ${geometry.size} checkers board, ivory at the bottom${mode}`}
-        style={[styles.grid, { width: side, height: side }]}
-      >
-        {rows.map((squares, row) => (
-          <View key={`row-${row}`} style={styles.row} testID={`board-row-${row}`}>
-            {squares.map((square) => (
-              <BoardSquare
-                key={`cell-${square}`}
-                square={square}
-                playable={geometry.isPlayable(square)}
-                piece={board[square] ?? 0}
-                cellSize={cellSize}
-                name={geometry.name(square)}
-                highlight={highlights?.[square] ?? 'none'}
-                onPress={
-                  boardInteractive && geometry.isPlayable(square) ? onSquarePress : undefined
-                }
-                disabled={disabled}
-                readOnly={readOnly}
-              />
+    <View testID="board-frame" style={styles.frame}>
+      <View style={styles.inlayRing}>
+        <View style={styles.face}>
+          <WoodGrain tone="teak" lines={5} />
+          <View pointerEvents="none" style={styles.faceSheen} />
+          <View
+            testID="game-board"
+            accessible={false}
+            accessibilityRole="image"
+            accessibilityLabel={`${geometry.size} by ${geometry.size} checkers board, ivory at the bottom${mode}`}
+            style={[styles.grid, { width: side, height: side }]}
+          >
+            {rows.map((squares, row) => (
+              <View key={`row-${row}`} style={styles.row} testID={`board-row-${row}`}>
+                {squares.map((square) => (
+                  <BoardSquare
+                    key={`cell-${square}`}
+                    square={square}
+                    playable={geometry.isPlayable(square)}
+                    piece={board[square] ?? 0}
+                    cellSize={cellSize}
+                    name={geometry.name(square)}
+                    highlight={highlights?.[square] ?? 'none'}
+                    onPress={
+                      boardInteractive && geometry.isPlayable(square) ? onSquarePress : undefined
+                    }
+                    disabled={disabled}
+                    readOnly={readOnly}
+                  />
+                ))}
+              </View>
             ))}
           </View>
-        ))}
+        </View>
       </View>
     </View>
   );
@@ -102,12 +113,31 @@ export function GameBoard({
 
 const styles = StyleSheet.create({
   frame: {
-    backgroundColor: boardTokens.frame,
-    borderRadius: radius.sm,
-    borderWidth: border.thin,
-    borderColor: boardTokens.frameEdge,
-    padding: spacing.xxs,
+    backgroundColor: wood.walnutDeep,
+    borderRadius: radius.md,
+    padding: spacing.xs,
     ...elevation.board,
+  },
+  inlayRing: {
+    borderWidth: border.hairline,
+    borderColor: wood.inlay,
+    borderRadius: radius.sm,
+    padding: spacing.xxs,
+  },
+  face: {
+    backgroundColor: boardTokens.frame,
+    borderWidth: border.hairline,
+    borderColor: wood.walnut,
+    borderRadius: radius.sm,
+    padding: 0,
+  },
+  faceSheen: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: boardTokens.bevelLight,
   },
   grid: {
     overflow: 'hidden',
@@ -118,4 +148,3 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
 });
-
