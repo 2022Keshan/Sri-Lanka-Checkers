@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import HomeScreen, { RULES_STATUS_LABEL } from '../screens/HomeScreen';
 
@@ -20,5 +20,22 @@ describe('HomeScreen', () => {
     await render(<HomeScreen />);
 
     expect(screen.getByRole('button', { name: 'New Game' })).toBeDisabled();
+  });
+
+  it('opens the M4.1 board prototype', async () => {
+    const onOpenPrototype = jest.fn();
+    await render(<HomeScreen onOpenPrototype={onOpenPrototype} />);
+
+    const button = screen.getByRole('button', { name: 'Open board prototype' });
+    fireEvent(button, 'pressIn');
+    fireEvent.press(button);
+
+    expect(onOpenPrototype).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables the prototype entry when no navigation is wired', async () => {
+    await render(<HomeScreen />);
+
+    expect(screen.getByRole('button', { name: 'Open board prototype' })).toBeDisabled();
   });
 });

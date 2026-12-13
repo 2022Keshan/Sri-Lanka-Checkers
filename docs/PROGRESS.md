@@ -1,21 +1,61 @@
 # Development Progress Report
 
-Updated: 2026-12-13 — M3.7 engine acceptance validation complete
+Updated: 2026-12-13 — M4.1 design system and gameplay prototype complete
 
 ## Status
 
 | Item | State |
 |---|---|
-| Overall phase | M3 core engine complete pending final approval |
-| Current milestone | M3 — Core engine: **M3.1 through M3.6 complete; M3.7 implemented, awaiting final user approval** |
-| Next milestone | M4 UI — awaiting explicit user authorisation |
-| Blocking item | Final approval of M3.7; then a separate go-ahead for M4 |
-| Engine code | Board and initial state (M3.1); man steps, captures and compulsory filter (M3.2); full man chains and promotion timing (M3.3); flying kings, multi-landing captures and king chains (M3.4); move application, undo and game status (M3.5); serialization, move keys and public API (M3.6); scenario, perft, simulation, performance and coverage validation with no production code change (M3.7) |
+| Overall phase | M4 UI in progress: **M4.1 implemented, awaiting visual and technical approval** |
+| Current milestone | M4 — Visual board and gameplay interface: M4.1 complete; M4.2 to M4.7 planned, not authorised |
+| Next milestone | M4.2 responsive 12 x 12 board — **awaiting explicit user authorisation** |
+| Blocking item | Visual review of the prototype on the user's phone, then approval of the theme |
+| Engine code | Frozen since M3.7; no production engine change in M4.1 |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
-| Android device check | **Passed, 2026-12-07** — Expo Go on the user's Android phone |
+| Android device check | M1 scaffold passed 2026-12-07; **M4.1 not yet checked on a device** |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
-| Git | M3.1 to M3.6 on `origin/develop`; M3.7 committed locally pending manual push |
+| Git | M3.1 to M3.7 on `origin/develop`; M4.1 committed locally pending manual push |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
+
+## M4.1 results — design system and gameplay prototype
+
+**Scope delivered.** M4.1 establishes the design tokens, the UI component architecture and a static gameplay prototype that renders the engine's own initial position. No engine file, rule value, serialization schema or public API changed, and no new dependency was installed. The full plan is in `docs/M4_IMPLEMENTATION_PLAN.md`.
+
+**Design tokens.** `src/theme/index.ts` now exports `colors`, `board`, `piece`, `spacing`, `radius`, `typography`, `fonts`, `border`, `elevation`, `layout` and an aggregate `theme`. Existing M1 keys were kept so earlier screens compile unchanged. The palette is deep forest green (`#0A1712`), muted green playable squares (`#4C6F55`), cream light squares (`#E7DCC3`), ivory (`#F6EEDA`) and ebony (`#211F1C`) pieces, and antique-gold accents (`#C9A25A`).
+
+**Components created.**
+
+| File | Responsibility |
+|---|---|
+| `src/ui/components/GameHeader.tsx` | Wordmark, back and rules entry points, prototype marker |
+| `src/ui/components/PlayerPanel.tsx` | Side, remaining material, captured count, turn state |
+| `src/ui/components/GameBoard.tsx` | 144 squares painted from a board and `BoardGeometry` |
+| `src/ui/components/BoardSquare.tsx` | One cell with selected, legal, capture and last-move highlight states |
+| `src/ui/components/Piece.tsx` | Ivory/ebony man and king from layered native views only |
+| `src/ui/components/GameControls.tsx` | Undo, restart, rules and menu, disabled until implemented |
+| `src/ui/components/PieceShowcase.tsx` | Design reference for all four piece appearances |
+| `src/ui/screens/GameScreen.tsx` | Prototype composition and measured board sizing |
+| `src/ui/viewModel.ts` | Display-only material counts and geometry from a `GameState` |
+
+**Routes.** `app/game.tsx` builds `createInitialState(DEFAULT_RULES)` and passes it to the screen; `app/index.tsx` wires the home screen's **Open board prototype** button. The home screen keeps a disabled **New Game** button and states that gameplay arrives in later steps. The route layer owns navigation; the screen stays presentational and testable without a router.
+
+**Board accuracy.** All 144 cells come from the engine. Checks assert 72 playable dark squares, 72 light squares, 30 ivory men, 30 ebony men, empty middle rows, ivory active, and the four named corners from `BOARD_COORDINATES.md`. A 12×12 board at 360 dp width gives roughly 27 dp cells before the measured slot adjusts them.
+
+**Validation (actual).**
+
+| Check | Command | Result |
+|---|---|---|
+| Clean install | `npm ci` | Pass; 1,277 packages, transitive audit warnings only |
+| Typecheck | `npm run typecheck` | Pass, 0 errors |
+| Lint | `npm run lint` | Pass, 0 problems |
+| Tests | `npm test -- --ci` | 22 suites, **275 tests**, all pass (28 new UI tests) |
+| Coverage | `npm test -- --ci --coverage` | Pass; repository 97.84% statements, 93.30% branches; core 97.14% branches; `src/ui` 100% statements, 100% lines |
+| Expo health | `npx expo-doctor` | 19/20 after one rerun; the first attempt hit two transient network/schema errors. Remaining failure is the known six-package SDK patch drift; no dependency changed |
+| Android export | `npx expo export --platform android` | Pass, 2.5 MB Hermes bundle, 1,146 modules |
+
+**Known limitations.** No selection, movement, capture highlighting, undo, restart, rules screen, animation, persistence or landscape layout. The board always shows the engine's initial position. The design direction is a proposal pending visual approval. Physical-device testing of M4.1 has not been performed yet.
+
+**Next:** review the prototype on an Android phone, then approve or revise the visual direction. M4.2 starts only on explicit authorisation.
 
 ## M3.7 results — engine tests, perft, simulation and final acceptance
 
