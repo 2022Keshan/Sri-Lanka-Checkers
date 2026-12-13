@@ -1,21 +1,81 @@
 # Development Progress Report
 
-Updated: 2026-12-13 — M4.1 design system and gameplay prototype complete
+Updated: 2026-12-13 — M4.1-R1 physical-device visual corrections complete
 
 ## Status
 
 | Item | State |
 |---|---|
-| Overall phase | M4 UI in progress: **M4.1 implemented, awaiting visual and technical approval** |
-| Current milestone | M4 — Visual board and gameplay interface: M4.1 complete; M4.2 to M4.7 planned, not authorised |
-| Next milestone | M4.2 responsive 12 x 12 board — **awaiting explicit user authorisation** |
-| Blocking item | Visual review of the prototype on the user's phone, then approval of the theme |
-| Engine code | Frozen since M3.7; no production engine change in M4.1 |
+| Overall phase | M4 UI in progress: **M4.1-R1 implemented, awaiting final physical-device visual approval** |
+| Current milestone | M4 — Visual board and gameplay interface: M4.1 corrected by R1; M4.2 to M4.7 planned, not authorised |
+| Next milestone | M4.2 responsive 12 x 12 board — **closed until R1 is approved** |
+| Blocking item | Physical-device re-check of the compact header, panels, controls and home screen |
+| Engine code | Frozen since M3.7; no production engine change in M4.1 or R1 |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
-| Android device check | M1 scaffold passed 2026-12-07; **M4.1 not yet checked on a device** |
+| Android device check | **M4.1 prototype opened in Expo Go on the user's phone**, visual defects reported; R1 not yet re-checked |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
-| Git | M3.1 to M3.7 on `origin/develop`; M4.1 committed locally pending manual push |
+| Git | M4.1 at `57d6243` on `origin/develop`; R1 committed locally pending manual push |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
+
+## M4.1-R1 results — physical-device visual corrections
+
+**Trigger.** The M4.1 prototype was opened on the user's Android phone through Expo Go. The forest, ivory, ebony and bronze direction was accepted as the working design direction, but several labels were clipped and the header and home screen carried too much unused space.
+
+**Root causes found.**
+
+| Symptom | Cause |
+|---|---|
+| `Und`, `Resta`, `Rule`, `Men` | Four equal control columns left about 60–66 dp per button at 320–360 dp. A single unbreakable word cannot wrap, so Android clipped the tail once the system font scale pushed it past the button width |
+| `WAITIN`, `TO` | The status pill competed with the piece/name block in one row and had no no-wrap or shrink policy; one-word labels wrapped and the second line was clipped by the compact panel row |
+| `SRI` | The header reserved 64 dp per side and stacked a third line, leaving a narrow brand column; `SRI LANKA` wrapped and only the first line survived the compact height |
+| Overall squeeze | Positive letter spacing on tiny uppercase labels widened each glyph run, which made every one of the above worse |
+
+The device font scale was evidently above 1.0. Font scaling was **not** disabled; small chrome is capped at 1.4× and given room to fit.
+
+**Corrections.**
+
+| Area | Change |
+|---|---|
+| Controls | Two-column grid (`flexBasis: 47%`, 44 dp high) instead of four narrow columns; labels complete, single-line, centred |
+| Player panels | Status pill is content-sized and never shrinks; labels are `YOUR TURN` and `WAITING`; the name block yields space and ellipsises instead; bronze active border kept |
+| Header | Compact single row: 44 dp back control with a drawn chevron, centred `SRI LANKA` + `Checkers`, 44 dp `?` rules control; full "Sri Lanka Checkers" accessibility label; third line removed |
+| Prototype marker | Moved from the header to the footer, still visible |
+| Ebony pieces | Token-only contrast lift: body `#24211D`, rim `#4A443B` (was near-black), highlight `#5F574B` |
+| Home | Top-aligned scroll content instead of edge-to-edge spreading, larger wordmark with bronze rule, 52 dp primary prototype button, disabled New Game, prototype and version messaging retained |
+| Board | Untouched: 12×12, 144 cells, 72 playable, 30 + 30 pieces, same colours, frame and orientation |
+| Showcase | Retained for visual approval and documented as development-only, to be removed in M4.3 |
+
+**Responsive reference widths (simulated component contract, not a device pass).**
+
+| Viewport | Board side | Cell |
+|---|---:|---:|
+| 320 × 640 | 276 dp | 23 dp |
+| 360 × 740 | 312 dp | 26 dp |
+| 390 × 844 | 348 dp | 29 dp |
+| 412 × 915 | 360 dp | 30 dp |
+| 480 × 800 | 396 dp | 33 dp |
+| 768 × 1024 | 504 dp | 42 dp |
+| 640 × 420 (short) | 204 dp | 17 dp |
+
+These are automatic assertions on the computed board size and the presence of complete label strings. They do not prove the absence of pixel-level clipping; only a device pass can. A browser-based simulation was not possible because `react-native-web` is not installed and no dependency may be added without approval.
+
+**Gear overlay.** The circular gear-shaped control in the screenshots is Expo Go's own floating development-menu button. No application code renders a gear or overlay, and nothing device-level was changed.
+
+**Validation (actual).**
+
+| Check | Command | Result |
+|---|---|---|
+| Clean install | `npm ci` | Pass; 1,277 packages, transitive audit warnings only |
+| Typecheck | `npm run typecheck` | Pass, 0 errors |
+| Lint | `npm run lint` | Pass, 0 problems |
+| Tests | `npm test -- --ci` | 26 suites, **306 tests**, all pass |
+| Coverage | `npm test -- --ci --coverage` | Pass; repository 97.85% statements, 94.10% branches |
+| Expo health | `npx expo-doctor` | 19/20, known six-package SDK patch drift only |
+| Android export | `npx expo export --platform android` | Pass, 2.5 MB Hermes bundle |
+
+**Remaining limitations.** R1 has not been re-checked on the physical device. Compact chrome caps font scaling at 1.4×; larger accessibility scales are not supported on the header, panels, controls or badges. The 12×12 board cells remain small on a 320 dp screen by design.
+
+**Next:** re-open the prototype in Expo Go, confirm the complete labels and compact layout, then approve M4.1-R1. M4.2 stays closed.
 
 ## M4.1 results — design system and gameplay prototype
 

@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Color } from '@core/index';
-import { colors, radius, spacing, typography } from '@theme/index';
+import { colors, layout, radius, spacing, typography } from '@theme/index';
 
 import { Piece } from './Piece';
 
@@ -21,14 +21,17 @@ const ENTRIES: readonly ShowcaseEntry[] = [
 /**
  * Design-reference strip showing all four piece appearances.
  *
+ * Development-only: retained for the M4.1 visual approval process and removed
+ * from the production gameplay screen when promoted pieces ship in M4.3.
  * The starting position contains only men, so this strip exists purely so the
- * king treatment can be reviewed on a phone before M4.3 implements promoted
- * pieces in play.
+ * king treatment can be reviewed on a phone before then.
  */
 export function PieceShowcase() {
   return (
     <View style={styles.card} testID="piece-showcase">
-      <Text style={styles.heading}>Piece set preview</Text>
+      <Text style={styles.heading} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
+        Piece set preview
+      </Text>
       <View style={styles.row}>
         {ENTRIES.map((entry) => (
           <View
@@ -38,7 +41,11 @@ export function PieceShowcase() {
             accessibilityLabel={entry.label}
           >
             <Piece color={entry.color} king={entry.king} size={38} />
-            <Text style={styles.label} numberOfLines={1}>
+            <Text
+              style={styles.label}
+              numberOfLines={1}
+              maxFontSizeMultiplier={layout.maxFontScale}
+            >
               {entry.label}
             </Text>
           </View>

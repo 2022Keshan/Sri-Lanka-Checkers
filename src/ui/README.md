@@ -29,3 +29,8 @@ Current (M4.1):
 
 Not implemented in M4.1: selection, legal-move highlighting, capture chains,
 undo, restart, rules screen, animation, landscape layout.
+
+Layout rules learned in M4.1-R1: every compact label is single-line with an
+explicit `maxFontSizeMultiplier` of `layout.maxFontScale`; controls use a
+two-column grid; the status pill sizes to its content. `PieceShowcase` is
+development-only and must be removed from the gameplay screen in M4.3.

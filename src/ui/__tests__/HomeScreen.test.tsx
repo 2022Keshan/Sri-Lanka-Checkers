@@ -7,7 +7,8 @@ describe('HomeScreen', () => {
     await render(<HomeScreen />);
 
     expect(screen.getByText('Checkers')).toBeOnTheScreen();
-    expect(screen.getByText('12 x 12 - offline two-player')).toBeOnTheScreen();
+    expect(screen.getByText('Traditional 12 × 12 · two players · offline')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Sri Lanka Checkers')).toBeOnTheScreen();
   });
 
   it('states that the approved rule set is in force', async () => {
@@ -37,5 +38,24 @@ describe('HomeScreen', () => {
     await render(<HomeScreen />);
 
     expect(screen.getByRole('button', { name: 'Open board prototype' })).toBeDisabled();
+  });
+
+  it('keeps the primary action prominent and labels on one line', async () => {
+    const onOpenPrototype = jest.fn();
+    await render(<HomeScreen onOpenPrototype={onOpenPrototype} />);
+
+    const primary = screen.getByRole('button', { name: 'Open board prototype' });
+    expect(primary).toBeEnabled();
+
+    for (const text of ['Open board prototype', 'New Game', 'Checkers']) {
+      expect(screen.getByText(text).props.numberOfLines).toBe(1);
+    }
+  });
+
+  it('retains the prototype message and version', async () => {
+    await render(<HomeScreen />);
+
+    expect(screen.getByText(/Full gameplay and controls arrive/)).toBeOnTheScreen();
+    expect(screen.getByText('v0.1.0 · M4.1 visual prototype')).toBeOnTheScreen();
   });
 });

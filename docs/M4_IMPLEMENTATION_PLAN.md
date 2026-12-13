@@ -1,6 +1,6 @@
 # M4 Implementation Plan — Visual Board and Gameplay Interface
 
-Status: **M4.1 implemented 2026-12-13, awaiting visual and technical approval.**
+Status: **M4.1 implemented 2026-12-13; M4.1-R1 physical-device visual corrections implemented, awaiting final device approval.**
 Scope of this authorisation: **M4.1 only.** M4.2 and later remain unauthorised.
 
 The engine (`src/core`) is frozen at rule set v1.0.0 and is the only source of
@@ -314,3 +314,65 @@ without approval.
 Known M4.1 limitations: no selection, movement, capture highlighting, undo,
 restart, rules screen, sound, animation, persistence, or landscape layout. The
 board is static and always shows the engine's initial position.
+
+---
+
+## 13. M4.1-R1 corrections (physical-device feedback)
+
+The prototype was opened on the user's Android phone through Expo Go. The colour
+direction was accepted; label clipping and excess vertical space were not.
+
+### 13.1 Root causes
+
+| Symptom | Cause |
+|---|---|
+| `Und`, `Resta`, `Rule`, `Men` | Four equal columns gave each control ~60–66 dp on a 320–360 dp phone. Single words cannot wrap, so Android clipped the tail once font scaling widened the text |
+| `WAITIN`, `TO` | The status pill shared the row with the identity block without a shrink policy; the label wrapped and the second line was clipped |
+| `SRI` | 64 dp side slots plus a third header line left the brand column too narrow; `SRI LANKA` wrapped and lost its second line |
+| Worse than expected | Letter spacing on 10 dp uppercase labels widened every glyph run |
+
+Font scaling was not disabled. Compact chrome is bounded at 1.4× and given
+enough room for complete words.
+
+### 13.2 Corrections
+
+| Area | Change |
+|---|---|
+| Controls | Two-column grid, 47% basis, 44 dp minimum height, single-line labels |
+| Panels | Content-sized status pill (`YOUR TURN` / `WAITING`), shrinkable name block, bronze active border retained |
+| Header | 44 dp back and rules targets, drawn chevron and `?`, 26 dp wordmark, no third line, no-wrap branding |
+| Prototype marker | Moved to the screen footer |
+| Ebony piece | Body `#24211D`, rim `#4A443B`, highlight `#5F574B`; shape and crown unchanged |
+| Home | Top-aligned scroll layout, 44 dp wordmark, bronze rule, 52 dp primary action, pinned footer |
+| Board | Unchanged: geometry, counts, colours, frame, orientation |
+| Showcase | Retained; development-only, removed from the gameplay screen in M4.3 |
+
+### 13.3 Responsive reference points
+
+| Viewport | Board side | Cell |
+|---|---:|---:|
+| 320 × 640 | 276 dp | 23 dp |
+| 360 × 740 | 312 dp | 26 dp |
+| 390 × 844 | 348 dp | 29 dp |
+| 412 × 915 | 360 dp | 30 dp |
+| 480 × 800 | 396 dp | 33 dp |
+| 768 × 1024 | 504 dp | 42 dp |
+| 640 × 420 | 204 dp | 17 dp |
+
+The automated checks assert these computed sizes and the presence of complete
+labels at each width. They are a component contract, not proof against
+pixel-level clipping; the device pass remains the authority. A browser
+simulation was not possible because `react-native-web` is not installed and no
+dependency may be added without approval.
+
+### 13.4 Device-only observation
+
+The circular gear overlay in the screenshots is Expo Go's floating
+development-menu button, not application UI. Nothing device-level was modified.
+
+### 13.5 Acceptance for R1
+
+R1 is accepted only when, on the user's phone, every control and status label is
+complete, the header is compact with no overlap, the home screen has no large
+empty band, and the board still shows 144 cells with 30 pieces per side.
+

@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Color } from '@core/index';
-import { colors, elevation, fonts, radius, spacing, typography } from '@theme/index';
+import { colors, elevation, fonts, layout, radius, spacing, typography } from '@theme/index';
 
 import { Piece } from './Piece';
 
@@ -18,10 +18,14 @@ export interface PlayerPanelProps {
 }
 
 const SIDE_LABEL: Record<Color, string> = { ivory: 'Ivory', ebony: 'Ebony' };
+export const TURN_LABEL = { active: 'YOUR TURN', idle: 'WAITING' } as const;
 
 /**
  * Player card above and below the board: side indicator, remaining material and
  * the active-turn marker. All numbers arrive as props; no counting happens here.
+ *
+ * Layout notes: the status pill sizes to its content and never shrinks, so its
+ * word stays complete; the name block yields space and ellipsises instead.
  */
 export function PlayerPanel({
   color,
@@ -31,6 +35,7 @@ export function PlayerPanel({
   isActive,
 }: PlayerPanelProps) {
   const displayName = name ?? SIDE_LABEL[color];
+  const status = isActive ? TURN_LABEL.active : TURN_LABEL.idle;
 
   return (
     <View
@@ -46,24 +51,29 @@ export function PlayerPanel({
           <Piece color={color} king={false} size={26} />
         </View>
         <View style={styles.names}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
             {displayName}
           </Text>
-          <Text style={styles.meta} numberOfLines={1}>
-            {piecesRemaining} pieces · {captured} captured
+          <Text
+            style={styles.meta}
+            numberOfLines={1}
+            maxFontSizeMultiplier={layout.maxFontScale}
+          >
+            {`${piecesRemaining} pieces · ${captured} captured`}
           </Text>
         </View>
       </View>
 
       <View
-        style={[
-          styles.turnBadge,
-          isActive ? styles.turnBadgeActive : styles.turnBadgeIdle,
-        ]}
+        style={[styles.turnBadge, isActive ? styles.turnBadgeActive : styles.turnBadgeIdle]}
       >
         <View style={[styles.turnDot, isActive ? styles.turnDotActive : null]} />
-        <Text style={[styles.turnText, isActive ? styles.turnTextActive : null]}>
-          {isActive ? 'To move' : 'Waiting'}
+        <Text
+          style={[styles.turnText, isActive ? styles.turnTextActive : null]}
+          numberOfLines={1}
+          maxFontSizeMultiplier={layout.maxFontScale}
+        >
+          {status}
         </Text>
       </View>
     </View>
@@ -75,7 +85,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.md,
+    gap: spacing.sm,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     backgroundColor: colors.surface,
@@ -93,7 +103,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    flexShrink: 1,
+    flex: 1,
+    minWidth: 0,
   },
   pieceChip: {
     width: 34,
@@ -103,9 +114,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: colors.border,
+    flexShrink: 0,
   },
   names: {
     flexShrink: 1,
+    minWidth: 0,
   },
   name: {
     color: colors.text,
@@ -126,6 +139,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     borderRadius: radius.pill,
     borderWidth: 1,
+    flexShrink: 0,
   },
   turnBadgeActive: {
     borderColor: colors.accent,
@@ -140,6 +154,7 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: 3,
     backgroundColor: colors.textMuted,
+    flexShrink: 0,
   },
   turnDotActive: {
     backgroundColor: colors.accent,
@@ -148,8 +163,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontSize: typography.micro,
     fontWeight: '700',
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
+    letterSpacing: 0.3,
   },
   turnTextActive: {
     color: colors.text,

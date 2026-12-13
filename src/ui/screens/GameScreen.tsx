@@ -54,7 +54,7 @@ export function GameScreen({ state, onBack, onOpenRules }: GameScreenProps) {
         showsVerticalScrollIndicator={false}
         bounces={false}
       >
-        <GameHeader onBack={onBack} onOpenRules={onOpenRules} showPrototypeTag />
+        <GameHeader onBack={onBack} onOpenRules={onOpenRules} />
 
         <PlayerPanel
           color="ebony"
@@ -91,9 +91,14 @@ export function GameScreen({ state, onBack, onOpenRules }: GameScreenProps) {
 
         <GameControls actions={actions} note={CONTROLS_NOTE} />
 
-        <Text testID="board-summary" style={styles.footer}>
-          {`${view.geometry.size} × ${view.geometry.size} board · ${view.ivory.remaining} ivory · ${view.ebony.remaining} ebony`}
-        </Text>
+        <View style={styles.footer}>
+          <Text testID="board-summary" style={styles.footerText}>
+            {`${view.geometry.size} × ${view.geometry.size} board · ${view.ivory.remaining} ivory · ${view.ebony.remaining} ebony`}
+          </Text>
+          <Text testID="prototype-tag" style={styles.footerTag}>
+            Visual prototype · M4.1
+          </Text>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -112,14 +117,25 @@ const styles = StyleSheet.create({
   },
   boardSlot: {
     flex: 1,
-    minHeight: 150,
+    minHeight: 120,
     alignItems: 'center',
     justifyContent: 'center',
   },
   footer: {
+    alignItems: 'center',
+    gap: 1,
+  },
+  footerText: {
     color: colors.textMuted,
     fontSize: typography.micro,
-    textAlign: 'center',
     letterSpacing: 0.4,
+    textAlign: 'center',
+  },
+  footerTag: {
+    color: colors.accentMuted,
+    fontSize: typography.micro,
+    letterSpacing: 0.8,
+    textAlign: 'center',
+    textTransform: 'uppercase',
   },
 });

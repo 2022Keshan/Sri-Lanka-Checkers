@@ -51,9 +51,9 @@ export const piece = {
   ivoryRim: '#C9BB9C',
   ivoryHighlight: '#FFFCF4',
   ivoryShadow: '#B5A588',
-  ebonyBody: '#211F1C',
-  ebonyRim: '#0C0B0A',
-  ebonyHighlight: '#413C36',
+  ebonyBody: '#24211D',
+  ebonyRim: '#4A443B',
+  ebonyHighlight: '#5F574B',
   ebonyShadow: '#000000',
   crown: '#C9A25A',
 } as const;
@@ -138,6 +138,11 @@ export const layout = {
   pieceScale: 0.78,
   /** Minimum comfortable touch target outside the board. */
   minTouchTarget: 44,
+  /**
+   * Cap for user font scaling on compact chrome (labels, badges, controls).
+   * Scaling is never disabled; it is bounded so single-word labels keep fitting.
+   */
+  maxFontScale: 1.4,
 } as const;
 
 /** Aggregated theme, handy for tests and future theming. */
