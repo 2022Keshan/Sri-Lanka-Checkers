@@ -1,21 +1,82 @@
 # Development Progress Report
 
-Updated: 2026-12-13 — M4.1-R1 physical-device visual corrections complete
+Updated: 2026-12-13 — M4.2 responsive production board implemented
 
 ## Status
 
 | Item | State |
 |---|---|
-| Overall phase | M4 UI in progress: **M4.1-R1 implemented, awaiting final physical-device visual approval** |
-| Current milestone | M4 — Visual board and gameplay interface: M4.1 corrected by R1; M4.2 to M4.7 planned, not authorised |
-| Next milestone | M4.2 responsive 12 x 12 board — **closed until R1 is approved** |
-| Blocking item | Physical-device re-check of the compact header, panels, controls and home screen |
-| Engine code | Frozen since M3.7; no production engine change in M4.1 or R1 |
+| Overall phase | M4 UI in progress: **M4.2 implemented, awaiting technical and physical-device approval** |
+| Current milestone | M4 — Visual board and gameplay interface: M4.1 and M4.1-R1 approved on device; M4.2 implemented; M4.3 to M4.7 planned, not authorised |
+| Next milestone | M4.3 pieces, kings and visual states — **closed until M4.2 is approved** |
+| Blocking item | Technical review and device pass of the M4.2 board |
+| Engine code | Frozen since M3.7; no production engine change in M4.1, R1 or M4.2 |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
-| Android device check | **M4.1 prototype opened in Expo Go on the user's phone**, visual defects reported; R1 not yet re-checked |
+| Android device check | M4.1-R1 passed the user's physical-device visual review; **M4.2 not yet checked on a device** |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
-| Git | M4.1 at `57d6243` on `origin/develop`; R1 committed locally pending manual push |
+| Git | M4.1 and M4.1-R1 up to `5789b83` on `origin/develop`; M4.2 committed locally pending manual push |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
+
+## M4.2 results — responsive production board
+
+**Objective.** Turn the prototype grid into a reusable board that can display any
+engine position and report square taps, without becoming a game controller.
+
+**Production board contract.** `GameBoard` accepts the engine board and
+geometry, a computed cell size, optional per-square highlights, an optional
+`onSquarePress(square)` callback, and `disabled` or `readOnly` flags. Squares
+carry `SquareHighlight` values (`selected`, `selectable`, `legal-destination`,
+`capture-destination`, `compulsory-capture`, `capture-chain`,
+`pending-removal`, `previous-origin`, `previous-destination`, legacy
+`last-move`). The board paints these; it never decides them.
+
+**Presentation only.** The board reads `board[index]`, `geometry.isPlayable`,
+`colorOf`, `isKing` and `geometry.name`. It does not import move generation,
+legality, status, apply, undo or serialization. Taps only report an index.
+
+**Sizing.** `computeBoardMetrics` subtracts the frame inset from the measured
+slot, caps the board at 560 dp, and floors to a whole cell size. The grid side
+is always `cellSize × 12`, so rows and columns cannot drift from the frame.
+Static squares render as plain views; only playable squares on an interactive
+board become `Pressable`s.
+
+**Positions.** Tests cover the engine start position, an empty board, mixed men
+and kings, a middlegame, an endgame and a terminal board. No production
+component contains a hard-coded position.
+
+**Square taps.** Playable squares report their engine index; light squares,
+disabled boards and read-only boards report nothing. Pressing never mutates the
+supplied board or changes its own paint. The prototype passes `readOnly`, so
+tapping it does nothing.
+
+**Accessibility.** Every square announces its coordinate, dark/light shade,
+occupant (`ebony man`, `ivory king`, `empty`) and any supplied state, plus
+`disabled` or `read only` mode. The board container no longer groups its
+children into one element, so squares remain individually reachable.
+
+**Tests.** 56 new UI tests in six board suites plus a layout helper suite. Total
+362 tests in 32 suites.
+
+**Validation (actual).**
+
+| Check | Command | Result |
+|---|---|---|
+| Clean install | `npm ci` | Pass; 1,277 packages, transitive audit warnings only |
+| Typecheck | `npm run typecheck` | Pass, 0 errors |
+| Lint | `npm run lint` | Pass, 0 problems |
+| Tests | `npm test -- --ci` | 32 suites, **362 tests**, all pass |
+| Coverage | `npm test -- --ci --coverage` | Repository 97.97% statements, 95.22% branches; core 97.14% branches; `src/ui` 100% statements |
+| Expo health | `npx expo-doctor` | 19/20, known six-package SDK patch drift only |
+| Android export | `npx expo export --platform android` | Pass, 2.5 MB Hermes bundle, 1,147 modules |
+
+**Limitations.** Cell size is 23–46 dp on phones and tablets, below the 44 dp
+touch-target guideline on many phones; the 12×12 board cannot meet it without
+scrolling or zoom, which are out of scope. Only simulated widths are asserted;
+a device pass is still required. Board-state visuals are foundations; no
+production controller supplies them yet.
+
+**Next:** technical review and Expo Go check, then explicit approval. M4.3 stays
+closed.
 
 ## M4.1-R1 results — physical-device visual corrections
 
@@ -73,9 +134,9 @@ These are automatic assertions on the computed board size and the presence of co
 | Expo health | `npx expo-doctor` | 19/20, known six-package SDK patch drift only |
 | Android export | `npx expo export --platform android` | Pass, 2.5 MB Hermes bundle |
 
-**Remaining limitations.** R1 has not been re-checked on the physical device. Compact chrome caps font scaling at 1.4×; larger accessibility scales are not supported on the header, panels, controls or badges. The 12×12 board cells remain small on a 320 dp screen by design.
+**Remaining limitations.** Compact chrome caps font scaling at 1.4×; larger accessibility scales are not supported on the header, panels, controls or badges. The 12×12 board cells remain small on a 320 dp screen by design.
 
-**Next:** re-open the prototype in Expo Go, confirm the complete labels and compact layout, then approve M4.1-R1. M4.2 stays closed.
+**Outcome:** approved on the user's physical Android device as the working visual direction; M4.2 was authorised next.
 
 ## M4.1 results — design system and gameplay prototype
 

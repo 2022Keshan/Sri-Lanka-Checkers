@@ -1,19 +1,31 @@
-import { StyleSheet, View } from 'react-native';
+import { memo } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colorOf, isKing, type PieceCode } from '@core/index';
+import { colorOf, isKing, type PieceCode, type Square } from '@core/index';
 import { board as boardTokens, border, elevation, layout } from '@theme/index';
 
 import { Piece } from './Piece';
 
-/** Visual highlight a square may carry. The engine decides which one applies. */
+/**
+ * Visual state a square may carry. The engine or a future controller decides
+ * which one applies; the board never derives these from the rules.
+ */
 export type SquareHighlight =
   | 'none'
   | 'selected'
+  | 'selectable'
   | 'legal-destination'
   | 'capture-destination'
+  | 'compulsory-capture'
+  | 'capture-chain'
+  | 'pending-removal'
+  | 'previous-origin'
+  | 'previous-destination'
   | 'last-move';
 
 export interface BoardSquareProps {
+  /** Engine index, passed back to `onPress`. Optional for isolated rendering. */
+  readonly square?: Square | undefined;
   /** Playable dark square or decorative light square. */
   readonly playable: boolean;
   /** Piece code in this square, or `PIECE.empty`. */
@@ -24,13 +36,25 @@ export interface BoardSquareProps {
   readonly name: string;
   /** Pre-computed visual state. Never derived from board rules here. */
   readonly highlight?: SquareHighlight;
+  /** Reports the engine index of a tapped playable square. */
+  readonly onPress?: ((square: Square) => void) | undefined;
+  /** Board-level inactive flag; suppresses the callback. */
+  readonly disabled?: boolean;
+  /** Board-level display-only flag; suppresses the callback. */
+  readonly readOnly?: boolean;
 }
 
 const HIGHLIGHT_LABEL: Record<SquareHighlight, string> = {
   none: '',
   selected: ', selected',
+  selectable: ', selectable',
   'legal-destination': ', legal destination',
   'capture-destination': ', capture destination',
+  'compulsory-capture': ', compulsory capture',
+  'capture-chain': ', active capture chain',
+  'pending-removal': ', awaiting removal',
+  'previous-origin': ', previous move origin',
+  'previous-destination': ', previous move destination',
   'last-move': ', previous move',
 };
 
@@ -46,60 +70,116 @@ function describe(piece: PieceCode): string {
  * One square on the 12 x 12 board.
  *
  * Purely presentational: it paints a cell and, if a piece code is supplied, a
- * `Piece`. It contains no geometry, legality or selection logic.
+ * `Piece`. A playable square reports its engine index when tapped, but the
+ * square itself never selects, moves, promotes or changes the board.
+ *
+ * A non-interactive square renders as a plain `View`, not a disabled
+ * `Pressable`: it has no tap action at all, and 144 static cells stay cheap.
  */
-export function BoardSquare({
+export const BoardSquare = memo(function BoardSquare({
+  square,
   playable,
   piece,
   cellSize,
   name,
   highlight = 'none',
+  onPress,
+  disabled = false,
+  readOnly = false,
 }: BoardSquareProps) {
   const owner = colorOf(piece);
+  const interactive =
+    playable && onPress !== undefined && square !== undefined && !disabled && !readOnly;
+  const mode = disabled ? ', disabled' : readOnly ? ', read only' : '';
+  const isPreviousMove =
+    highlight === 'last-move' ||
+    highlight === 'previous-origin' ||
+    highlight === 'previous-destination';
 
-  return (
-    <View
-      testID={`square-${name}`}
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={`${name}, ${playable ? 'dark' : 'light'} square, ${describe(piece)}${HIGHLIGHT_LABEL[highlight]}`}
-      style={[
-        styles.cell,
-        {
-          width: cellSize,
-          height: cellSize,
-          backgroundColor: playable ? boardTokens.dark : boardTokens.light,
-        },
-      ]}
-    >
-      {highlight === 'last-move' ? (
+  const cellStyle = [
+    styles.cell,
+    {
+      width: cellSize,
+      height: cellSize,
+      backgroundColor: playable ? boardTokens.dark : boardTokens.light,
+    },
+  ];
+  const accessibility = {
+    accessibilityRole: interactive ? ('button' as const) : ('image' as const),
+    accessibilityLabel: `${name}, ${playable ? 'dark' : 'light'} square, ${describe(piece)}${HIGHLIGHT_LABEL[highlight]}${mode}`,
+    accessibilityState: playable ? { disabled: disabled || readOnly } : undefined,
+  };
+
+  const content = (
+    <>
+      {isPreviousMove ? (
         <View style={[styles.fill, { backgroundColor: boardTokens.lastMove }]} pointerEvents="none" />
+      ) : null}
+      {highlight === 'previous-destination' ? (
+        <View style={[styles.fill, styles.previousDestination]} pointerEvents="none" />
       ) : null}
       {highlight === 'selected' ? (
         <View style={[styles.fill, styles.selected]} pointerEvents="none" />
+      ) : null}
+      {highlight === 'selectable' ? (
+        <View style={styles.selectableRing} pointerEvents="none" />
+      ) : null}
+      {highlight === 'capture-chain' ? (
+        <View style={[styles.fill, styles.chain]} pointerEvents="none" />
       ) : null}
       {highlight === 'legal-destination' ? (
         <View
           style={[
             styles.dot,
-            { width: cellSize * 0.24, height: cellSize * 0.24, backgroundColor: boardTokens.destinationDot },
+            {
+              width: cellSize * 0.24,
+              height: cellSize * 0.24,
+              backgroundColor: boardTokens.destinationDot,
+            },
           ]}
           pointerEvents="none"
         />
       ) : null}
-      {highlight === 'capture-destination' ? (
-        <View style={styles.captureRing} pointerEvents="none" />
+      {highlight === 'capture-destination' || highlight === 'compulsory-capture' ? (
+        <View
+          style={[
+            styles.captureRing,
+            highlight === 'compulsory-capture' ? styles.compulsoryRing : null,
+          ]}
+          pointerEvents="none"
+        />
       ) : null}
       {owner !== null ? (
         <Piece
           color={owner}
           king={isKing(piece)}
           size={Math.round(cellSize * layout.pieceScale)}
+          faded={highlight === 'pending-removal'}
         />
       ) : null}
-    </View>
+    </>
   );
-}
+
+  if (!interactive) {
+    return (
+      <View testID={`square-${name}`} accessible {...accessibility} style={cellStyle}>
+        {content}
+      </View>
+    );
+  }
+
+  return (
+    <Pressable
+      testID={`square-${name}`}
+      accessible
+      {...accessibility}
+      onPress={() => onPress(square)}
+      style={({ pressed }) => [cellStyle, pressed ? styles.pressed : null]}
+    >
+      {content}
+    </Pressable>
+  );
+});
 
 const styles = StyleSheet.create({
   cell: {
@@ -107,6 +187,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: boardTokens.line,
+  },
+  pressed: {
+    opacity: 0.82,
   },
   fill: {
     position: 'absolute',
@@ -119,6 +202,25 @@ const styles = StyleSheet.create({
     borderWidth: border.thin,
     borderColor: boardTokens.frameEdge,
     backgroundColor: boardTokens.highlight,
+  },
+  previousDestination: {
+    borderWidth: border.hairline,
+    borderColor: boardTokens.frameEdge,
+  },
+  selectableRing: {
+    position: 'absolute',
+    top: 1,
+    left: 1,
+    right: 1,
+    bottom: 1,
+    borderWidth: border.hairline,
+    borderColor: boardTokens.destinationDot,
+    borderRadius: 4,
+  },
+  chain: {
+    borderWidth: border.thin,
+    borderColor: boardTokens.frameEdge,
+    backgroundColor: boardTokens.lastMove,
   },
   dot: {
     position: 'absolute',
@@ -134,5 +236,9 @@ const styles = StyleSheet.create({
     borderWidth: border.thin,
     borderColor: boardTokens.frameEdge,
     borderRadius: 999,
+  },
+  compulsoryRing: {
+    borderColor: boardTokens.frameEdge,
+    borderWidth: border.thin,
   },
 });

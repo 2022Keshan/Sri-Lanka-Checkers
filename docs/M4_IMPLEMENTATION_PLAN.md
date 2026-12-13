@@ -1,7 +1,7 @@
 # M4 Implementation Plan — Visual Board and Gameplay Interface
 
-Status: **M4.1 implemented 2026-12-13; M4.1-R1 physical-device visual corrections implemented, awaiting final device approval.**
-Scope of this authorisation: **M4.1 only.** M4.2 and later remain unauthorised.
+Status: **M4.1 and M4.1-R1 approved on the user's physical Android device; M4.2 responsive production board implemented 2026-12-13, awaiting technical and device approval.**
+Scope of this authorisation: **M4.2 only.** M4.3 and later remain unauthorised.
 
 The engine (`src/core`) is frozen at rule set v1.0.0 and is the only source of
 game rules. M4 adds presentation and interaction around it, never inside it.
@@ -255,14 +255,15 @@ The game route creates the initial state once per render from
 | # | Scope | Acceptance criteria |
 |---|---|---|
 | M4.1 | UI architecture, design system, visual prototype | Tokens exist and are used everywhere; 144-square board from the engine; both player panels; piece preview including kings; disabled controls labelled; Expo Go instructions; UI tests pass |
-| M4.2 | Responsive 12 x 12 board rendering | Production `GameBoard` with measured sizing on 360 dp phone and tablet; no clipping or horizontal scroll; orientation documented |
+| M4.2 | Responsive 12 x 12 board rendering | **Implemented.** Production `GameBoard` accepts any engine position, reports square taps, supports read-only and disabled modes, and exposes visual-state props; frame-aware sizing on 320–1024 dp; no clipping or horizontal scroll; contract and orientation documented |
 | M4.3 | Pieces, kings and visual states | All four pieces render at real cell sizes; king distinct at small size; occupied/empty states driven by engine data |
 | M4.4 | Player panels, turn indicators, layout | Turn follows `state.turn`; counts follow engine state; layout holds on small and large screens |
 | M4.5 | Selection, legal-destination and capture highlighting | Tap selects; destinations come only from the engine; compulsory captures and chains highlighted; illegal taps rejected |
 | M4.6 | Responsive behaviour, accessibility, refinement | Landscape path implemented or explicitly deferred; screen-reader pass; contrast and touch targets verified; reduced motion respected |
 | M4.7 | Device verification and M4 acceptance | Full game played on the user's Android phone without a crash; illegal moves impossible through the UI; results recorded |
 
-Only M4.1 is authorised now. Each later step needs explicit approval.
+M4.1 and M4.1-R1 are approved. Only M4.2 is authorised now; each later step
+needs explicit approval.
 
 ---
 
@@ -375,4 +376,95 @@ development-menu button, not application UI. Nothing device-level was modified.
 R1 is accepted only when, on the user's phone, every control and status label is
 complete, the header is compact with no overlap, the home screen has no large
 empty band, and the board still shows 144 cells with 30 pieces per side.
+
+**Result:** accepted on the user's physical Android device. M4.2 was authorised
+next.
+
+---
+
+## 14. M4.2 production board
+
+Status: **implemented 2026-12-13, awaiting technical and physical-device
+approval.** M4.3 remains closed.
+
+### 14.1 Component contract
+
+`GameBoard` (`src/ui/components/GameBoard.tsx`) is the production renderer.
+
+| Prop | Type | Purpose |
+|---|---|---|
+| `board` | `readonly PieceCode[]` | Any valid engine position, row-major; never built by the UI |
+| `geometry` | `BoardGeometry` | Engine geometry; all indexing and naming come from here |
+| `cellSize` | `number` | Whole logical pixels per cell, from `computeBoardMetrics` |
+| `highlights` | `Record<number, SquareHighlight>` | Optional per-square visual states keyed by engine index |
+| `onSquarePress` | `(square: Square) => void` | Optional tap reporter; receives the engine index |
+| `disabled` | `boolean` | Inactive board; paints normally, accepts no taps |
+| `readOnly` | `boolean` | Display-only board; paints normally, accepts no taps |
+
+`BoardSquare` supports `SquareHighlight` values: `none`, `selected`,
+`selectable`, `legal-destination`, `capture-destination`,
+`compulsory-capture`, `capture-chain`, `pending-removal`, `previous-origin`,
+`previous-destination` and the legacy `last-move`. The board paints whatever it
+is given and never decides which state applies.
+
+`src/ui/boardLayout.ts` exports `computeBoardMetrics` and
+`BOARD_FRAME_INSET`. The screen passes the measured slot; the helper subtracts
+the frame, caps the side at `layout.boardMaxWidth` (560 dp) and floors to a whole
+cell size. Grid side is `cellSize × 12`, so the last row and column always meet
+the frame.
+
+### 14.2 Coordinate mapping
+
+Exactly one engine index per rendered square. Names come from
+`geometry.name(index)`; playability from `geometry.isPlayable(index)`.
+
+| Coordinate | Index | Playable |
+|---|---:|---|
+| `a12` | 0 | yes |
+| `l12` | 11 | no |
+| `a1` | 132 | no |
+| `l1` | 143 | yes |
+| `f7` | 65 | yes |
+
+### 14.3 Square-press behaviour
+
+- Playable square + interactive board: calls `onSquarePress(index)`.
+- Light square: no handler is attached.
+- `disabled` or `readOnly`: no handler is attached.
+- The board never moves a piece, selects, promotes, changes turn or validates a
+  move on press.
+- The prototype passes `readOnly`; tapping does nothing visible.
+
+### 14.4 Accessibility
+
+Each square label includes coordinate, shade, occupant and supplied state, for
+example `f7, dark square, empty, legal destination` or
+`l1, dark square, ivory king`. Read-only and disabled boards append the mode.
+The board container is not an accessibility group (`accessible={false}`), so
+squares remain individually reachable. The visible footer summary carries the
+board size and material counts.
+
+Known limitation: 12 × 12 cells are 23–46 dp on common phones and tablets,
+below the 44 dp touch-target guideline. Fixing that needs scrolling, zoom or a
+different board presentation, none of which is authorised in M4.2.
+
+### 14.5 Rendering and boundaries
+
+Static squares render as plain `View`s; only playable squares on an interactive
+board are `Pressable`s. `BoardSquare` and `Piece` are memoised; keys are the
+engine square index. The supplied board is never mutated. No canvas, SVG, Skia
+or gesture library was added.
+
+The board imports only `colorOf`, `isKing`, piece types and geometry helpers
+from `@core`. It does not import move generation, legality, status, apply, undo
+or serialization. `src/core`, the public API, the rule set and the serialization
+schema are untouched.
+
+### 14.6 Testing
+
+Six board suites plus a layout suite cover 144 cells, 72/72 squares, reference
+coordinates, empty/midgame/endgame/terminal positions, men and kings, tap
+indices, light-square and mode suppression, board immutability, all visual
+states, accessibility labels, phone and tablet sizing and layout changes.
+
 

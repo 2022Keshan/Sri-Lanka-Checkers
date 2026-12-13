@@ -1,31 +1,73 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { DEFAULT_RULES, createInitialState } from '@core/index';
 
+import { computeBoardMetrics } from '../boardLayout';
 import { GameScreen } from '../screens/GameScreen';
 
 /**
- * Board sizing lives in its own suite: the layout event needs a clean act scope,
- * which is clearer to guarantee in an isolated module.
+ * Board sizing lives in its own suite: the layout event needs a settled act
+ * scope, which is clearer to guarantee in an isolated module.
  */
 describe('GameScreen board sizing', () => {
   it('resizes the board when the slot reports its measured size', async () => {
     await render(<GameScreen state={createInitialState(DEFAULT_RULES)} />);
 
     const slot = screen.getByTestId('board-slot');
-    await act(() => {
-      fireEvent(slot, 'layout', { nativeEvent: { layout: { width: 400, height: 320 } } });
+    await fireEvent(slot, 'layout', {
+      nativeEvent: { layout: { width: 400, height: 320 } },
     });
 
+    const expected = computeBoardMetrics({
+      availableWidth: 400,
+      availableHeight: 320,
+      boardSize: 12,
+    });
     const board = screen.getByTestId('game-board');
     expect(board.props.style).toEqual(
-      expect.arrayContaining([expect.objectContaining({ width: 312, height: 312 })]),
+      expect.arrayContaining([
+        expect.objectContaining({ width: expected.side, height: expected.side }),
+      ]),
     );
 
     // A second measurement of the same size must not loop.
-    await act(() => {
-      fireEvent(slot, 'layout', { nativeEvent: { layout: { width: 400, height: 320 } } });
+    await fireEvent(slot, 'layout', {
+      nativeEvent: { layout: { width: 400, height: 320 } },
     });
     expect(screen.getAllByTestId(/^square-/)).toHaveLength(144);
+  });
+
+  it('recomputes the board after the slot changes size', async () => {
+    await render(<GameScreen state={createInitialState(DEFAULT_RULES)} />);
+    const slot = screen.getByTestId('board-slot');
+
+    await fireEvent(slot, 'layout', {
+      nativeEvent: { layout: { width: 640, height: 600 } },
+    });
+    const large = computeBoardMetrics({
+      availableWidth: 640,
+      availableHeight: 600,
+      boardSize: 12,
+    });
+    expect(screen.getByTestId('game-board').props.style).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ width: large.side, height: large.side }),
+      ]),
+    );
+
+    await fireEvent(slot, 'layout', {
+      nativeEvent: { layout: { width: 320, height: 320 } },
+    });
+    const small = computeBoardMetrics({
+      availableWidth: 320,
+      availableHeight: 320,
+      boardSize: 12,
+    });
+    expect(screen.getByTestId('game-board').props.style).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ width: small.side, height: small.side }),
+      ]),
+    );
+    expect(small.side).toBeLessThan(large.side);
   });
 });

@@ -11,7 +11,7 @@ describe('GameScreen', () => {
     await render(<GameScreen state={state} />);
 
     expect(screen.getByText('Checkers')).toBeOnTheScreen();
-    expect(screen.getByText('Visual prototype · M4.1')).toBeOnTheScreen();
+    expect(screen.getByText('Visual prototype · M4.2')).toBeOnTheScreen();
     expect(screen.getByTestId('board-summary')).toHaveTextContent(
       '12 × 12 board · 30 ivory · 30 ebony',
     );

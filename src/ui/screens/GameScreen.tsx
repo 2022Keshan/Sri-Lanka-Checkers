@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,6 +10,7 @@ import { GameControls, type ControlAction } from '../components/GameControls';
 import { GameHeader } from '../components/GameHeader';
 import { PieceShowcase } from '../components/PieceShowcase';
 import { PlayerPanel } from '../components/PlayerPanel';
+import { computeBoardMetrics } from '../boardLayout';
 import { buildBoardViewModel } from '../viewModel';
 
 export interface GameScreenProps {
@@ -30,15 +31,17 @@ const CONTROLS_NOTE = 'Controls unlock in later M4 steps · this screen is a vis
  */
 export function GameScreen({ state, onBack, onOpenRules }: GameScreenProps) {
   const { width, height } = useWindowDimensions();
-  const view = buildBoardViewModel(state);
+  const view = useMemo(() => buildBoardViewModel(state), [state]);
 
-  const fallbackCell = Math.max(
-    1,
-    Math.floor(
-      Math.min(width - spacing.md * 2 - spacing.xs * 2, height * 0.5) / view.geometry.size,
-    ),
-  );
-  const [cellSize, setCellSize] = useState(fallbackCell);
+  // First-frame estimate before the slot reports its real size. The frame
+  // thickness is ignored here and applied once the slot is measured.
+  const fallback = computeBoardMetrics({
+    availableWidth: width - spacing.md * 2 - spacing.xs * 2,
+    availableHeight: height * 0.5,
+    boardSize: view.geometry.size,
+    frameInset: 0,
+  });
+  const [cellSize, setCellSize] = useState(fallback.cellSize);
 
   const actions: readonly ControlAction[] = [
     { key: 'undo' as const, label: 'Undo' },
@@ -67,17 +70,22 @@ export function GameScreen({ state, onBack, onOpenRules }: GameScreenProps) {
           testID="board-slot"
           style={styles.boardSlot}
           onLayout={({ nativeEvent }) => {
-            const available = Math.min(
-              nativeEvent.layout.width - spacing.xs * 2,
-              nativeEvent.layout.height - spacing.xs * 2,
-            );
-            const next = Math.max(1, Math.floor(available / view.geometry.size));
+            const next = computeBoardMetrics({
+              availableWidth: nativeEvent.layout.width,
+              availableHeight: nativeEvent.layout.height,
+              boardSize: view.geometry.size,
+            }).cellSize;
             if (next !== cellSize) {
               setCellSize(next);
             }
           }}
         >
-          <GameBoard board={state.board} geometry={view.geometry} cellSize={cellSize} />
+          <GameBoard
+            board={state.board}
+            geometry={view.geometry}
+            cellSize={cellSize}
+            readOnly
+          />
         </View>
 
         <PlayerPanel
@@ -96,7 +104,7 @@ export function GameScreen({ state, onBack, onOpenRules }: GameScreenProps) {
             {`${view.geometry.size} × ${view.geometry.size} board · ${view.ivory.remaining} ivory · ${view.ebony.remaining} ebony`}
           </Text>
           <Text testID="prototype-tag" style={styles.footerTag}>
-            Visual prototype · M4.1
+            Visual prototype · M4.2
           </Text>
         </View>
       </ScrollView>

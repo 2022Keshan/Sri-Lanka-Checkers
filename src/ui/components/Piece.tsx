@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { Color } from '@core/index';
@@ -23,7 +24,7 @@ const CROWN_MIN_SIZE = 26;
  * to any cell size and stays cheap on low-end phones. Ivory and ebony differ in
  * both luminance and rim, so the sides are distinguishable without colour alone.
  */
-export function Piece({ color, king, size, faded = false }: PieceProps) {
+export const Piece = memo(function Piece({ color, king, size, faded = false }: PieceProps) {
   const isIvory = color === 'ivory';
   const diameter = Math.max(size, 8);
   const rimWidth = Math.max(1, Math.round(diameter * 0.06));
@@ -107,7 +108,7 @@ export function Piece({ color, king, size, faded = false }: PieceProps) {
       </View>
     </View>
   );
-}
+});
 
 /** Small centre dot keeps a king readable when it is too small for a crown. */
 function texture(king: boolean, diameter: number, coreSize: number, isIvory: boolean) {
