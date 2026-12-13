@@ -494,6 +494,39 @@ describe('deserialize history snapshot integrity', () => {
   });
 });
 
+describe('deserialize structural field validation', () => {
+  function tampered(mutate: (data: Record<string, unknown>) => void): string {
+    return tamperedState(createInitialState(rules), mutate);
+  }
+
+  it('rejects top-level JSON that is not an object', () => {
+    expectErrorCode(() => deserialize('[]'), 'INVALID_SERIALIZED_STATE');
+    expectErrorCode(() => deserialize('null'), 'INVALID_SERIALIZED_STATE');
+    expectErrorCode(() => deserialize('42'), 'INVALID_SERIALIZED_STATE');
+  });
+
+  it('rejects a non-object captured field', () => {
+    expectErrorCode(
+      () => deserialize(tampered((data) => void (data.captured = []))),
+      'INVALID_SERIALIZED_STATE',
+    );
+  });
+
+  it('rejects a non-object status field', () => {
+    expectErrorCode(
+      () => deserialize(tampered((data) => void (data.status = null))),
+      'INVALID_SERIALIZED_STATE',
+    );
+  });
+
+  it('rejects a non-object history entry', () => {
+    const json = tamperedState(playQuietMoves(1), (data) => {
+      (data.history as unknown[])[0] = null;
+    });
+    expectErrorCode(() => deserialize(json), 'INVALID_SERIALIZED_STATE');
+  });
+});
+
 describe('deserialize safe integer counters', () => {
   it('rejects ply beyond Number.MAX_SAFE_INTEGER', () => {
     const json = tamperedState(createInitialState(rules), (data) => {

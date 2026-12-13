@@ -1,21 +1,58 @@
 # Development Progress Report
 
-Updated: 2026-12-10 — M3.6 serialization and public API complete
+Updated: 2026-12-13 — M3.7 engine acceptance validation complete
 
 ## Status
 
 | Item | State |
 |---|---|
-| Overall phase | M3 core engine in progress; M3.1 to M3.6 done |
-| Current milestone | M3 — Core engine: **M3.1 through M3.5 complete; M3.6 complete subject to review** |
-| Next milestone | M3.7 — awaiting explicit user authorisation |
-| Blocking item | None for M3.6; M3.7 needs the user's go-ahead |
-| Engine code | Board and initial state (M3.1); man steps, captures and compulsory filter (M3.2); full man chains and promotion timing (M3.3); flying kings, multi-landing captures and king chains (M3.4); move application, undo and game status (M3.5); serialization, move keys and public API (M3.6) |
+| Overall phase | M3 core engine complete pending final approval |
+| Current milestone | M3 — Core engine: **M3.1 through M3.6 complete; M3.7 implemented, awaiting final user approval** |
+| Next milestone | M4 UI — awaiting explicit user authorisation |
+| Blocking item | Final approval of M3.7; then a separate go-ahead for M4 |
+| Engine code | Board and initial state (M3.1); man steps, captures and compulsory filter (M3.2); full man chains and promotion timing (M3.3); flying kings, multi-landing captures and king chains (M3.4); move application, undo and game status (M3.5); serialization, move keys and public API (M3.6); scenario, perft, simulation, performance and coverage validation with no production code change (M3.7) |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
 | Android device check | **Passed, 2026-12-07** — Expo Go on the user's Android phone |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
-| Git | M3.1 to M3.5 committed and pushed on `develop`; M3.6 committed locally pending push |
+| Git | M3.1 to M3.6 on `origin/develop`; M3.7 committed locally pending manual push |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
+
+## M3.7 results — engine tests, perft, simulation and final acceptance
+
+**Scope delivered.** M3.7 adds quality assurance only. No production engine file, rule value, serialization schema or public API changed. The full assessment is in `docs/M3_ENGINE_ACCEPTANCE_REPORT.md`.
+
+**New test assets.**
+
+| File | Tests | Purpose |
+|---|---:|---|
+| `src/core/__tests__/scenarios.test.ts` | 33 | Combined-rule gameplay from initial position through endings, undo and persistence |
+| `src/core/__tests__/perft.test.ts` + `perft.ts` | 13 | Deterministic perft utility, verified references and deeper benchmarks |
+| `src/core/__tests__/rule-variants.test.ts` | 11 | Branch coverage for alternate rule flags; approved rules unchanged |
+| `src/core/__tests__/simulation.test.ts` | 3 | Four seeded bounded games with invariants on every position |
+| `src/core/__tests__/performance.test.ts` | 1 | Desktop measurements for generation, apply, undo, status and saving |
+| `src/core/__tests__/serialize.test.ts` | +4 | Structural validation branches |
+
+**Verified perft references.** Initial position depth 1 = 11 and depth 2 = 121, both hand-counted. Compulsory chain depth 1 = 1, branching man capture 2, flying-king capture 2, mixed man and king 3, terminal 0. Depths 3 and 4 on the initial position are exploratory engine results (1,222 and 10,053), clearly separated from independent references.
+
+**Simulation.** Four fixed seeds produced 569 legal turns and 573 examined positions. Every position kept 144 cells, valid piece codes, playable-square occupancy, material and captured counts in step, alternating turns, one-ply increments, correct promotion, immutable history, exact undo and equal serialization round trips. Three games ended in a win and one hit the 160-ply cap while active.
+
+**Coverage.** Core: 98.48% statements, **97.14% branches**, 100% functions, 98.48% lines. Repository-wide: 97.54% statements, 95.15% branches. The 90% branch target is exceeded without coverage exclusions. Remaining misses are defensive impossible-state guards.
+
+**Performance observation.** On the desktop test machine, move generation and application stayed below 1 ms per call. Undo averaged 0.002 ms. Deserialization of a 100-ply save averaged about 53 ms because every historical snapshot is re-validated; this is acceptable for explicit loads but should not run during rendering.
+
+| Check | Command | Result |
+|---|---|---|
+| Clean install | `npm ci` | Pass; 1,277 packages, 22 moderate transitive audit warnings |
+| Typecheck | `npm run typecheck` | Pass, 0 errors |
+| Lint | `npm run lint` | Pass, 0 problems |
+| Tests | `npm test -- --ci` | 16 suites, 247 tests, all pass (65 new core tests) |
+| Coverage | `npm test -- --ci --coverage` | Pass; core 97.14% branches, repository 95.15% branches |
+| Expo health | `npx expo-doctor` | 19/20; only the known SDK version drift |
+| Android export | `npx expo export --platform android` | Success, 2.4 MB Hermes bundle, 1,126 modules |
+
+**Known limitation.** The Expo SDK drift now expects `expo` ~58.1.3, `expo-router` ~58.1.0, `expo-status-bar` ~58.0.6, `@expo/metro-runtime` ~58.0.19, `react-native-screens` ~4.31.0 and `react-native` 0.88.2. No dependency was changed.
+
+**Next:** final approval of M3.7, then a separate authorisation for M4 UI.
 
 ## M3.6 results — serialization and public engine API
 

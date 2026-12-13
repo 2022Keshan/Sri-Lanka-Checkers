@@ -1,11 +1,11 @@
 # M3 Implementation Plan — Core Engine
 
-Status: **Approved 2026-12-08. M3.1 through M3.5 complete and approved; M3.6 implemented, awaiting review.**
+Status: **Approved 2026-12-08. M3.1 through M3.6 complete and approved; M3.7 implemented, awaiting final approval.**
 Author: Project Architect
 Date: 2026-12-08
 Inputs: `docs/GAME_RULES.md` v1.0.0, `DEFAULT_RULES` in `src/core/rules.ts`, `docs/PROJECT_ARCHITECTURE.md`, `docs/DEVELOPMENT_ROADMAP.md`
 Blocks: M4 (board and interaction)
-M3.1 (types, board, coordinates, initial state), M3.2 (man steps, single captures, compulsory filter), M3.3 (capture chains and promotion timing), M3.4 (flying kings) and M3.5 (apply, undo, status, typed errors) are complete and committed to `develop`. M3.6 (serialization, move keys and public API) is implemented and awaits review. No dependency has been added.
+M3.1 (types, board, coordinates, initial state), M3.2 (man steps, single captures, compulsory filter), M3.3 (capture chains and promotion timing), M3.4 (flying kings), M3.5 (apply, undo, status, typed errors) and M3.6 (serialization, move keys and public API) are complete and committed to `develop`. M3.7 (scenario, perft, simulation, performance and coverage validation) is implemented and awaits final approval. No dependency has been added and no production engine behaviour changed in M3.7.
 
 ## 1. Objective
 
@@ -275,6 +275,10 @@ The man capture search is now a depth-first search over jumps. Captured pieces s
 ### 12.6 M3.6 delivery note
 
 `src/core/serialize.ts` writes `{ format: 'sl-checkers-state', version: 1, rulesVersion, board, turn, quietPlies, ply, captured, status, history }` as deterministic JSON and restores it as a deeply frozen `GameState`, including every undo snapshot. `deserialize` validates the envelope, every cell, colours, counters, captured counts, status shape, history ordering and the recomputed status; corruption raises `EngineError` with `INVALID_SERIALIZED_STATE`, `UNSUPPORTED_SERIALIZED_VERSION` or `INVALID_RULES_VERSION`. `src/core/validation.ts` adds `moveKey` (`from:path:captures:promotes`) and `isLegalMove`. `src/core/engine.ts` adds the `createEngine` facade, and `src/core/index.ts` is now the single public import path. No serialization dependency was added. Files are as sketched in section 10; `validation.ts` holds only the two move helpers, since `applyMove` keeps its own validated comparison.
+
+### 12.7 M3.7 delivery note
+
+M3.7 adds only test and documentation files: combined-rule scenarios, a deterministic perft utility with hand-verified depth 1 and 2 references, alternate-rule branch tests, seeded simulations with invariant checks, desktop performance observations and a coverage run. Core branch coverage is 97.14% against the 90% target. The complete assessment is in `docs/M3_ENGINE_ACCEPTANCE_REPORT.md`. No production engine file, rule value, schema or public API changed.
 
 ## 13. Milestones
 
