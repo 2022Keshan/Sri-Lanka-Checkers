@@ -17,45 +17,44 @@ describe('HomeScreen', () => {
     expect(screen.getByText(RULES_STATUS_LABEL)).toBeOnTheScreen();
   });
 
-  it('keeps New Game disabled until gameplay exists', async () => {
+  it('starts a new game when navigation is wired', async () => {
+    const onNewGame = jest.fn();
+    await render(<HomeScreen onNewGame={onNewGame} />);
+
+    const button = screen.getByRole('button', { name: 'New Game' });
+    expect(button).toBeEnabled();
+    await fireEvent.press(button);
+
+    expect(onNewGame).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps New Game disabled when no navigation is wired', async () => {
     await render(<HomeScreen />);
 
     expect(screen.getByRole('button', { name: 'New Game' })).toBeDisabled();
   });
 
-  it('opens the M4.1 board prototype', async () => {
-    const onOpenPrototype = jest.fn();
-    await render(<HomeScreen onOpenPrototype={onOpenPrototype} />);
+  it('has no development prototype entry points left', async () => {
+    await render(<HomeScreen onNewGame={jest.fn()} />);
 
-    const button = screen.getByRole('button', { name: 'Open board prototype' });
-    fireEvent(button, 'pressIn');
-    fireEvent.press(button);
-
-    expect(onOpenPrototype).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/prototype/i)).not.toBeOnTheScreen();
+    expect(screen.queryByText(/Full gameplay/)).not.toBeOnTheScreen();
   });
 
-  it('disables the prototype entry when no navigation is wired', async () => {
-    await render(<HomeScreen />);
+  it('explains the offline two-player setup and keeps labels on one line', async () => {
+    await render(<HomeScreen onNewGame={jest.fn()} />);
 
-    expect(screen.getByRole('button', { name: 'Open board prototype' })).toBeDisabled();
-  });
+    expect(screen.getByText(/Two players share this device/)).toBeOnTheScreen();
+    expect(screen.getByText(/not saved/)).toBeOnTheScreen();
 
-  it('keeps the primary action prominent and labels on one line', async () => {
-    const onOpenPrototype = jest.fn();
-    await render(<HomeScreen onOpenPrototype={onOpenPrototype} />);
-
-    const primary = screen.getByRole('button', { name: 'Open board prototype' });
-    expect(primary).toBeEnabled();
-
-    for (const text of ['Open board prototype', 'New Game', 'Checkers']) {
+    for (const text of ['New Game', 'Checkers']) {
       expect(screen.getByText(text).props.numberOfLines).toBe(1);
     }
   });
 
-  it('retains the prototype message and version', async () => {
+  it('shows the current version', async () => {
     await render(<HomeScreen />);
 
-    expect(screen.getByText(/Full gameplay and controls arrive/)).toBeOnTheScreen();
-    expect(screen.getByText('v0.1.0 · R2 wooden theme')).toBeOnTheScreen();
+    expect(screen.getByText('v0.1.0 · wooden theme')).toBeOnTheScreen();
   });
 });

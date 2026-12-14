@@ -1,17 +1,27 @@
 import { useRouter } from 'expo-router';
 
-import { DEFAULT_RULES, createInitialState } from '@core/index';
+import { useGameSession } from '@state/useGameSession';
 import { GameScreen } from '@ui/screens/GameScreen';
 
 /**
- * Gameplay route (M4.1 prototype).
+ * Gameplay route (M5).
  *
- * The route owns navigation and the starting position; the screen stays purely
- * presentational so it can be tested without a router.
+ * The session owns the engine state and all rule decisions. This route only
+ * supplies navigation: rules open on top of the current match, so returning
+ * preserves the position and any capture chain in progress.
  */
 export default function GameRoute() {
   const router = useRouter();
-  const state = createInitialState(DEFAULT_RULES);
+  const { session, tapSquare, undo, restart } = useGameSession();
 
-  return <GameScreen state={state} onBack={() => router.back()} />;
+  return (
+    <GameScreen
+      session={session}
+      onTapSquare={tapSquare}
+      onUndo={undo}
+      onRestart={restart}
+      onOpenRules={() => router.push('/rules')}
+      onBack={() => router.back()}
+    />
+  );
 }

@@ -604,3 +604,28 @@ Recorded after the R2 device review. None of these is implemented in this cycle.
 | 7 | Maximum practical board size |
 | 8 | Removal of the development-only piece showcase from the production gameplay screen |
 | 9 | Removal of technical prototype messaging from the final application |
+
+---
+
+## 19. M5 consolidation of M4.4 to M4.7
+
+By user direction on 2026-12-14, the remaining essential M4 requirements were
+consolidated into M5, "Fully Playable Offline Two-Player Game". M4 is therefore
+closed at M4.3; M4.4 to M4.7 no longer run as separate UI milestones.
+
+| Former M4 scope | Where it shipped |
+|---|---|
+| M4.4 player panels, turn indicators, layout | M5 live panels, turn badges, compact board-first layout |
+| M4.5 selection, destinations, compulsory capture, chains | M5 gameplay session and highlight map |
+| M4.6 responsive/accessibility refinement | Essential refinements only; decorative backlog below stays deferred |
+| M4.7 device verification and acceptance | M5 physical-device acceptance checklist |
+
+**Removed from the gameplay screen in M5:** the piece set preview, the visual
+prototype tag, the R2 label, the technical board-summary footer, the "controls
+unlock later" note and the disabled development controls. The `PieceShowcase`
+component and its tests remain internally as a design reference but are no
+longer mounted by the app; deleting the component stays in the deferred backlog
+(item 8 above).
+
+The next milestone after M5 is M6, "Polish and persistence", in which the M4.6
+backlog above may be scheduled. See `docs/M5_OFFLINE_GAMEPLAY_ACCEPTANCE_REPORT.md`.

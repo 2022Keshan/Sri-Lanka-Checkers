@@ -28,7 +28,7 @@ module.exports = {
     {
       displayName: 'ui',
       preset: 'jest-expo',
-      testMatch: ['<rootDir>/src/ui/**/__tests__/**/*.test.tsx'],
+      testMatch: ['<rootDir>/src/ui/**/__tests__/**/*.test.tsx', '<rootDir>/src/state/**/__tests__/**/*.test.ts'],
       moduleNameMapper: {
         '^@ui/(.*)$': '<rootDir>/src/ui/$1',
         '^@theme/(.*)$': '<rootDir>/src/theme/$1',

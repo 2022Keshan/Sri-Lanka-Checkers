@@ -2,38 +2,61 @@ import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import type { GameState } from '@core/index';
-import { colors, spacing, typography } from '@theme/index';
+import type { Square } from '@core/index';
+import { colors, layout, spacing, typography } from '@theme/index';
 
+import { BOARD_FRAME_INSET, computeBoardMetrics } from '../boardLayout';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { GameBoard } from '../components/GameBoard';
 import { GameControls, type ControlAction } from '../components/GameControls';
 import { GameHeader } from '../components/GameHeader';
-import { PieceShowcase } from '../components/PieceShowcase';
+import { GameResultBanner } from '../components/GameResultBanner';
 import { PlayerPanel } from '../components/PlayerPanel';
 import { FeltBackdrop } from '../components/Texture';
-import { BOARD_FRAME_INSET, computeBoardMetrics } from '../boardLayout';
-import { buildBoardViewModel } from '../viewModel';
+import { buildGameView, type MessageTone } from '../gameViewModel';
+import type { GameSession } from '@state/gameSession';
 
 export interface GameScreenProps {
-  /** Current engine state. The screen never creates a position on its own. */
-  readonly state: GameState;
-  readonly onBack?: (() => void) | undefined;
+  /** Complete gameplay session; the screen never creates or mutates it. */
+  readonly session: GameSession;
+  /** Reports the engine index of a tapped playable square. */
+  readonly onTapSquare?: ((square: Square) => void) | undefined;
+  /** Restores the previous completed position through the engine. */
+  readonly onUndo?: (() => void) | undefined;
+  /** Starts a fresh match after confirmation. */
+  readonly onRestart?: (() => void) | undefined;
   readonly onOpenRules?: (() => void) | undefined;
+  /** Returns to the home screen. */
+  readonly onBack?: (() => void) | undefined;
 }
 
-const CONTROLS_NOTE = 'Controls unlock in later M4 steps · this screen is a visual prototype';
+const MESSAGE_COLOUR: Record<MessageTone, string> = {
+  neutral: colors.textMuted,
+  error: colors.danger,
+  success: colors.success,
+};
+
+const MEMORY_NOTE = 'This match lives in memory · closing the app loses it';
 
 /**
- * Gameplay screen prototype (M4.1, restyled in M4.1-R2).
+ * Fully playable two-player gameplay screen (M5).
  *
- * Renders the real engine starting position, player panels and the wooden
- * traditional visual language. Selection, legal-move highlighting and the
- * controls are deliberately not interactive yet. The layout keeps chrome
- * compact so the board receives the largest practical share of the screen.
+ * The screen is presentational: it paints the session's engine state and the
+ * pre-computed highlight map, and forwards taps and control presses. Every rule
+ * decision belongs to the engine, reached through the gameplay session.
  */
-export function GameScreen({ state, onBack, onOpenRules }: GameScreenProps) {
+export function GameScreen({
+  session,
+  onTapSquare,
+  onUndo,
+  onRestart,
+  onOpenRules,
+  onBack,
+}: GameScreenProps) {
   const { width, height } = useWindowDimensions();
-  const view = useMemo(() => buildBoardViewModel(state), [state]);
+  const view = useMemo(() => buildGameView(session), [session]);
+  const [restartVisible, setRestartVisible] = useState(false);
+  const [leaveVisible, setLeaveVisible] = useState(false);
 
   // First-frame estimate before the slot reports its real size.
   const fallback = computeBoardMetrics({
@@ -44,11 +67,35 @@ export function GameScreen({ state, onBack, onOpenRules }: GameScreenProps) {
   });
   const [cellSize, setCellSize] = useState(fallback.cellSize);
 
+  const active = view.status.kind === 'active';
+  const matchInProgress =
+    active && (session.engineState.ply > 0 || view.chainActive);
+
+  const requestLeave = () => {
+    if (matchInProgress) {
+      setLeaveVisible(true);
+      return;
+    }
+    onBack?.();
+  };
+
   const actions: readonly ControlAction[] = [
-    { key: 'undo' as const, label: 'Undo' },
-    { key: 'restart' as const, label: 'Restart' },
-    { key: 'rules' as const, label: 'Rules', onPress: onOpenRules },
-    { key: 'menu' as const, label: 'Menu', onPress: onBack },
+    {
+      key: 'undo',
+      label: 'Undo',
+      onPress: view.canUndo && !view.chainActive ? onUndo : undefined,
+    },
+    {
+      key: 'restart',
+      label: 'Restart',
+      onPress: onRestart === undefined ? undefined : () => setRestartVisible(true),
+    },
+    { key: 'rules', label: 'Rules', onPress: onOpenRules },
+    {
+      key: 'menu',
+      label: 'Menu',
+      onPress: onBack === undefined ? undefined : requestLeave,
+    },
   ];
 
   return (
@@ -59,14 +106,26 @@ export function GameScreen({ state, onBack, onOpenRules }: GameScreenProps) {
         showsVerticalScrollIndicator={false}
         bounces={false}
       >
-        <GameHeader onBack={onBack} onOpenRules={onOpenRules} />
+        <GameHeader onBack={onBack === undefined ? undefined : requestLeave} onOpenRules={onOpenRules} />
 
         <PlayerPanel
           color="ebony"
           piecesRemaining={view.ebony.remaining}
           captured={view.ebony.captured}
-          isActive={state.turn === 'ebony'}
+          isActive={active && view.turn === 'ebony'}
         />
+
+        {view.result === null ? (
+          <Text
+            testID="game-message"
+            accessibilityRole="alert"
+            style={[styles.message, { color: MESSAGE_COLOUR[view.message.tone] }]}
+            numberOfLines={2}
+            maxFontSizeMultiplier={layout.maxFontScale}
+          >
+            {view.message.text}
+          </Text>
+        ) : null}
 
         <View
           testID="board-slot"
@@ -83,10 +142,12 @@ export function GameScreen({ state, onBack, onOpenRules }: GameScreenProps) {
           }}
         >
           <GameBoard
-            board={state.board}
+            board={view.board}
             geometry={view.geometry}
             cellSize={cellSize}
-            readOnly
+            highlights={view.highlights}
+            onSquarePress={active ? onTapSquare : undefined}
+            disabled={!active}
           />
         </View>
 
@@ -94,22 +155,54 @@ export function GameScreen({ state, onBack, onOpenRules }: GameScreenProps) {
           color="ivory"
           piecesRemaining={view.ivory.remaining}
           captured={view.ivory.captured}
-          isActive={state.turn === 'ivory'}
+          isActive={active && view.turn === 'ivory'}
         />
 
-        <PieceShowcase />
+        {view.result === null ? null : (
+          <GameResultBanner
+            result={view.result}
+            onPlayAgain={() => onRestart?.()}
+            onMenu={() => onBack?.()}
+          />
+        )}
 
-        <GameControls actions={actions} note={CONTROLS_NOTE} />
+        <GameControls actions={actions} />
 
-        <View style={styles.footer}>
-          <Text testID="board-summary" style={styles.footerText}>
-            {`${view.geometry.size} × ${view.geometry.size} board · ${view.ivory.remaining} ivory · ${view.ebony.remaining} ebony`}
-          </Text>
-          <Text testID="prototype-tag" style={styles.footerTag}>
-            Visual prototype · R2 wooden theme
-          </Text>
-        </View>
+        <Text
+          testID="game-note"
+          style={styles.note}
+          numberOfLines={2}
+          maxFontSizeMultiplier={layout.maxFontScale}
+        >
+          {MEMORY_NOTE}
+        </Text>
       </ScrollView>
+
+      <ConfirmDialog
+        visible={restartVisible}
+        title="Restart match?"
+        message="The current match will be restarted and its history cleared. This cannot be undone."
+        confirmLabel="Restart"
+        onConfirm={() => {
+          setRestartVisible(false);
+          onRestart?.();
+        }}
+        onCancel={() => setRestartVisible(false)}
+        testID="restart-dialog"
+      />
+
+      <ConfirmDialog
+        visible={leaveVisible}
+        title="Leave match?"
+        message="Return to the menu and abandon this match? The current position will be lost."
+        confirmLabel="Leave"
+        onConfirm={() => {
+          setLeaveVisible(false);
+          onBack?.();
+        }}
+        onCancel={() => setLeaveVisible(false)}
+        testID="leave-dialog"
+      />
     </SafeAreaView>
   );
 }
@@ -125,27 +218,23 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     gap: spacing.xs + 2,
   },
+  message: {
+    fontSize: typography.caption,
+    lineHeight: 17,
+    textAlign: 'center',
+    paddingHorizontal: spacing.sm,
+  },
   boardSlot: {
     flex: 1,
-    minHeight: 120,
+    minHeight: 160,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  footer: {
-    alignItems: 'center',
-    gap: 1,
-  },
-  footerText: {
+  note: {
     color: colors.textMuted,
     fontSize: typography.micro,
-    letterSpacing: 0.4,
+    letterSpacing: 0.3,
     textAlign: 'center',
-  },
-  footerTag: {
-    color: colors.accentMuted,
-    fontSize: typography.micro,
-    letterSpacing: 0.8,
-    textAlign: 'center',
-    textTransform: 'uppercase',
+    paddingHorizontal: spacing.xs,
   },
 });

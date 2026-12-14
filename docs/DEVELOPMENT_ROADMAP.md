@@ -1,7 +1,7 @@
 # Development Roadmap
 
 Status: in progress
-Current milestone: **M3 in progress - M3.1 to M3.3 complete, M3.4 awaiting go-ahead**
+Current milestone: **M5 implemented - fully playable offline two-player game, awaiting physical-device acceptance**
 
 Each milestone is small enough to review in one pass and ends with something demonstrable. No milestone starts before the previous one is accepted.
 
@@ -17,10 +17,11 @@ Development and validation are local. Every milestone must run, in order, `npm c
 | M1 | Project scaffold | Expo app boots on Android, lint + tests run locally | M0 |
 | M2 | Rules approval | Signed `GAME_RULES.md`, `RuleSet` frozen to v1 | M0, user input |
 | M3 | Core engine | Fully tested pure engine, no UI | M1, M2 |
-| M4 | Playable offline game | Two-player hot-seat on device | M3 |
-| M5 | Polish & persistence | Sound, themes, save/resume, undo | M4 |
-| M6 | Android beta & release | Signed AAB, Play Store listing ready | M5 |
-| M7 | Post-v1 | AI opponent, online play, iOS | M6 |
+| M4 | Visual board and interface | Wooden identity, production board and pieces | M3 |
+| M5 | Fully playable offline game | Two-player hot-seat, rules, undo, endings | M4 |
+| M6 | Polish & persistence | Sound, themes, save/resume, refinement | M5 |
+| M7 | Android beta & release | Signed AAB, Play Store listing ready | M6 |
+| M8 | Post-v1 | AI opponent, online play, iOS | M7 |
 
 ## M0 — Architecture & documentation
 
@@ -80,28 +81,61 @@ Order matters; each step is testable on its own.
 
 Acceptance: ≥ 90 % branch coverage in `src/core`; all fixtures pass; no React Native import anywhere in `src/core`; review by the architect.
 
-## M4 — Playable offline two-player
+## M4 — Visual board and interface
 
-1. Board and piece rendering with responsive sizing.
-2. Selection, legal-move dots, capture highlighting.
-3. Turn indicator and captured-piece count.
-4. Move animation, restart, and game-over dialog.
-5. Landscape and small-screen layout check.
-6. Manual test script executed on a physical device.
+**Status: complete through M4.3 (2026-12-14).** M4.1, M4.1-R1 and M4.1-R2 built
+and device-approved the wooden identity; M4.2 closed the production board; M4.3
+completed the production pieces.
 
-Acceptance: a complete game can be played start to finish on Android without a crash; illegal moves are impossible through the UI.
+Delivered:
 
-## M5 — Polish and persistence
+1. Design tokens, wooden palette, procedural textures and the original emblem.
+2. Responsive 12 × 12 production board with any engine position and square taps.
+3. Ivory and Ebony wooden men and crowned kings, plus a shared piece geometry.
+4. Player panels, header, controls and responsive layout foundations.
 
-Sound effects, theme selection, haptics, undo (if approved in Q21), save/resume of an in-progress game, settings screen, in-app rules screen matching the approved document.
+M4.4 to M4.7 (live panels, gameplay interaction, refinement and device
+verification) were consolidated into M5 by user direction on 2026-12-14, so the
+remaining functionality shipped as one playable milestone instead of static UI
+steps.
 
-## M6 — Android beta and release
+Acceptance: passed. The wooden identity is frozen; see `PROGRESS.md`.
 
-EAS build profile, internal testing track, Play Store assets, privacy policy (no data collected), store listing, release checklist, rollback plan.
+## M5 — Fully playable offline two-player game
 
-## M7 — Post-v1
+**Status: implemented 2026-12-14, awaiting physical-device acceptance.**
 
-AI opponent (minimax over the existing engine), online multiplayer (requires a backend and a separate architecture decision), iOS release.
+Scope consolidated from M4.4–M4.7:
+
+1. Pure gameplay session over the engine: selection, legal destinations,
+   compulsory capture, progressive capture chains, last move and feedback.
+2. Ordinary movement, backward captures, branching chains, flying kings and
+   promotion through the existing engine only.
+3. Live player panels, turn indicators, highlighting and end-of-match result.
+4. New Game, Undo, Restart confirmation, Rules, Menu confirmation and the
+   in-app rules reference.
+5. Removal of the development-only gameplay UI and a larger share of screen
+   space for the board.
+
+Acceptance: the user can start a match, play both sides to a win or draw, undo,
+restart and open the rules on the same Android phone without a connection; see
+`docs/M5_OFFLINE_GAMEPLAY_ACCEPTANCE_REPORT.md`.
+
+## M6 — Polish and persistence
+
+Sound effects, theme selection, haptics, save/resume of an in-progress game,
+settings screen, landscape layout and the deferred visual refinements. The
+M4.6 refinement backlog in `docs/M4_IMPLEMENTATION_PLAN.md` stays deferred.
+
+## M7 — Android beta and release
+
+EAS build profile, internal testing track, Play Store assets, privacy policy
+(no data collected), store listing, release checklist, rollback plan.
+
+## M8 — Post-v1
+
+AI opponent (minimax over the existing engine), online multiplayer (requires a
+backend and a separate architecture decision), iOS release.
 
 ## Working agreements
 

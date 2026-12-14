@@ -2,9 +2,9 @@ import { useRouter } from 'expo-router';
 
 import HomeScreen from '@ui/screens/HomeScreen';
 
-/** Home route: wires navigation into the presentational home screen. */
+/** Home route: a fresh match starts through the engine on the game route. */
 export default function HomeRoute() {
   const router = useRouter();
 
-  return <HomeScreen onOpenPrototype={() => router.push('/game')} />;
+  return <HomeScreen onNewGame={() => router.push('/game')} />;
 }

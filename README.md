@@ -11,7 +11,7 @@ A mobile implementation of **traditional Sri Lankan Dam (checkers)** on a **12×
 | Stack | React Native 0.88 + Expo SDK 58 + TypeScript |
 | First game mode | Offline two-player (hot-seat) |
 | Repo | https://github.com/2022Keshan/Sri-Lanka-Checkers |
-| Status | **M1 technical scaffold complete. No gameplay.** |
+| Status | **M5 complete: fully playable offline two-player game, awaiting device acceptance** |
 
 ## Rules are approved
 
@@ -29,6 +29,8 @@ The game is a **modern family variant** of Sri Lankan Dām on a 12×12 board wit
 | [docs/BOARD_COORDINATES.md](docs/BOARD_COORDINATES.md) | Normative index, row, column and algebraic mapping |
 | [docs/M1_IMPLEMENTATION_PLAN.md](docs/M1_IMPLEMENTATION_PLAN.md) | M1 plan and what was actually built |
 | [docs/M2_IMPLEMENTATION_PLAN.md](docs/M2_IMPLEMENTATION_PLAN.md) | M2 rules-approval plan and outcome |
+| [docs/M4_IMPLEMENTATION_PLAN.md](docs/M4_IMPLEMENTATION_PLAN.md) | M4 visual identity and production board plan |
+| [docs/M5_OFFLINE_GAMEPLAY_ACCEPTANCE_REPORT.md](docs/M5_OFFLINE_GAMEPLAY_ACCEPTANCE_REPORT.md) | M5 scope, validation and device checklist |
 | [docs/PROGRESS.md](docs/PROGRESS.md) | Current status and progress report |
 
 ## Repository layout
@@ -38,9 +40,9 @@ app/                 Expo Router screens (routing only)
   _layout.tsx        Root stack, safe area, status bar
   index.tsx          Home route -> src/ui/screens/HomeScreen
 src/
-  core/              Pure game engine (rule set only; logic arrives in M3)
-  state/             Session store and persistence adapters (M4)
-  ui/                Components and screens
+  core/              Pure game engine: rules, movegen, apply, undo, status
+  state/             Gameplay session and React binding
+  ui/                Components, screens and the game view model
   theme/             Colours, spacing, type tokens
 assets/              Icons and splash images
 docs/                Project documentation

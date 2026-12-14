@@ -1,12 +1,12 @@
 import { render, screen, within } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
 
-import { DEFAULT_RULES, createInitialState } from '@core/index';
+import { createGameSession } from '@state/gameSession';
 import { layout } from '@theme/index';
 
 import { GameScreen } from '../screens/GameScreen';
 
-const state = createInitialState(DEFAULT_RULES);
+const session = createGameSession();
 
 const REFERENCE_DEVICES = [
   { label: '320 dp compact phone', width: 320, height: 640 },
@@ -38,7 +38,7 @@ describe('GameScreen responsive contract', () => {
       fontScale: 1,
     });
 
-    await render(<GameScreen state={state} />);
+    await render(<GameScreen session={session} />);
 
     const boardView = screen.getByTestId('game-board');
     const board = within(boardView);
@@ -61,7 +61,7 @@ describe('GameScreen responsive contract', () => {
       fontScale: 1.4,
     });
 
-    await render(<GameScreen state={state} />);
+    await render(<GameScreen session={session} />);
 
     expect(screen.getByText('YOUR TURN')).toBeOnTheScreen();
     expect(screen.getByText('WAITING')).toBeOnTheScreen();

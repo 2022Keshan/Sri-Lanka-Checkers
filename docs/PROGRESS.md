@@ -1,23 +1,86 @@
 # Development Progress Report
 
-Updated: 2026-12-14 — M4.1-R2 approved; M4.2 closed; M4.3 pieces implemented
+Updated: 2026-12-14 — M5 implemented; fully playable offline game awaiting physical-device acceptance
 
 ## Status
 
 | Item | State |
 |---|---|
-| Overall phase | M4 UI in progress: **M4.3 implemented, awaiting review; M4.2 closed** |
-| Current milestone | M4 — Visual board and gameplay interface: M4.1, R1 and R2 approved on device; M4.2 closed; M4.3 implemented; M4.4 to M4.7 planned, not authorised |
-| Next milestone | M4.4 player panels, turn indicators and layout — **closed until M4.3 is approved** |
-| Blocking item | Technical review and Expo Go check of the M4.3 piece refinements |
-| Engine code | Frozen since M3.7; no production engine change in any M4 step |
+| Overall phase | M5 implemented: **complete offline two-player gameplay in the app, awaiting device acceptance** |
+| Current milestone | M5 — Fully Playable Offline Two-Player Game: all work packages A–I done |
+| Next milestone | M6 — Polish and persistence (sound, settings, save/resume, deferred refinements) |
+| Blocking item | User's physical-device acceptance of the complete match flow |
+| Engine code | Frozen since M3.7; M5 changes no engine API, behaviour or serialization |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
-| Android device check | M4.1-R2 wooden theme passed the user's physical-device visual review; M4.3 pieces still need a device look |
+| Android device check | R2 wooden identity approved on device; M5 gameplay still needs a device pass |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
-| Git | M4.1-R2 published on `origin/develop` at `ee3e469`; M4.3 committed locally pending manual push |
+| Git | M4.3 committed at `d959ae1`; M5 changes uncommitted pending review and manual push |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
 
-## M4.1-R2 acceptance — wooden visual identity frozen
+## M5 results - fully playable offline two-player game
+
+**Status: implemented 2026-12-14, awaiting physical-device acceptance.** M5
+consolidates the remaining essential M4.4–M4.7 scope, as directed on 2026-12-14.
+
+### What was built
+
+| Area | Delivery |
+|---|---|
+| Controller | `src/state/gameSession.ts` — pure immutable session over the engine, plus `useGameSession` |
+| Selection | Tapping a side's piece selects it; legal destinations come only from `legalMovesFrom` |
+| Movement | Ordinary man steps, backward captures, flying-king captures and promotion through `applyMove` |
+| Compulsory capture | Only capturing pieces are selectable when a capture exists |
+| Chains | Progressive landings with pending removals; one engine move committed at the end |
+| Panels | Live pieces, captured counts and turn/waiting badges from engine state |
+| Highlighting | Fixed priority: previous move, compulsory/selectable, selected, destinations, chain, pending removal |
+| Undo | Delegates to `canUndo`/`undo`; blocked mid-chain |
+| Restart / Menu | Confirmation dialogs; no accidental loss of a live match |
+| Endings | Winner or draw with reason, Play Again and Main Menu |
+| Rules | `RulesScreen` mirroring `GAME_RULES.md` v1.0.0, with `app/rules.tsx` |
+| Cleanup | Piece showcase, prototype tag, R2 label and technical footer removed from the gameplay screen |
+| Offline | No network calls, accounts, analytics, persistence or new dependency |
+
+### Test growth
+
+| Run | Suites | Tests |
+|---|---:|---:|
+| M4.3 baseline | 34 | 399 |
+| M5 | 38 | 472 |
+
+The increase is 4 suites and 73 tests: the gameplay controller, the tap-level
+flow, the view model and the rules screen, plus rewritten screen tests for the
+new props and result banner.
+
+### Validation (actual, 2026-12-14)
+
+| Check | Result |
+|---|---|
+| `npm ci` | Pass; 1,277 packages; 22 moderate npm advisories (pre-existing, not a gate) |
+| `npm run typecheck` | Pass, 0 errors |
+| `npm run lint` | Pass, 0 problems |
+| `npm test -- --ci` | 38 suites, 472 tests pass |
+| `npm test -- --ci --coverage` | Pass; repository 95.62% statements, 90.37% branches, 96.84% functions, 95.67% lines (`src/state` 84.56/70.53/89.47/83.78, `src/ui` 98.5/93.87/100/98.5) |
+| `npx expo-doctor` | 19/20; the only failure is the known six-package Expo SDK drift |
+| `npx expo export --platform android` | Pass; 1,156 modules, 2.5 MB Hermes bundle |
+
+### Boundaries respected
+
+- `src/core` is untouched; all legality, endings and undo remain engine-owned.
+- `src/ui` never calls move generation or apply; it consumes the session and the
+  view model.
+- No dependency was added or upgraded; no web export; branch stayed `develop`.
+
+### Remaining limitations
+
+- Board cells stay 23–46 dp on common phones, below the 44 dp guideline.
+- The match is memory-only; closing the app loses it. Persistence is M6.
+- No sound, animation, haptics or theme selection yet.
+- `PieceShowcase` remains as an unmounted internal reference.
+
+The full acceptance checklist is in
+`docs/M5_OFFLINE_GAMEPLAY_ACCEPTANCE_REPORT.md`.
+
+## M4.1-R2 acceptance - wooden visual identity frozen
 
 **Result.** The wooden redesign was reviewed by the user on a physical Android
 phone and approved on 2026-12-14 as the working visual identity. The following
@@ -500,9 +563,11 @@ These are automatic assertions on the computed board size and the presence of co
 
 ## Next actions
 
-1. Review M3.6, then explicitly authorise M3.7.
-2. Keep the in-app rules screen text aligned with `GAME_RULES.md` v1.0.0 when it is built in M4.
-3. Run the local validation sequence at the end of every milestone.
+1. Accept or reject M5 on the physical Android device using the checklist in `docs/M5_OFFLINE_GAMEPLAY_ACCEPTANCE_REPORT.md`.
+2. After acceptance, push `develop` manually and record the accepted commit.
+3. Schedule M6 (sound, settings, save/resume, deferred visual refinements) only when authorised.
+4. Keep the in-app rules text aligned with `GAME_RULES.md` v1.0.0 in every future change.
+5. Run the local validation sequence at the end of every milestone.
 
 ## Local validation — 2026-12-08 (after the CI change)
 

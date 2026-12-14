@@ -21,8 +21,8 @@ import { FeltBackdrop, WoodGrain } from '../components/Texture';
 export const RULES_STATUS_LABEL = `Rules approved - v${RULE_SET_VERSION}`;
 
 export interface HomeScreenProps {
-  /** Opens the M4.1 board prototype. Absent only in isolated component tests. */
-  readonly onOpenPrototype?: (() => void) | undefined;
+  /** Starts a fresh two-player match. Absent only in isolated component tests. */
+  readonly onNewGame?: (() => void) | undefined;
 }
 
 /**
@@ -30,9 +30,10 @@ export interface HomeScreenProps {
  *
  * M4.1-R2 sets the title over green felt with an original wooden emblem, gold
  * detailing and tactile walnut buttons. Content stays top-aligned inside a
- * scroll view, so tall phones do not open a large empty band.
+ * scroll view, so tall phones do not open a large empty band. M5 activates the
+ * New Game action and removes the prototype wording.
  */
-export default function HomeScreen({ onOpenPrototype }: HomeScreenProps) {
+export default function HomeScreen({ onNewGame }: HomeScreenProps) {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <FeltBackdrop />
@@ -69,14 +70,15 @@ export default function HomeScreen({ onOpenPrototype }: HomeScreenProps) {
 
         <View style={styles.actions}>
           <Pressable
+            testID="new-game"
             accessibilityRole="button"
-            accessibilityLabel="Open board prototype"
-            accessibilityState={{ disabled: onOpenPrototype === undefined }}
-            disabled={onOpenPrototype === undefined}
-            onPress={onOpenPrototype}
+            accessibilityLabel="New Game"
+            accessibilityState={{ disabled: onNewGame === undefined }}
+            disabled={onNewGame === undefined}
+            onPress={onNewGame}
             style={({ pressed }) => [
               styles.button,
-              styles.buttonPrimary,
+              onNewGame === undefined ? styles.buttonDisabled : styles.buttonPrimary,
               pressed ? styles.pressed : null,
             ]}
           >
@@ -87,33 +89,18 @@ export default function HomeScreen({ onOpenPrototype }: HomeScreenProps) {
               numberOfLines={1}
               maxFontSizeMultiplier={layout.maxFontScale}
             >
-              Open board prototype
+              New Game
             </Text>
           </Pressable>
 
-          <View
-            style={[styles.button, styles.buttonDisabled]}
-            accessible
-            accessibilityRole="button"
-            accessibilityLabel="New Game"
-            accessibilityState={{ disabled: true }}
-          >
-            <Text
-              style={styles.buttonText}
-              numberOfLines={1}
-              maxFontSizeMultiplier={layout.maxFontScale}
-            >
-              New Game
-            </Text>
-          </View>
           <Text style={styles.hint} maxFontSizeMultiplier={layout.maxFontScale}>
-            Board preview is live. Full gameplay and controls arrive in the next M4 steps.
+            Two players share this device. Ivory moves first. The current match is not saved.
           </Text>
         </View>
 
         <View style={styles.footer}>
           <Text style={styles.footerText} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
-            v0.1.0 · R2 wooden theme
+            v0.1.0 · wooden theme
           </Text>
         </View>
       </ScrollView>
@@ -214,11 +201,6 @@ const styles = StyleSheet.create({
     fontSize: typography.body,
     fontWeight: '700',
     letterSpacing: 0.3,
-  },
-  buttonText: {
-    color: colors.textMuted,
-    fontSize: typography.body,
-    fontWeight: '600',
   },
   pressed: {
     backgroundColor: control.faceLight,

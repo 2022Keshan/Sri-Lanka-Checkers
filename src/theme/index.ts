@@ -29,6 +29,8 @@ export const colors = {
   accentMuted: '#6B5327',
   danger: '#B4544A',
   success: '#7FA383',
+  /** Dimmed backdrop behind confirmation dialogs. */
+  scrim: 'rgba(6, 21, 13, 0.78)',
 } as const;
 
 /**

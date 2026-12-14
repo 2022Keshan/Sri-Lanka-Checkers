@@ -1,9 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import { DEFAULT_RULES, createInitialState } from '@core/index';
+import { createGameSession } from '@state/gameSession';
 
 import { computeBoardMetrics } from '../boardLayout';
 import { GameScreen } from '../screens/GameScreen';
+
+// The 144-cell board plus layout events can exceed Jest's 5 s default when the
+// whole suite runs in parallel; the assertions themselves are unchanged.
+jest.setTimeout(30_000);
 
 /**
  * Board sizing lives in its own suite: the layout event needs a settled act
@@ -11,7 +15,7 @@ import { GameScreen } from '../screens/GameScreen';
  */
 describe('GameScreen board sizing', () => {
   it('resizes the board when the slot reports its measured size', async () => {
-    await render(<GameScreen state={createInitialState(DEFAULT_RULES)} />);
+    await render(<GameScreen session={createGameSession()} />);
 
     const slot = screen.getByTestId('board-slot');
     await fireEvent(slot, 'layout', {
@@ -38,7 +42,7 @@ describe('GameScreen board sizing', () => {
   });
 
   it('recomputes the board after the slot changes size', async () => {
-    await render(<GameScreen state={createInitialState(DEFAULT_RULES)} />);
+    await render(<GameScreen session={createGameSession()} />);
     const slot = screen.getByTestId('board-slot');
 
     await fireEvent(slot, 'layout', {

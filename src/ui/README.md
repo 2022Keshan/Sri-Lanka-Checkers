@@ -1,33 +1,53 @@
 # src/ui
 
-Presentational components and screens for M4.
+Presentational components and screens for the playable app (M4, M5).
 
 Rules:
 
 - Components receive data and callbacks through props; no game rules here.
 - Colours, spacing, type and elevation come from `src/theme`; no hard-coded values.
-- May import `src/core` for types and read-only data helpers (`createGeometry`,
-  `createInitialState`, `createInitialBoard`, piece classification). It must not
-  call move generation, legality, status or apply/undo, which belong to the game
-  controller in `src/state`.
+- May import `src/core` for types and read-only data helpers. It must not call
+  move generation, legality, status or apply/undo; the gameplay controller in
+  `src/state` is the only route to those.
+- `gameViewModel.ts` is the one place that translates a `GameSession` into paint
+  instructions. The screen consumes that view model and never derives legality.
 - Never mutate engine state.
 
-Current (M4.3):
+Current (M5):
 
 | Path | Role |
 |---|---|
-| `screens/HomeScreen.tsx` | Title screen; opens the prototype |
-| `screens/GameScreen.tsx` | Gameplay prototype composition; measures the board slot |
+| `screens/HomeScreen.tsx` | Title screen; starts a new match |
+| `screens/GameScreen.tsx` | Playable match: panels, board, message, result, dialogs |
+| `screens/RulesScreen.tsx` | In-app rules reference mirroring `GAME_RULES.md` v1.0.0 |
 | `components/GameHeader.tsx` | Wordmark, back and rules entry points |
 | `components/PlayerPanel.tsx` | Side, material, captured count, turn state |
 | `components/GameBoard.tsx` | Production board: any engine position, taps, modes, states |
 | `components/BoardSquare.tsx` | One cell; paint, press reporting and accessibility |
 | `components/Piece.tsx` | Ivory/ebony man and king, native views only |
-| `components/GameControls.tsx` | Four controls, disabled until implemented |
-| `components/PieceShowcase.tsx` | Design reference for all four pieces |
+| `components/GameControls.tsx` | Undo, Restart, Rules and Menu |
+| `components/GameResultBanner.tsx` | Winner or draw, reason, Play Again and Main Menu |
+| `components/ConfirmDialog.tsx` | Restart and leave-match confirmations |
+| `components/PieceShowcase.tsx` | Development-only design reference; not used by the app |
 | `boardLayout.ts` | Frame-aware, capped board sizing |
 | `pieceLayout.ts` | Pure piece geometry, cell-to-diameter contract |
 | `viewModel.ts` | Display-only material count and geometry |
+| `gameViewModel.ts` | Highlight map, message and result from a `GameSession` |
+
+## Gameplay data flow (M5)
+
+`app/game.tsx` owns `useGameSession()` and passes the session plus callbacks to
+`GameScreen`. A tap goes to the pure session, which asks the engine what is
+legal and returns a new session. `buildGameView(session)` then produces:
+
+- the board to paint (`displayBoard`, so a chain piece sits at its landing);
+- a `highlights` map keyed by engine square, in a fixed priority order:
+  previous move, selectable or compulsory-capture pieces, selected piece,
+  destinations, the active chain landing, then pieces awaiting removal;
+- one concise message and, once the engine status ends, the result copy.
+
+`GameScreen` owns only presentation state: the board cell size and whether the
+restart or leave confirmation is open. It never keeps its own game history.
 
 ## Board contract
 
@@ -47,11 +67,8 @@ whole cell. Grid side is `cellSize × 12`, so rows and columns always meet the
 frame.
 
 Static cells are Views; playable cells become Pressables only on an interactive
-board. `disabled` and `readOnly` attach no handler. The prototype is read-only.
-
-Not implemented in M4.2: a gameplay controller, selection logic, legal-move
-derivation, capture-chain interaction, undo, restart, rules screen, animation,
-sound or landscape layout.
+board. `disabled` and `readOnly` attach no handler. The match passes no handler
+once the engine reports an ending.
 
 ## Piece contract (M4.3)
 
@@ -73,4 +90,5 @@ nothing else. Geometry is pure and unit-tested from 8 to 60 dp.
 Layout rules learned in M4.1-R1: every compact label is single-line with an
 explicit `maxFontSizeMultiplier` of `layout.maxFontScale`; controls use a
 two-column grid; the status pill sizes to its content. `PieceShowcase` remains
-development-only; its removal is deferred to the M4.6 visual-refinement backlog.
+development-only and is excluded from the gameplay screen; removing the
+component itself is deferred to the visual-refinement backlog.
