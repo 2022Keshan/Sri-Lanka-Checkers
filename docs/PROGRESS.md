@@ -1,21 +1,118 @@
 # Development Progress Report
 
-Updated: 2026-12-13 — M4.2 responsive production board implemented
+Updated: 2026-12-14 — M4.1-R2 approved; M4.2 closed; M4.3 pieces implemented
 
 ## Status
 
 | Item | State |
 |---|---|
-| Overall phase | M4 UI in progress: **M4.2 implemented, awaiting technical and physical-device approval** |
-| Current milestone | M4 — Visual board and gameplay interface: M4.1 and M4.1-R1 approved on device; M4.2 implemented; M4.3 to M4.7 planned, not authorised |
-| Next milestone | M4.3 pieces, kings and visual states — **closed until M4.2 is approved** |
-| Blocking item | Technical review and device pass of the M4.2 board |
-| Engine code | Frozen since M3.7; no production engine change in M4.1, R1 or M4.2 |
+| Overall phase | M4 UI in progress: **M4.3 implemented, awaiting review; M4.2 closed** |
+| Current milestone | M4 — Visual board and gameplay interface: M4.1, R1 and R2 approved on device; M4.2 closed; M4.3 implemented; M4.4 to M4.7 planned, not authorised |
+| Next milestone | M4.4 player panels, turn indicators and layout — **closed until M4.3 is approved** |
+| Blocking item | Technical review and Expo Go check of the M4.3 piece refinements |
+| Engine code | Frozen since M3.7; no production engine change in any M4 step |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
-| Android device check | M4.1-R1 passed the user's physical-device visual review; **M4.2 not yet checked on a device** |
+| Android device check | M4.1-R2 wooden theme passed the user's physical-device visual review; M4.3 pieces still need a device look |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
-| Git | M4.1 and M4.1-R1 up to `5789b83` on `origin/develop`; M4.2 committed locally pending manual push |
+| Git | M4.1-R2 published on `origin/develop` at `ee3e469`; M4.3 committed locally pending manual push |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
+
+## M4.1-R2 acceptance — wooden visual identity frozen
+
+**Result.** The wooden redesign was reviewed by the user on a physical Android
+phone and approved on 2026-12-14 as the working visual identity. The following
+elements passed that review:
+
+| Element | Status |
+|---|---|
+| Traditional wooden board | Passed |
+| Wooden frame and gold inlay | Passed |
+| Ivory and Ebony pieces | Passed |
+| Original application emblem | Passed |
+| Deep green background | Passed |
+| Wooden gameplay controls | Passed |
+| Player information panels | Passed |
+| Text readability | Passed |
+| Board orientation | Passed |
+| 12 × 12 starting arrangement | Passed |
+
+The palette, textures, frame, pieces and emblem are now frozen. R2 technical
+validation was completed in the same run as M4.3 and is recorded below.
+
+**Deferred to the M4.6 visual-refinement backlog** (not implemented now): more
+realistic natural wood grain; three-dimensional piece appearance; stronger Ebony
+contrast on dark squares; clearer Ivory king crown; removal of horizontal
+background bands; subtle directional lighting and shadows; maximum practical
+board size; removal of the development-only piece showcase; removal of prototype
+messaging from the final app.
+
+## M4.2 closure — responsive production board
+
+**Status: complete and closed 2026-12-14.** The milestone was re-audited against
+the board requirements rather than the test count.
+
+| Requirement | Evidence |
+|---|---|
+| Reusable production board | `GameBoard` is the only board renderer used by the gameplay screen |
+| Arbitrary engine positions | Empty, starting, middlegame, endgame, terminal and sparse boards all render |
+| Men and kings | All four engine codes render; king crowns asserted |
+| Coordinate mapping | `a12`/`l12`/`a1`/`l1`/`f7` asserted through labels and tap indices |
+| Responsive sizing | Cell size derived from the measured slot; 17–46 dp cells asserted |
+| Square-press callbacks | Playable squares report their engine index; light squares do not |
+| Non-playable protection | No handler is attached to light squares |
+| Disabled and read-only | Both modes paint normally and suppress taps |
+| External visual states | Eleven `SquareHighlight` values are painted, never derived |
+| Accessible descriptions | Coordinate, shade, occupant, state and mode are announced |
+| No engine mutation | Rendered positions stay byte-identical after render and taps |
+| Wooden theme preserved | R2 tokens and textures unchanged by M4.3 |
+| Automated tests | 34 suites, 399 tests, all passing |
+
+## M4.3 results — production piece components
+
+**Objective.** Verify and refine the four production pieces without redesigning
+the approved wooden look.
+
+**Findings.** The R2 pieces already rendered all four types from engine codes,
+were memoised and sat inside squares that described them for assistive
+technology. Two real gaps remained: the piece geometry was untested inline
+arithmetic, and on the smallest cells the three crown points could overhang the
+crown bar.
+
+**Changes.**
+
+| Area | Change |
+|---|---|
+| `src/ui/pieceLayout.ts` | New pure geometry helper: every rim, ring, core, crown and highlight measurement from one diameter, with minimum sizes and whole-pixel rounding |
+| `Piece.tsx` | Consumes the helper; crown points are narrowed to fit the bar at every size; no colour, shape or layout change on real cells |
+| `BoardSquare.tsx` | Piece diameter comes from `pieceDiameterForCell`, the shared cell-to-piece contract, instead of inline token arithmetic |
+| Tests | New piece geometry suite, expanded piece suite, new board-level piece suite: 37 net new tests |
+
+**Preserved.** All four piece types, approved colours, man/king distinction,
+board interaction, read-only prototype behaviour, theme tokens and the engine
+boundary. No image assets or rendering library was added.
+
+**Limitations.** Cell sizes remain 23–46 dp on common phones; the board cannot
+reach the 44 dp touch-target guideline without a different presentation, which
+stays out of scope. M4.3 has not been checked on a physical device.
+
+**Validation (actual, 2026-12-14 — covers R2 and M4.3).**
+
+| Check | Command | Result |
+|---|---|---|
+| Clean install | `npm ci` | Pass; 1,277 packages |
+| Typecheck | `npm run typecheck` | Pass, 0 errors |
+| Lint | `npm run lint` | Pass, 0 problems |
+| Tests | `npm test -- --ci` | 34 suites, **399 tests**, all pass |
+| Coverage | `npm test -- --ci --coverage` | Repository 98.04% statements, 95% branches, 98.42% functions, 98.13% lines; `src/ui` and `src/theme` 100% |
+| Expo health | `npx expo-doctor` | 19/20, known six-package SDK version drift only |
+| Android export | `npx expo export --platform android` | Pass, 2.5 MB Hermes bundle, 1,150 modules |
+
+Test count moved from 362 to 399 (+37): 12 new pure geometry tests, 19 net new
+piece tests (four existing piece tests replaced by 23) and 6 new board-level
+piece tests. No regression test was removed.
+
+**Next:** review and Expo Go check of M4.3. M4.4 stays closed.
+
 
 ## M4.2 results — responsive production board
 
@@ -75,8 +172,9 @@ scrolling or zoom, which are out of scope. Only simulated widths are asserted;
 a device pass is still required. Board-state visuals are foundations; no
 production controller supplies them yet.
 
-**Next:** technical review and Expo Go check, then explicit approval. M4.3 stays
-closed.
+**Historical note:** this section records the M4.2 implementation at the time.
+The milestone was audited and closed on 2026-12-14; evidence is in the M4.2
+closure section above. M4.3 followed.
 
 ## M4.1-R1 results — physical-device visual corrections
 

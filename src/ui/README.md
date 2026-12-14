@@ -12,7 +12,7 @@ Rules:
   controller in `src/state`.
 - Never mutate engine state.
 
-Current (M4.2):
+Current (M4.3):
 
 | Path | Role |
 |---|---|
@@ -26,6 +26,7 @@ Current (M4.2):
 | `components/GameControls.tsx` | Four controls, disabled until implemented |
 | `components/PieceShowcase.tsx` | Design reference for all four pieces |
 | `boardLayout.ts` | Frame-aware, capped board sizing |
+| `pieceLayout.ts` | Pure piece geometry, cell-to-diameter contract |
 | `viewModel.ts` | Display-only material count and geometry |
 
 ## Board contract
@@ -52,7 +53,24 @@ Not implemented in M4.2: a gameplay controller, selection logic, legal-move
 derivation, capture-chain interaction, undo, restart, rules screen, animation,
 sound or landscape layout.
 
+## Piece contract (M4.3)
+
+`Piece` takes `color`, `king`, `size` and optional `faded`. All sub-element
+sizes come from `computePieceMetrics(size)` in `pieceLayout.ts`: rim, two
+engraved rings, core, crown bar, three crown points, crown offset and edge
+highlight. Engraving is skipped below 14 dp; the body never drops below 8 dp;
+crown points are narrowed so three always fit the bar.
+
+`pieceDiameterForCell(cellSize)` is the only cell-to-piece calculation and uses
+`layout.pieceScale`. Pieces are memoised and classified only through the
+engine's `colorOf`/`isKing`; the enclosing square owns the accessibility label.
+`faded` is the only externally supplied piece state and marks a piece awaiting
+removal.
+
+`GameBoard` passes that state from the `pending-removal` square highlight and
+nothing else. Geometry is pure and unit-tested from 8 to 60 dp.
+
 Layout rules learned in M4.1-R1: every compact label is single-line with an
 explicit `maxFontSizeMultiplier` of `layout.maxFontScale`; controls use a
-two-column grid; the status pill sizes to its content. `PieceShowcase` is
-development-only and must be removed from the gameplay screen in M4.3.
+two-column grid; the status pill sizes to its content. `PieceShowcase` remains
+development-only; its removal is deferred to the M4.6 visual-refinement backlog.

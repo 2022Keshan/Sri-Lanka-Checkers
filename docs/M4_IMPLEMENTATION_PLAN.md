@@ -1,7 +1,7 @@
 # M4 Implementation Plan — Visual Board and Gameplay Interface
 
-Status: **M4.1 and M4.1-R1 approved on the user's physical Android device; M4.2 responsive production board implemented 2026-12-13, awaiting technical and device approval.**
-Scope of this authorisation: **M4.2 only.** M4.3 and later remain unauthorised.
+Status: **M4.1, M4.1-R1 and M4.1-R2 approved on the user's physical Android device; M4.2 closed on 2026-12-14; M4.3 pieces implemented and awaiting approval.**
+Scope of this authorisation: **R2 acceptance, M4.2 verification and M4.3 only.** M4.4 and later remain unauthorised.
 
 The engine (`src/core`) is frozen at rule set v1.0.0 and is the only source of
 game rules. M4 adds presentation and interaction around it, never inside it.
@@ -255,15 +255,15 @@ The game route creates the initial state once per render from
 | # | Scope | Acceptance criteria |
 |---|---|---|
 | M4.1 | UI architecture, design system, visual prototype | Tokens exist and are used everywhere; 144-square board from the engine; both player panels; piece preview including kings; disabled controls labelled; Expo Go instructions; UI tests pass |
-| M4.2 | Responsive 12 x 12 board rendering | **Implemented.** Production `GameBoard` accepts any engine position, reports square taps, supports read-only and disabled modes, and exposes visual-state props; frame-aware sizing on 320–1024 dp; no clipping or horizontal scroll; contract and orientation documented |
-| M4.3 | Pieces, kings and visual states | All four pieces render at real cell sizes; king distinct at small size; occupied/empty states driven by engine data |
+| M4.2 | Responsive 12 x 12 board rendering | **Complete and closed 2026-12-14.** Production `GameBoard` accepts any engine position, reports square taps, supports read-only and disabled modes, and exposes visual-state props; frame-aware sizing on 320–1024 dp; no clipping or horizontal scroll; contract and orientation documented; evidence in section 16 |
+| M4.3 | Pieces, kings and visual states | **Implemented 2026-12-14.** All four pieces render at real cell sizes from engine codes; king distinct at small size by crown shape; proportions, centring and crown fit verified from 14 to 46 dp; externally supplied `faded` state; enemy/empty states driven by engine data |
 | M4.4 | Player panels, turn indicators, layout | Turn follows `state.turn`; counts follow engine state; layout holds on small and large screens |
 | M4.5 | Selection, legal-destination and capture highlighting | Tap selects; destinations come only from the engine; compulsory captures and chains highlighted; illegal taps rejected |
 | M4.6 | Responsive behaviour, accessibility, refinement | Landscape path implemented or explicitly deferred; screen-reader pass; contrast and touch targets verified; reduced motion respected |
 | M4.7 | Device verification and M4 acceptance | Full game played on the user's Android phone without a crash; illegal moves impossible through the UI; results recorded |
 
-M4.1 and M4.1-R1 are approved. Only M4.2 is authorised now; each later step
-needs explicit approval.
+M4.1, M4.1-R1 and M4.1-R2 are approved. M4.2 is closed and M4.3 is
+implemented; each later step needs explicit approval.
 
 ---
 
@@ -384,8 +384,7 @@ next.
 
 ## 14. M4.2 production board
 
-Status: **implemented 2026-12-13, awaiting technical and physical-device
-approval.** M4.3 remains closed.
+Status: **complete, closed 2026-12-14.** Evidence in section 16.
 
 ### 14.1 Component contract
 
@@ -468,3 +467,140 @@ indices, light-square and mode suppression, board immutability, all visual
 states, accessibility labels, phone and tablet sizing and layout changes.
 
 
+
+---
+
+## 15. M4.1-R2 wooden identity acceptance
+
+The R2 wooden theme was reviewed on the user's physical Android phone and
+approved on 2026-12-14 as the working visual identity. Accepted elements:
+traditional wooden board, wooden frame, ivory and ebony pieces, original
+application emblem, deep green background, wooden gameplay controls, player
+information panels, text readability, board orientation and the 12 x 12 starting
+arrangement.
+
+The palette, procedural textures, frame, pieces and emblem are now frozen. R2
+technical validation is recorded in section 17.
+
+Deferred, not implemented in this cycle, into the M4.6 backlog in section 18:
+more realistic natural wood grain, three-dimensional piece appearance, stronger
+Ebony contrast against dark squares, clearer Ivory king crown, removal of
+horizontal background bands, subtle directional lighting and shadows, maximum
+practical board size, removal of the development-only piece showcase and removal
+of prototype messaging from the final application.
+
+---
+
+## 16. M4.2 completion evidence
+
+M4.2 is **complete and closed on 2026-12-14**. It was re-audited against the
+board requirements instead of the test count:
+
+| Requirement | Evidence |
+|---|---|
+| Reusable production board | `GameBoard` is the only board renderer in the gameplay screen |
+| Arbitrary engine positions | Empty, starting, middlegame, endgame, terminal and sparse boards render |
+| Men and kings | All four engine codes render; crowns asserted |
+| Coordinate mapping | `a12`, `l12`, `a1`, `l1` and `f7` asserted by label and tap index |
+| Responsive sizing | Cell size derived from the measured slot; 17 to 46 dp cells asserted |
+| Square-press callbacks | Playable squares report their engine index |
+| Non-playable protection | Light squares receive no handler |
+| Disabled and read-only | Both paint normally and suppress taps |
+| External visual states | Eleven `SquareHighlight` values painted, never derived |
+| Accessible descriptions | Coordinate, shade, occupant, state and mode announced |
+| No engine mutation | Positions unchanged after render and taps |
+| Wooden theme preserved | R2 tokens and textures unchanged |
+| Automated tests | 34 suites, 399 tests passing |
+
+---
+
+## 17. M4.3 production pieces
+
+Status: **implemented 2026-12-14, awaiting technical and Expo Go approval.**
+M4.4 remains closed.
+
+The R2 pieces already satisfied most of the milestone: all four types render from
+engine piece codes, a king is distinguishable by crown shape at small sizes, and
+squares describe pieces for assistive technology. M4.3 therefore refined rather
+than redesigned them.
+
+### 17.1 Piece geometry contract
+
+`src/ui/pieceLayout.ts` is the single source of piece arithmetic:
+
+| Export | Purpose |
+|---|---|
+| `computePieceMetrics(diameter)` | Rim, both engraved rings, core, crown bar, crown points, crown offset and edge highlight, in whole pixels with minimum sizes |
+| `pieceDiameterForCell(cellSize, scale?)` | Body diameter from the cell and `layout.pieceScale`, capped inside the cell |
+| `PIECE_MIN_DIAMETER` | Smallest painted body, so a degenerate size cannot vanish |
+| `PIECE_RING_MIN_DIAMETER` | Engraving is hidden below 14 dp, where it would read as a smudge |
+| `CROWN_MAX_OFFSET` | Upper bound on how far the crown rises above centre |
+
+`Piece` consumes the helper; `BoardSquare` takes the diameter from
+`pieceDiameterForCell`. The crown points are narrowed so three points always fit
+within the crown bar, which previously overhung by one pixel on the smallest
+cells. Body colours, shape, layering and the approved look are unchanged.
+
+### 17.2 Piece contract
+
+| Prop | Purpose |
+|---|---|
+| `color` | `ivory` or `ebony`, from the engine piece code |
+| `king` | Crown and inner gold ring; men stay plain |
+| `size` | Body diameter in logical pixels |
+| `faded` | Externally supplied state for a piece awaiting removal; still painted, dimmed to 0.55 opacity |
+
+The piece itself stays non-accessible (`accessible={false}`); its enclosing
+square owns the announcement (`a12, dark square, ebony king`).
+
+### 17.3 Boundaries and tests
+
+The piece layer imports only `@core` types and classification helpers
+(`colorOf`, `isKing`) through `BoardSquare`; it never touches move generation,
+status, apply, undo or serialization. Pieces are memoised, keys remain engine
+indices and the board stays a pure renderer.
+
+New tests: 12 pure geometry tests, 19 net new piece tests (four existing tests
+replaced by 23) and 6 board-level piece tests. They assert the four types, real
+cell sizes from 17 to 46 dp, centring, whole-pixel proportions, crown fit,
+engraving threshold, faded state, minimum size and engine-board immutability.
+
+### 17.4 Validation (actual, 2026-12-14)
+
+| Check | Result |
+|---|---|
+| `npm ci` | Pass; 1,277 packages |
+| `npm run typecheck` | Pass, 0 errors |
+| `npm run lint` | Pass, 0 problems |
+| `npm test -- --ci` | 34 suites, 399 tests pass |
+| Coverage | Repository 98.04% statements, 95% branches, 98.42% functions, 98.13% lines; `src/ui` and `src/theme` 100% |
+| `npx expo-doctor` | 19/20, known six-package SDK drift only |
+| `npx expo export --platform android` | Pass, 2.5 MB Hermes bundle, 1,150 modules |
+
+Test count moved from 362 to 399 (+37); explanation in `docs/PROGRESS.md`.
+
+### 17.5 Remaining limitations
+
+- Cells stay 23 to 46 dp on common phones, below the 44 dp touch-target
+  guideline. Fixing it needs a different presentation, not authorised here.
+- M4.3 has not been checked on a physical device yet.
+- No production controller supplies piece or square states yet.
+- `PieceShowcase` remains development-only until the M4.6 polish pass.
+
+---
+
+## 18. M4.6 visual-refinement backlog
+
+Recorded after the R2 device review. None of these is implemented in this cycle.
+
+| # | Item |
+|---:|---|
+| 1 | More realistic natural wood-grain textures |
+| 2 | Improved three-dimensional piece appearance |
+| 3 | Stronger Ebony piece contrast against dark wooden squares |
+| 4 | Clearer Ivory king crown |
+| 5 | Removal of visible horizontal background bands |
+| 6 | Subtle directional lighting and shadows |
+| 7 | Maximum practical board size |
+| 8 | Removal of the development-only piece showcase from the production gameplay screen |
+| 9 | Removal of technical prototype messaging from the final application |

@@ -2,9 +2,8 @@ import { render, screen, within } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
 
 import { DEFAULT_RULES, createInitialState } from '@core/index';
-import { layout, spacing } from '@theme/index';
+import { layout } from '@theme/index';
 
-import { BOARD_FRAME_INSET } from '../boardLayout';
 import { GameScreen } from '../screens/GameScreen';
 
 const state = createInitialState(DEFAULT_RULES);
@@ -20,13 +19,6 @@ const REFERENCE_DEVICES = [
   { label: '1024 dp tablet', width: 1024, height: 1366 },
   { label: 'short landscape-ish viewport', width: 640, height: 420 },
 ];
-
-function expectedBoardSide(width: number, height: number): number {
-  const available =
-    Math.min(width - spacing.md * 2 - spacing.xs * 2, height * 0.5, layout.boardMaxWidth) -
-    BOARD_FRAME_INSET * 2;
-  return Math.floor(available / 12) * 12;
-}
 
 /**
  * Simulated layout checks only. These assert the component contract and the

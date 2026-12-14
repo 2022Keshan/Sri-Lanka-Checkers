@@ -4,6 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import type { Color } from '@core/index';
 import { elevation, piece as pieceTokens } from '@theme/index';
 
+import { computePieceMetrics } from '../pieceLayout';
+
 export interface PieceProps {
   /** Which side the piece belongs to. */
   readonly color: Color;
@@ -11,11 +13,13 @@ export interface PieceProps {
   readonly king: boolean;
   /** Diameter in logical pixels, derived from the board cell by the parent. */
   readonly size: number;
-  /** Dims the piece for non-active or completed-game presentation. */
+  /**
+   * Externally supplied visual state: a piece awaiting removal is dimmed but
+   * still painted. Selection, legal moves and captures are square states, not
+   * piece states.
+   */
   readonly faded?: boolean;
 }
-
-const CROWN_MAX_TOP = 3;
 
 /**
  * A single carved board piece drawn with layered native Views only.
@@ -25,21 +29,31 @@ const CROWN_MAX_TOP = 3;
  * centre. Kings add a gold crown and an inner gold ring, so they read by shape
  * and ornament as well as by colour.
  *
- * No image assets or rendering libraries are used, so the piece scales cleanly
- * to any cell size and stays cheap on low-end phones.
+ * All sub-element sizes come from `computePieceMetrics`, which guarantees whole
+ * pixels, a centred body and a crown that fits at every cell size. No image
+ * assets or rendering libraries are used, so the piece stays cheap on low-end
+ * phones.
  */
 export const Piece = memo(function Piece({ color, king, size, faded = false }: PieceProps) {
   const isIvory = color === 'ivory';
-  const diameter = Math.max(size, 8);
-  const rimWidth = Math.max(1, Math.round(diameter * 0.07));
-  const ringOuter = Math.round(diameter * 0.72);
-  const ringInner = Math.round(diameter * 0.5);
-  const coreSize = Math.round(diameter * 0.3);
-  const showRings = diameter >= 14;
-  const crownWidth = Math.round(diameter * 0.38);
-  const crownBarHeight = Math.max(2, Math.round(diameter * 0.07));
-  const crownStud = Math.max(2, Math.round(diameter * 0.09));
-  const crownOffset = Math.max(1, Math.min(CROWN_MAX_TOP, Math.round(diameter * 0.05)));
+  const metrics = computePieceMetrics(size);
+  const {
+    diameter,
+    rimWidth,
+    ringOuter,
+    ringInner,
+    coreSize,
+    showRings,
+    crownWidth,
+    crownBarHeight,
+    crownStud,
+    crownPointWidth,
+    crownOffset,
+    edgeLightSize,
+    edgeLightBorder,
+    ringOuterBorder,
+    ringInnerBorder,
+  } = metrics;
 
   const body = isIvory ? pieceTokens.ivoryBody : pieceTokens.ebonyBody;
   const rim = isIvory ? pieceTokens.ivoryRim : pieceTokens.ebonyRim;
@@ -70,10 +84,10 @@ export const Piece = memo(function Piece({ color, king, size, faded = false }: P
         style={[
           styles.edgeLight,
           {
-            width: diameter * 0.82,
-            height: diameter * 0.82,
+            width: edgeLightSize,
+            height: edgeLightSize,
             borderRadius: diameter / 2,
-            borderWidth: Math.max(1, Math.round(diameter * 0.03)),
+            borderWidth: edgeLightBorder,
             borderTopColor: highlight,
             borderLeftColor: highlight,
             opacity: isIvory ? 0.85 : 0.55,
@@ -91,12 +105,13 @@ export const Piece = memo(function Piece({ color, king, size, faded = false }: P
                 width: ringOuter,
                 height: ringOuter,
                 borderRadius: ringOuter / 2,
-                borderWidth: Math.max(1, Math.round(diameter * 0.025)),
+                borderWidth: ringOuterBorder,
                 borderColor: ringColor,
               },
             ]}
           />
           <View
+            testID="piece-engraved-ring-inner"
             pointerEvents="none"
             style={[
               styles.ring,
@@ -104,7 +119,7 @@ export const Piece = memo(function Piece({ color, king, size, faded = false }: P
                 width: ringInner,
                 height: ringInner,
                 borderRadius: ringInner / 2,
-                borderWidth: Math.max(1, Math.round(diameter * 0.02)),
+                borderWidth: ringInnerBorder,
                 borderColor: highlight,
                 opacity: isIvory ? 0.7 : 0.55,
               },
@@ -135,27 +150,33 @@ export const Piece = memo(function Piece({ color, king, size, faded = false }: P
             },
           ]}
         >
-          <View style={[styles.crownPoints, { width: crownWidth, height: crownStud }]}>
+          <View
+            testID="piece-king-crown-points"
+            style={[styles.crownPoints, { width: crownWidth, height: crownStud }]}
+          >
             <View
+              testID="piece-crown-point"
               style={[
                 styles.crownStud,
-                { width: crownStud, height: crownStud, backgroundColor: pieceTokens.crown },
+                { width: crownPointWidth, height: crownStud, backgroundColor: pieceTokens.crown },
               ]}
             />
             <View
+              testID="piece-crown-point"
               style={[
                 styles.crownStud,
                 {
-                  width: crownStud,
+                  width: crownPointWidth,
                   height: crownStud + crownBarHeight,
                   backgroundColor: pieceTokens.crown,
                 },
               ]}
             />
             <View
+              testID="piece-crown-point"
               style={[
                 styles.crownStud,
-                { width: crownStud, height: crownStud, backgroundColor: pieceTokens.crown },
+                { width: crownPointWidth, height: crownStud, backgroundColor: pieceTokens.crown },
               ]}
             />
           </View>

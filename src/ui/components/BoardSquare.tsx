@@ -2,8 +2,9 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { colorOf, isKing, type PieceCode, type Square } from '@core/index';
-import { board as boardTokens, border, elevation, layout } from '@theme/index';
+import { board as boardTokens, border, elevation } from '@theme/index';
 
+import { pieceDiameterForCell } from '../pieceLayout';
 import { Piece } from './Piece';
 import { WoodGrain } from './Texture';
 
@@ -158,7 +159,7 @@ export const BoardSquare = memo(function BoardSquare({
         <Piece
           color={owner}
           king={isKing(piece)}
-          size={Math.round(cellSize * layout.pieceScale)}
+          size={pieceDiameterForCell(cellSize)}
           faded={highlight === 'pending-removal'}
         />
       ) : null}
