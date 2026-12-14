@@ -1,3 +1,4 @@
+import { withClick } from '../../audio/sounds';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
@@ -62,14 +63,18 @@ export function ConfirmDialog({
               testID={`${testID}-cancel`}
               accessibilityRole="button"
               accessibilityLabel={cancelLabel}
-              onPress={onCancel}
+              onPress={withClick(onCancel)}
               style={({ pressed }) => [
                 styles.button,
                 styles.cancelButton,
                 pressed ? styles.pressed : null,
               ]}
             >
-              <Text style={styles.cancelText} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
+              <Text
+                style={styles.cancelText}
+                numberOfLines={1}
+                maxFontSizeMultiplier={layout.maxFontScale}
+              >
                 {cancelLabel}
               </Text>
             </Pressable>
@@ -77,14 +82,18 @@ export function ConfirmDialog({
               testID={`${testID}-confirm`}
               accessibilityRole="button"
               accessibilityLabel={confirmLabel}
-              onPress={onConfirm}
+              onPress={withClick(onConfirm)}
               style={({ pressed }) => [
                 styles.button,
                 styles.confirmButton,
                 pressed ? styles.pressed : null,
               ]}
             >
-              <Text style={styles.confirmText} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
+              <Text
+                style={styles.confirmText}
+                numberOfLines={1}
+                maxFontSizeMultiplier={layout.maxFontScale}
+              >
                 {confirmLabel}
               </Text>
             </Pressable>

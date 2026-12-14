@@ -35,6 +35,7 @@ export interface PieceProps {
  * phones.
  */
 export const Piece = memo(function Piece({ color, king, size, faded = false }: PieceProps) {
+  const crownInk = color === 'ivory' ? pieceTokens.ebonyBody : pieceTokens.crown;
   const isIvory = color === 'ivory';
   const metrics = computePieceMetrics(size);
   const {
@@ -133,7 +134,7 @@ export const Piece = memo(function Piece({ color, king, size, faded = false }: P
           width: coreSize,
           height: coreSize,
           borderRadius: coreSize / 2,
-          backgroundColor: king ? pieceTokens.crownShade : highlight,
+          backgroundColor: king && color === 'ebony' ? pieceTokens.crownShade : highlight,
           opacity: king ? 0.35 : isIvory ? 0.55 : 0.4,
         }}
       />
@@ -145,7 +146,7 @@ export const Piece = memo(function Piece({ color, king, size, faded = false }: P
             {
               width: crownWidth,
               height: crownBarHeight,
-              backgroundColor: pieceTokens.crown,
+              backgroundColor: crownInk,
               marginTop: -crownOffset,
             },
           ]}
@@ -158,7 +159,11 @@ export const Piece = memo(function Piece({ color, king, size, faded = false }: P
               testID="piece-crown-point"
               style={[
                 styles.crownStud,
-                { width: crownPointWidth, height: crownStud, backgroundColor: pieceTokens.crown },
+                {
+                  width: crownPointWidth,
+                  height: crownStud,
+                  backgroundColor: crownInk,
+                },
               ]}
             />
             <View
@@ -168,7 +173,7 @@ export const Piece = memo(function Piece({ color, king, size, faded = false }: P
                 {
                   width: crownPointWidth,
                   height: crownStud + crownBarHeight,
-                  backgroundColor: pieceTokens.crown,
+                  backgroundColor: crownInk,
                 },
               ]}
             />
@@ -176,7 +181,11 @@ export const Piece = memo(function Piece({ color, king, size, faded = false }: P
               testID="piece-crown-point"
               style={[
                 styles.crownStud,
-                { width: crownPointWidth, height: crownStud, backgroundColor: pieceTokens.crown },
+                {
+                  width: crownPointWidth,
+                  height: crownStud,
+                  backgroundColor: crownInk,
+                },
               ]}
             />
           </View>

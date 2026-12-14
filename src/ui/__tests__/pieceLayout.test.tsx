@@ -101,7 +101,7 @@ describe('pieceDiameterForCell', () => {
     for (const cellSize of REAL_CELL_SIZES) {
       const diameter = pieceDiameterForCell(cellSize);
 
-      expect(diameter).toBe(Math.round(cellSize * 0.8));
+      expect(diameter).toBe(Math.round(cellSize * 0.86));
       expect(diameter).toBeLessThan(cellSize);
     }
   });

@@ -1,3 +1,4 @@
+import { withClick } from '../../audio/sounds';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -22,18 +23,16 @@ export const RULES_STATUS_LABEL = `Rules approved - v${RULE_SET_VERSION}`;
 
 export interface HomeScreenProps {
   /** Starts a fresh two-player match. Absent only in isolated component tests. */
+  readonly onOpenRules?: () => void;
   readonly onNewGame?: (() => void) | undefined;
 }
 
 /**
  * Title screen. Navigation is injected by the route; no game logic lives here.
  *
- * M4.1-R2 sets the title over green felt with an original wooden emblem, gold
- * detailing and tactile walnut buttons. Content stays top-aligned inside a
- * scroll view, so tall phones do not open a large empty band. M5 activates the
- * New Game action and removes the prototype wording.
+ * The brand and actions are centred on tall screens and scroll on short ones.
  */
-export default function HomeScreen({ onNewGame }: HomeScreenProps) {
+export default function HomeScreen({ onNewGame, onOpenRules }: HomeScreenProps) {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <FeltBackdrop />
@@ -43,7 +42,7 @@ export default function HomeScreen({ onNewGame }: HomeScreenProps) {
         bounces={false}
       >
         <View style={styles.hero}>
-          <Emblem size={84} />
+          <Emblem size={112} />
           <Text style={styles.kicker} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
             SRI LANKA
           </Text>
@@ -63,7 +62,11 @@ export default function HomeScreen({ onNewGame }: HomeScreenProps) {
         </View>
 
         <View style={styles.badge}>
-          <Text style={styles.badgeText} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
+          <Text
+            style={styles.badgeText}
+            numberOfLines={1}
+            maxFontSizeMultiplier={layout.maxFontScale}
+          >
             {RULES_STATUS_LABEL}
           </Text>
         </View>
@@ -75,7 +78,7 @@ export default function HomeScreen({ onNewGame }: HomeScreenProps) {
             accessibilityLabel="New Game"
             accessibilityState={{ disabled: onNewGame === undefined }}
             disabled={onNewGame === undefined}
-            onPress={onNewGame}
+            onPress={withClick(onNewGame)}
             style={({ pressed }) => [
               styles.button,
               onNewGame === undefined ? styles.buttonDisabled : styles.buttonPrimary,
@@ -93,13 +96,32 @@ export default function HomeScreen({ onNewGame }: HomeScreenProps) {
             </Text>
           </Pressable>
 
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Rules"
+            disabled={!onOpenRules}
+            onPress={withClick(onOpenRules)}
+            style={({ pressed }) => [
+              styles.button,
+              {
+                backgroundColor: pressed ? colors.accent : control.amber,
+                borderColor: colors.accent,
+              },
+            ]}
+          >
+            <Text style={styles.buttonPrimaryText}>Rules</Text>
+          </Pressable>
           <Text style={styles.hint} maxFontSizeMultiplier={layout.maxFontScale}>
             Two players share this device. Ivory moves first. The current match is not saved.
           </Text>
         </View>
 
         <View style={styles.footer}>
-          <Text style={styles.footerText} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
+          <Text
+            style={styles.footerText}
+            numberOfLines={1}
+            maxFontSizeMultiplier={layout.maxFontScale}
+          >
             v0.1.0 · wooden theme
           </Text>
         </View>
@@ -115,6 +137,10 @@ const styles = StyleSheet.create({
   },
   content: {
     flexGrow: 1,
+    justifyContent: 'center',
+    maxWidth: 510,
+    width: '100%',
+    alignSelf: 'center',
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
     paddingBottom: spacing.lg,
@@ -179,7 +205,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   buttonPrimary: {
-    backgroundColor: control.face,
+    backgroundColor: control.primary,
     borderColor: colors.accent,
     ...elevation.panel,
   },
@@ -197,7 +223,7 @@ const styles = StyleSheet.create({
     backgroundColor: wood.inlay,
   },
   buttonPrimaryText: {
-    color: colors.text,
+    color: control.edge,
     fontSize: typography.body,
     fontWeight: '700',
     letterSpacing: 0.3,
@@ -213,7 +239,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   footer: {
-    marginTop: 'auto',
+    marginTop: 0,
     paddingTop: spacing.lg,
   },
   footerText: {

@@ -51,7 +51,7 @@ describe('computeBoardMetrics', () => {
       boardSize: 12,
     });
 
-    expect(metrics.side).toBe(300);
+    expect(metrics.side).toBe(312);
   });
 
   it('never produces a fractional or negative cell', () => {
@@ -103,9 +103,7 @@ describe('GameBoard sizing', () => {
 
 describe('BoardSquare cell sizing', () => {
   it('renders a cell at the supplied width and height', async () => {
-    await render(
-      <BoardSquare playable piece={PIECE.ivoryMan} cellSize={23} name="l1" />,
-    );
+    await render(<BoardSquare playable piece={PIECE.ivoryMan} cellSize={23} name="l1" />);
 
     expect(screen.getByTestId('square-l1').props.style).toEqual(
       expect.arrayContaining([expect.objectContaining({ width: 23, height: 23 })]),

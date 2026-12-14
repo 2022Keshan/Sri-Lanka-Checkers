@@ -6,12 +6,12 @@ A mobile implementation of **traditional Sri Lankan Dam (checkers)** on a **12×
 |---|---|
 | Project | Sri Lanka Checkers |
 | Board | 12 × 12, 30 pieces per player |
-| Variant | Traditional Sri Lankan checkers — **rules not yet confirmed** |
+| Variant | Traditional Sri Lankan checkers — approved family rules v1.0.0 |
 | First platform | Android |
 | Stack | React Native 0.88 + Expo SDK 58 + TypeScript |
 | First game mode | Offline two-player (hot-seat) |
 | Repo | https://github.com/2022Keshan/Sri-Lanka-Checkers |
-| Status | **M5 complete: fully playable offline two-player game, awaiting device acceptance** |
+| Status | [M5-R1 gameplay and sound](docs/M5_R1.md), awaiting device acceptance |
 
 ## Rules are approved
 

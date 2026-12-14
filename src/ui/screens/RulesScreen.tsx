@@ -1,3 +1,4 @@
+import { withClick } from '../../audio/sounds';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -119,7 +120,7 @@ export function RulesScreen({ onBack }: RulesScreenProps) {
           accessibilityLabel="Back to game"
           accessibilityState={{ disabled: onBack === undefined }}
           disabled={onBack === undefined}
-          onPress={onBack}
+          onPress={withClick(onBack)}
           style={({ pressed }) => [
             styles.backButton,
             onBack === undefined ? styles.backDisabled : null,
@@ -147,7 +148,11 @@ export function RulesScreen({ onBack }: RulesScreenProps) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.versionBadge}>
-          <Text style={styles.versionText} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
+          <Text
+            style={styles.versionText}
+            numberOfLines={1}
+            maxFontSizeMultiplier={layout.maxFontScale}
+          >
             {`Approved rules · v${RULE_SET_VERSION}`}
           </Text>
         </View>

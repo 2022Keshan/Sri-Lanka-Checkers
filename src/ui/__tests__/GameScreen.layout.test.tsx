@@ -24,7 +24,7 @@ describe('GameScreen board sizing', () => {
 
     const expected = computeBoardMetrics({
       availableWidth: 400,
-      availableHeight: 320,
+      availableHeight: 400,
       boardSize: 12,
     });
     const board = screen.getByTestId('game-board');
@@ -54,9 +54,7 @@ describe('GameScreen board sizing', () => {
       boardSize: 12,
     });
     expect(screen.getByTestId('game-board').props.style).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ width: large.side, height: large.side }),
-      ]),
+      expect.arrayContaining([expect.objectContaining({ width: large.side, height: large.side })]),
     );
 
     await fireEvent(slot, 'layout', {
@@ -68,10 +66,24 @@ describe('GameScreen board sizing', () => {
       boardSize: 12,
     });
     expect(screen.getByTestId('game-board').props.style).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ width: small.side, height: small.side }),
-      ]),
+      expect.arrayContaining([expect.objectContaining({ width: small.side, height: small.side })]),
     );
     expect(small.side).toBeLessThan(large.side);
   });
+});
+
+it('expands the framed board without remapping taps on short screens', async () => {
+  const tap = jest.fn();
+  await render(<GameScreen session={createGameSession()} onTapSquare={tap} />);
+  for (const width of [320, 360, 390, 412, 480, 768]) {
+    await fireEvent(screen.getByTestId('board-slot'), 'layout', {
+      nativeEvent: { layout: { width: width - 6, height: 150 } },
+    });
+    const side = Math.min(552, 12 * Math.floor((width - 14) / 12));
+    expect(screen.getByTestId('game-board')).toHaveStyle({ width: side, height: side });
+    expect(side + 8).toBeLessThanOrEqual(width);
+    if (width < 600) expect(side + 8).toBeGreaterThan(12 * Math.floor((width - 48) / 12) + 16);
+    await fireEvent.press(screen.getByTestId('square-f7'));
+    expect(tap).toHaveBeenLastCalledWith(65);
+  }
 });

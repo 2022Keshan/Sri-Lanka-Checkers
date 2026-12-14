@@ -6,5 +6,7 @@ import HomeScreen from '@ui/screens/HomeScreen';
 export default function HomeRoute() {
   const router = useRouter();
 
-  return <HomeScreen onNewGame={() => router.push('/game')} />;
+  return (
+    <HomeScreen onOpenRules={() => router.push('/rules')} onNewGame={() => router.push('/game')} />
+  );
 }

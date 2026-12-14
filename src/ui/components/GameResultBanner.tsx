@@ -1,3 +1,4 @@
+import { withClick } from '../../audio/sounds';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
@@ -49,10 +50,18 @@ export function GameResultBanner({ result, onPlayAgain, onMenu }: GameResultBann
           testID="result-play-again"
           accessibilityRole="button"
           accessibilityLabel="Play Again"
-          onPress={onPlayAgain}
-          style={({ pressed }) => [styles.button, styles.primaryButton, pressed ? styles.pressed : null]}
+          onPress={withClick(onPlayAgain)}
+          style={({ pressed }) => [
+            styles.button,
+            styles.primaryButton,
+            pressed ? styles.pressed : null,
+          ]}
         >
-          <Text style={styles.primaryText} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
+          <Text
+            style={styles.primaryText}
+            numberOfLines={1}
+            maxFontSizeMultiplier={layout.maxFontScale}
+          >
             Play Again
           </Text>
         </Pressable>
@@ -60,10 +69,18 @@ export function GameResultBanner({ result, onPlayAgain, onMenu }: GameResultBann
           testID="result-menu"
           accessibilityRole="button"
           accessibilityLabel="Main Menu"
-          onPress={onMenu}
-          style={({ pressed }) => [styles.button, styles.secondaryButton, pressed ? styles.pressed : null]}
+          onPress={withClick(onMenu)}
+          style={({ pressed }) => [
+            styles.button,
+            styles.secondaryButton,
+            pressed ? styles.pressed : null,
+          ]}
         >
-          <Text style={styles.secondaryText} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
+          <Text
+            style={styles.secondaryText}
+            numberOfLines={1}
+            maxFontSizeMultiplier={layout.maxFontScale}
+          >
             Main Menu
           </Text>
         </Pressable>

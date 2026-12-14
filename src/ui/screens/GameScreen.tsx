@@ -1,3 +1,4 @@
+import { sounds, useSoundEnabled } from '../../audio/sounds';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -53,23 +54,23 @@ export function GameScreen({
   onOpenRules,
   onBack,
 }: GameScreenProps) {
-  const { width, height } = useWindowDimensions();
+  const enabled = useSoundEnabled();
+  const { width } = useWindowDimensions();
   const view = useMemo(() => buildGameView(session), [session]);
   const [restartVisible, setRestartVisible] = useState(false);
   const [leaveVisible, setLeaveVisible] = useState(false);
 
   // First-frame estimate before the slot reports its real size.
   const fallback = computeBoardMetrics({
-    availableWidth: width - spacing.md * 2,
-    availableHeight: height * 0.5,
+    availableWidth: width - 6,
+    availableHeight: width,
     boardSize: view.geometry.size,
     frameInset: BOARD_FRAME_INSET,
   });
   const [cellSize, setCellSize] = useState(fallback.cellSize);
 
   const active = view.status.kind === 'active';
-  const matchInProgress =
-    active && (session.engineState.ply > 0 || view.chainActive);
+  const matchInProgress = active && (session.engineState.ply > 0 || view.chainActive);
 
   const requestLeave = () => {
     if (matchInProgress) {
@@ -92,21 +93,26 @@ export function GameScreen({
     },
     { key: 'rules', label: 'Rules', onPress: onOpenRules },
     {
-      key: 'menu',
-      label: 'Menu',
-      onPress: onBack === undefined ? undefined : requestLeave,
+      key: 'sound',
+      label: enabled ? 'Mute sound' : 'Enable sound',
+      muted: !enabled,
+      onPress: sounds.toggle,
     },
+    { key: 'menu', label: 'Menu', onPress: onBack === undefined ? undefined : requestLeave },
   ];
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safeArea}>
       <FeltBackdrop />
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         bounces={false}
       >
-        <GameHeader onBack={onBack === undefined ? undefined : requestLeave} onOpenRules={onOpenRules} />
+        <GameHeader
+          onBack={onBack === undefined ? undefined : requestLeave}
+          onOpenRules={onOpenRules}
+        />
 
         <PlayerPanel
           color="ebony"
@@ -120,7 +126,6 @@ export function GameScreen({
             testID="game-message"
             accessibilityRole="alert"
             style={[styles.message, { color: MESSAGE_COLOUR[view.message.tone] }]}
-            numberOfLines={2}
             maxFontSizeMultiplier={layout.maxFontScale}
           >
             {view.message.text}
@@ -133,7 +138,7 @@ export function GameScreen({
           onLayout={({ nativeEvent }) => {
             const next = computeBoardMetrics({
               availableWidth: nativeEvent.layout.width,
-              availableHeight: nativeEvent.layout.height,
+              availableHeight: nativeEvent.layout.width,
               boardSize: view.geometry.size,
             }).cellSize;
             if (next !== cellSize) {
@@ -214,19 +219,23 @@ const styles = StyleSheet.create({
   },
   content: {
     flexGrow: 1,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: 3,
+    justifyContent: 'center',
     paddingVertical: spacing.xs,
-    gap: spacing.xs + 2,
+    gap: spacing.xs,
   },
   message: {
+    backgroundColor: colors.backgroundDeep,
+    borderRadius: 10,
+    alignSelf: 'center',
+    paddingVertical: 2,
     fontSize: typography.caption,
     lineHeight: 17,
     textAlign: 'center',
     paddingHorizontal: spacing.sm,
   },
   boardSlot: {
-    flex: 1,
-    minHeight: 160,
+    flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -119,7 +119,10 @@ export const BoardSquare = memo(function BoardSquare({
       {/* Bevelled edge: light from the upper left, shadow at the lower right. */}
       <View pointerEvents="none" style={styles.bevel} />
       {isPreviousMove ? (
-        <View style={[styles.fill, { backgroundColor: boardTokens.lastMove }]} pointerEvents="none" />
+        <View
+          style={[styles.fill, { backgroundColor: boardTokens.lastMove }]}
+          pointerEvents="none"
+        />
       ) : null}
       {highlight === 'previous-destination' ? (
         <View style={[styles.fill, styles.previousDestination]} pointerEvents="none" />
@@ -138,8 +141,8 @@ export const BoardSquare = memo(function BoardSquare({
           style={[
             styles.dot,
             {
-              width: cellSize * 0.24,
-              height: cellSize * 0.24,
+              width: cellSize * 0.36,
+              height: cellSize * 0.36,
               backgroundColor: boardTokens.destinationDot,
             },
           ]}
@@ -222,7 +225,8 @@ const styles = StyleSheet.create({
   },
   selected: {
     borderWidth: border.thin,
-    borderColor: boardTokens.frameEdge,
+    borderColor: boardTokens.selection,
+    borderRadius: 999,
     backgroundColor: boardTokens.highlight,
   },
   previousDestination: {
@@ -241,12 +245,15 @@ const styles = StyleSheet.create({
   },
   chain: {
     borderWidth: border.thin,
-    borderColor: boardTokens.frameEdge,
+    borderColor: boardTokens.selection,
+    borderStyle: 'dashed',
     backgroundColor: boardTokens.lastMove,
   },
   dot: {
     position: 'absolute',
     borderRadius: 999,
+    borderWidth: 1,
+    borderColor: boardTokens.frameEdge,
     ...elevation.piece,
   },
   captureRing: {
@@ -256,11 +263,16 @@ const styles = StyleSheet.create({
     right: 2,
     bottom: 2,
     borderWidth: border.thin,
-    borderColor: boardTokens.frameEdge,
+    borderColor: boardTokens.capture,
     borderRadius: 999,
   },
   compulsoryRing: {
-    borderColor: boardTokens.frameEdge,
+    borderColor: boardTokens.capture,
+    borderRadius: 3,
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     borderWidth: border.thin,
   },
 });

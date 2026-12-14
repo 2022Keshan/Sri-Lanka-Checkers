@@ -1,3 +1,4 @@
+import { withClick } from '../../audio/sounds';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
@@ -39,25 +40,18 @@ export function GameHeader({ onBack, onOpenRules }: GameHeaderProps) {
         accessibilityLabel="Back"
         accessibilityState={{ disabled: backDisabled }}
         disabled={backDisabled}
-        onPress={onBack}
+        onPress={withClick(onBack)}
         hitSlop={spacing.xs}
         style={({ pressed }) => [styles.iconButton, pressed ? styles.pressed : null]}
       >
         <View
-          style={[
-            styles.chevron,
-            { borderColor: backDisabled ? colors.textMuted : colors.accent },
-          ]}
+          style={[styles.chevron, { borderColor: backDisabled ? colors.textMuted : colors.accent }]}
         />
       </Pressable>
 
       <View style={styles.brand}>
         <View style={styles.brandLine}>
-          <Text
-            style={styles.kicker}
-            numberOfLines={1}
-            maxFontSizeMultiplier={layout.maxFontScale}
-          >
+          <Text style={styles.kicker} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
             SRI LANKA
           </Text>
         </View>
@@ -79,7 +73,7 @@ export function GameHeader({ onBack, onOpenRules }: GameHeaderProps) {
         accessibilityLabel="Rules"
         accessibilityState={{ disabled: rulesDisabled }}
         disabled={rulesDisabled}
-        onPress={onOpenRules}
+        onPress={withClick(onOpenRules)}
         hitSlop={spacing.xs}
         style={({ pressed }) => [styles.iconButton, pressed ? styles.pressed : null]}
       >
@@ -100,7 +94,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: layout.minTouchTarget,
     gap: spacing.sm,
-    paddingBottom: spacing.xs,
+    paddingBottom: 0,
     borderBottomWidth: border.hairline,
     borderBottomColor: wood.inlaySoft,
   },
@@ -150,8 +144,8 @@ const styles = StyleSheet.create({
   wordmark: {
     color: colors.text,
     fontFamily: fonts.display,
-    fontSize: 25,
-    lineHeight: 28,
+    fontSize: 21,
+    lineHeight: 24,
     letterSpacing: 0.4,
   },
   rule: {

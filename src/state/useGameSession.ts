@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { sounds, tapCues } from '../audio/sounds';
+import { useCallback, useRef, useState } from 'react';
 
 import type { Square } from '@core/index';
 
@@ -20,27 +21,25 @@ export interface GameSessionController {
   readonly restart: () => void;
 }
 
-/**
- * React binding for the pure gameplay session.
- *
- * Every action uses a functional update, so rapid repeated taps always build on
- * the latest state instead of a stale render. React state is the only storage;
- * nothing is persisted, by design for M5.
- */
+// Advance the ref synchronously so even batched presses see the last accepted
+// action. Keep all sound outside React's replayable updater functions.
 export function useGameSession(initial?: GameSession): GameSessionController {
-  const [session, setSession] = useState<GameSession>(() => initial ?? createGameSession());
-
-  const tap = useCallback((square: Square) => {
-    setSession((current) => tapSquare(current, square));
+  const [session, setSession] = useState(() => initial ?? createGameSession());
+  const latest = useRef(session);
+  const commit = useCallback((next: GameSession) => {
+    latest.current = next;
+    setSession(next);
   }, []);
-
-  const undo = useCallback(() => {
-    setSession((current) => undoSession(current));
-  }, []);
-
-  const restart = useCallback(() => {
-    setSession(() => restartSession());
-  }, []);
-
+  const tap = useCallback(
+    (square: Square) => {
+      const before = latest.current;
+      const after = tapSquare(before, square);
+      commit(after);
+      sounds.play(...tapCues(before, after));
+    },
+    [commit],
+  );
+  const undo = useCallback(() => commit(undoSession(latest.current)), [commit]);
+  const restart = useCallback(() => commit(restartSession()), [commit]);
   return { session, tapSquare: tap, undo, restart };
 }

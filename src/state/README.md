@@ -7,7 +7,7 @@ Current (M5):
 | Path | Role |
 |---|---|
 | `gameSession.ts` | Pure offline two-player session over the engine |
-| `useGameSession.ts` | React binding with functional updates for rapid taps |
+| `useGameSession.ts` | Advances a synchronous session reference on each action, then dispatches tap sounds outside React state updaters |
 
 ## Session contract
 

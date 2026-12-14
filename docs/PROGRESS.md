@@ -1,20 +1,20 @@
 # Development Progress Report
 
-Updated: 2026-12-14 — M5 implemented; fully playable offline game awaiting physical-device acceptance
+Updated 2026-12-14. M5-R1 awaits device acceptance.
 
 ## Status
 
 | Item | State |
 |---|---|
-| Overall phase | M5 implemented: **complete offline two-player gameplay in the app, awaiting device acceptance** |
-| Current milestone | M5 — Fully Playable Offline Two-Player Game: all work packages A–I done |
-| Next milestone | M6 — Polish and persistence (sound, settings, save/resume, deferred refinements) |
+| Overall phase | Offline two-player gameplay implemented |
+| Current milestone | [M5-R1 gameplay experience](M5_R1.md) |
+| Next milestone | M6 remains closed |
 | Blocking item | User's physical-device acceptance of the complete match flow |
 | Engine code | Frozen since M3.7; M5 changes no engine API, behaviour or serialization |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
 | Android device check | R2 wooden identity approved on device; M5 gameplay still needs a device pass |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
-| Git | M4.3 committed at `d959ae1`; M5 changes uncommitted pending review and manual push |
+| Git | M5 published at `42e6d07`. M5-R1 pending manual push. |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
 
 ## M5 results - fully playable offline two-player game

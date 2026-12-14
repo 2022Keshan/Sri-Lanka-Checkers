@@ -69,15 +69,13 @@ export function PlayerPanel({
           <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
             {displayName}
           </Text>
-          <Text style={styles.meta} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
+          <Text style={styles.meta} numberOfLines={2} maxFontSizeMultiplier={layout.maxFontScale}>
             {`${piecesRemaining} pieces · ${captured} captured`}
           </Text>
         </View>
       </View>
 
-      <View
-        style={[styles.turnBadge, isActive ? styles.turnBadgeActive : styles.turnBadgeIdle]}
-      >
+      <View style={[styles.turnBadge, isActive ? styles.turnBadgeActive : styles.turnBadgeIdle]}>
         <View style={[styles.turnDot, isActive ? styles.turnDotActive : null]} />
         <Text
           style={[styles.turnText, isActive ? styles.turnTextActive : null]}
@@ -96,27 +94,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.sm,
-    paddingVertical: spacing.xs,
+    gap: spacing.xs,
+    paddingVertical: 2,
     paddingHorizontal: spacing.sm,
     backgroundColor: wood.walnut,
     borderRadius: radius.md,
     borderWidth: border.hairline,
     borderColor: wood.walnutLight,
-    minHeight: 54,
+    minHeight: 42,
     overflow: 'hidden',
     ...elevation.panel,
   },
   activePanel: {
     borderColor: colors.accent,
     borderWidth: border.thin,
-    backgroundColor: wood.walnut,
+    backgroundColor: colors.backgroundDeep,
     ...elevation.gold,
   },
   identity: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.xs,
     flex: 1,
     minWidth: 0,
   },

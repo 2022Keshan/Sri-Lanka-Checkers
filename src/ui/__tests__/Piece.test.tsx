@@ -45,7 +45,7 @@ describe('Piece', () => {
     await render(<Piece color="ebony" king size={diameter} />);
 
     expect(screen.getByTestId('piece-ebony-king')).toBeOnTheScreen();
-    expect(screen.getByTestId('piece-king-crown')).toHaveStyle({ width: 5, height: 2 });
+    expect(screen.getByTestId('piece-king-crown')).toHaveStyle({ width: 6, height: 2 });
   });
 
   it('centres the body on its square and keeps it circular', async () => {
@@ -128,3 +128,10 @@ function styleValue(element: { props: { style?: unknown } }, key: string): numbe
   const value = (flat as Record<string, unknown>)[key];
   return typeof value === 'number' ? value : 0;
 }
+
+it('uses dark crown ink on Ivory and bright gold on Ebony', async () => {
+  const view = await render(<Piece color="ivory" king size={22} />);
+  expect(screen.getByTestId('piece-king-crown')).toHaveStyle({ backgroundColor: '#43251A' });
+  await view.rerender(<Piece color="ebony" king size={22} />);
+  expect(screen.getByTestId('piece-king-crown')).toHaveStyle({ backgroundColor: '#FFD166' });
+});

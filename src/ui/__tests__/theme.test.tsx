@@ -8,11 +8,11 @@ function brightness(hex: string): number {
 
 describe('design tokens', () => {
   it('defines the accepted palette, board and piece colours', () => {
-    expect(colors.background).toBe('#0B2418');
-    expect(colors.accent).toBe('#D8B26A');
-    expect(board.dark).toBe('#8A5A33');
-    expect(board.light).toBe('#EBD7AE');
-    expect(piece.ivoryBody).toBe('#F3E4C2');
+    expect(colors.background).toBe('#176B3A');
+    expect(colors.accent).toBe('#FFD166');
+    expect(board.dark).toBe('#BF783D');
+    expect(board.light).toBe('#FFE6AD');
+    expect(piece.ivoryBody).toBe('#FFF5DB');
   });
 
   it('keeps ebony pieces readable on the dark squares', () => {

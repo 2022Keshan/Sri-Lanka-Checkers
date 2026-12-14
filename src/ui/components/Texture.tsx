@@ -66,65 +66,12 @@ export interface FeltBackdropProps {
   readonly style?: StyleProp<ViewStyle>;
 }
 
-/**
- * Deep green felt behind every screen. Three broad, low-contrast bands suggest
- * a woven surface under gentle light without turning into a pattern; the board
- * must stay the focal point.
- */
 export const FeltBackdrop = memo(function FeltBackdrop({ style }: FeltBackdropProps) {
   return (
-    <View testID="felt-backdrop" pointerEvents="none" style={[styles.felt, style]}>
-      <View style={[styles.band, styles.bandTop]} />
-      <View style={[styles.band, styles.bandBottom]} />
-      <View style={[styles.weave, styles.weaveOne]} />
-      <View style={[styles.weave, styles.weaveTwo]} />
-      <View style={[styles.weave, styles.weaveThree]} />
-    </View>
+    <View
+      testID="felt-backdrop"
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, { backgroundColor: felt.base }, style]}
+    />
   );
-});
-
-const styles = StyleSheet.create({
-  felt: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    backgroundColor: felt.base,
-    overflow: 'hidden',
-  },
-  band: {
-    position: 'absolute',
-    left: '-20%',
-    right: '-20%',
-    height: '42%',
-  },
-  bandTop: {
-    top: '-8%',
-    backgroundColor: felt.light,
-    opacity: 0.16,
-  },
-  bandBottom: {
-    bottom: '-10%',
-    backgroundColor: felt.deep,
-    opacity: 0.5,
-  },
-  weave: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    height: 1,
-  },
-  weaveOne: {
-    top: '28%',
-    backgroundColor: felt.textureLight,
-  },
-  weaveTwo: {
-    top: '54%',
-    backgroundColor: felt.textureDark,
-  },
-  weaveThree: {
-    top: '81%',
-    backgroundColor: felt.textureLight,
-  },
 });

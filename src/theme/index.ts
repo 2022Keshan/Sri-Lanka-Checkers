@@ -18,17 +18,17 @@ import { Platform } from 'react-native';
  * Keys kept from M1 so existing screens continue to compile unchanged.
  */
 export const colors = {
-  background: '#0B2418',
-  backgroundDeep: '#06150D',
+  background: '#176B3A',
+  backgroundDeep: '#0B4228',
   surface: '#3A2717',
   surfaceRaised: '#4A3320',
   border: '#6E4E2E',
-  text: '#F6ECD9',
-  textMuted: '#C6B08D',
-  accent: '#D8B26A',
+  text: '#FFFFF0',
+  textMuted: '#FFF1D3',
+  accent: '#FFD166',
   accentMuted: '#6B5327',
-  danger: '#B4544A',
-  success: '#7FA383',
+  danger: '#FFD5BB',
+  success: '#D9FFB7',
   /** Dimmed backdrop behind confirmation dialogs. */
   scrim: 'rgba(6, 21, 13, 0.78)',
 } as const;
@@ -44,7 +44,7 @@ export const wood = {
   walnutLight: '#5A3B22',
   teak: '#7C4F2B',
   teakLight: '#9A6738',
-  maple: '#EBD7AE',
+  maple: '#FFE6AD',
   mapleLight: '#F5E6C6',
   /** Warm grain lines drawn over lighter surfaces. */
   grainLight: 'rgba(255, 231, 186, 0.16)',
@@ -57,13 +57,13 @@ export const wood = {
 
 /** Board-specific colours: maple light squares, teak playable squares. */
 export const board = {
-  frame: wood.teak,
+  frame: '#D99A42',
   frameEdge: wood.walnutDeep,
   frameLight: wood.teakLight,
   frameInlay: wood.inlay,
-  dark: '#8A5A33',
+  dark: '#BF783D',
   darkAlt: '#7E5029',
-  light: '#EBD7AE',
+  light: '#FFE6AD',
   lightAlt: '#E1C99A',
   grainLight: wood.grainLight,
   grainDark: wood.grainDark,
@@ -71,27 +71,29 @@ export const board = {
   bevelDark: 'rgba(40, 21, 8, 0.30)',
   line: 'rgba(43, 23, 10, 0.30)',
   highlight: 'rgba(216, 178, 106, 0.30)',
-  lastMove: 'rgba(216, 178, 106, 0.18)',
-  destinationDot: 'rgba(255, 247, 228, 0.82)',
+  lastMove: 'rgba(255, 235, 115, 0.48)',
+  selection: '#FFCC00',
+  capture: '#FF8C32',
+  destinationDot: '#A3E635',
   shadow: 'rgba(0, 0, 0, 0.45)',
   /** Total frame thickness around the grid per side, in logical pixels. */
-  frameInset: 8,
+  frameInset: 4,
 } as const;
 
 /** Piece body, rim and detail colours for both sides. */
 export const piece = {
-  ivoryBody: '#F3E4C2',
+  ivoryBody: '#FFF5DB',
   ivoryRim: '#C8A97B',
-  ivoryHighlight: '#FFF7E4',
+  ivoryHighlight: '#FFFFFF',
   ivoryShadow: '#A8895C',
   ivoryRing: '#8E6E45',
-  ebonyBody: '#2A1D14',
-  ebonyRim: '#8A6647',
-  ebonyHighlight: '#B98F62',
+  ebonyBody: '#43251A',
+  ebonyRim: '#804B2F',
+  ebonyHighlight: '#D79459',
   ebonyShadow: '#0B0704',
   ebonyRing: '#6B4C33',
-  crown: '#E0BC76',
-  crownShade: '#A98341',
+  crown: '#FFD166',
+  crownShade: '#623408',
 } as const;
 
 /** Felt environment behind the board. */
@@ -106,6 +108,8 @@ export const felt = {
 
 /** Tactile control styling. */
 export const control = {
+  primary: '#22C55E',
+  amber: '#F59E0B',
   face: '#4A3320',
   faceLight: '#5C4128',
   edge: '#2A1A0D',
@@ -198,7 +202,7 @@ export const layout = {
   /** The board never grows wider than this on tablets. */
   boardMaxWidth: 560,
   /** Fraction of the cell a piece occupies, leaving a visible square margin. */
-  pieceScale: 0.8,
+  pieceScale: 0.86,
   /** Minimum comfortable touch target outside the board. */
   minTouchTarget: 44,
   /**

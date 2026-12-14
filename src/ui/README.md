@@ -25,7 +25,7 @@ Current (M5):
 | `components/GameBoard.tsx` | Production board: any engine position, taps, modes, states |
 | `components/BoardSquare.tsx` | One cell; paint, press reporting and accessibility |
 | `components/Piece.tsx` | Ivory/ebony man and king, native views only |
-| `components/GameControls.tsx` | Undo, Restart, Rules and Menu |
+| `components/GameControls.tsx` | Undo, Restart, Rules, Sound and Menu |
 | `components/GameResultBanner.tsx` | Winner or draw, reason, Play Again and Main Menu |
 | `components/ConfirmDialog.tsx` | Restart and leave-match confirmations |
 | `components/PieceShowcase.tsx` | Development-only design reference; not used by the app |
@@ -64,7 +64,7 @@ These are externally decided; the board only paints them.
 Sizing comes from `computeBoardMetrics(availableWidth, availableHeight,
 boardSize)`: subtract the frame inset, cap at `layout.boardMaxWidth`, floor to a
 whole cell. Grid side is `cellSize × 12`, so rows and columns always meet the
-frame.
+frame. The match uses the measured safe width as both limits. The content scrolls vertically when needed.
 
 Static cells are Views; playable cells become Pressables only on an interactive
 board. `disabled` and `readOnly` attach no handler. The match passes no handler
@@ -87,8 +87,7 @@ removal.
 `GameBoard` passes that state from the `pending-removal` square highlight and
 nothing else. Geometry is pure and unit-tested from 8 to 60 dp.
 
-Layout rules learned in M4.1-R1: every compact label is single-line with an
-explicit `maxFontSizeMultiplier` of `layout.maxFontScale`; controls use a
-two-column grid; the status pill sizes to its content. `PieceShowcase` remains
-development-only and is excluded from the gameplay screen; removing the
-component itself is deferred to the visual-refinement backlog.
+M5-R1 uses five 48 by 44 dp native icons with spoken labels and wrapping
+below 272 dp of usable width. Counts can wrap. Turn badges retain full labels.
+The board has a 4 dp inset per edge. Pieces use 86% of each cell before rounding.
+The original emblem stays on Home. PieceShowcase remains development-only.

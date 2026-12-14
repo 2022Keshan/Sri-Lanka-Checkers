@@ -42,7 +42,10 @@ describe('GameScreen responsive contract', () => {
 
     const boardView = screen.getByTestId('game-board');
     const board = within(boardView);
-    const flatStyle = Object.assign({}, ...(Array.isArray(boardView.props.style) ? boardView.props.style : [boardView.props.style]));
+    const flatStyle = Object.assign(
+      {},
+      ...(Array.isArray(boardView.props.style) ? boardView.props.style : [boardView.props.style]),
+    );
     expect(flatStyle.width).toBe(flatStyle.height);
     expect(flatStyle.width % 12).toBe(0);
     expect(flatStyle.width).toBeGreaterThan(0);
@@ -66,7 +69,7 @@ describe('GameScreen responsive contract', () => {
     expect(screen.getByText('YOUR TURN')).toBeOnTheScreen();
     expect(screen.getByText('WAITING')).toBeOnTheScreen();
     for (const label of ['Undo', 'Restart', 'Rules', 'Menu']) {
-      expect(screen.getByText(label)).toBeOnTheScreen();
+      expect(screen.getByTestId('control-' + label.toLowerCase())).toHaveAccessibleName(label);
     }
     expect(screen.getByText('SRI LANKA')).toBeOnTheScreen();
     expect(screen.getByText('Checkers')).toBeOnTheScreen();

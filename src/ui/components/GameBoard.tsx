@@ -42,7 +42,7 @@ export interface GameBoardProps {
  * including partially occupied, mid-game and terminal positions. It performs no
  * move generation, legality or status work and never mutates the supplied board.
  *
- * M4.1-R2 dresses the grid in a handcrafted walnut-and-teak frame with a thin
+ * The grid has a compact honey oak frame with a thin
  * gold inlay. The frame is composed of nested native Views; its total thickness
  * per side must stay equal to `board.frameInset` so sizing stays exact.
  *
@@ -113,16 +113,16 @@ export function GameBoard({
 
 const styles = StyleSheet.create({
   frame: {
-    backgroundColor: wood.walnutDeep,
+    backgroundColor: boardTokens.frame,
     borderRadius: radius.md,
-    padding: spacing.xs,
+    padding: spacing.xxs,
     ...elevation.board,
   },
   inlayRing: {
     borderWidth: border.hairline,
     borderColor: wood.inlay,
     borderRadius: radius.sm,
-    padding: spacing.xxs,
+    padding: 0,
   },
   face: {
     backgroundColor: boardTokens.frame,
