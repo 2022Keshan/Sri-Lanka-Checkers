@@ -109,7 +109,7 @@ it('opens Rules from Home with button feedback', async () => {
   const play = jest.spyOn(sounds, 'play'),
     open = jest.fn();
   await render(<HomeScreen onOpenRules={open} />);
-  await fireEvent.press(screen.getByLabelText('Rules'));
+  await fireEvent.press(screen.getByLabelText('How to Play'));
   expect(open).toHaveBeenCalledTimes(1);
   expect(play).toHaveBeenCalledWith('button');
 });

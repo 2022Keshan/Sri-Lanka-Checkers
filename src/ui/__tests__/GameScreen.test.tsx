@@ -50,18 +50,15 @@ describe('GameScreen', () => {
 
   it('keeps Undo disabled before the first move and enables the other controls', async () => {
     await render(
-      <GameScreen
-        session={session}
-        onUndo={jest.fn()}
-        onRestart={jest.fn()}
-        onBack={jest.fn()}
-      />,
+      <GameScreen session={session} onUndo={jest.fn()} onRestart={jest.fn()} onBack={jest.fn()} />,
     );
 
     expect(screen.getByTestId('control-undo')).toBeDisabled();
     expect(screen.getByTestId('control-restart')).toBeEnabled();
     expect(screen.getByTestId('control-menu')).toBeEnabled();
-    expect(screen.getByTestId('game-note')).toHaveTextContent(/closing the app loses it/);
+    expect(screen.getByTestId('game-note')).toHaveTextContent(
+      /Completed turns save automatically on this device/,
+    );
   });
 
   it('opens the rules from both the control and the header', async () => {

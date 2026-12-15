@@ -23,13 +23,25 @@ export interface GameSessionController {
 
 // Advance the ref synchronously so even batched presses see the last accepted
 // action. Keep all sound outside React's replayable updater functions.
-export function useGameSession(initial?: GameSession): GameSessionController {
+export function useGameSession(
+  initial?: GameSession,
+  onCommit?: (
+    before: GameSession['engineState'],
+    after: GameSession['engineState'],
+    restart: boolean,
+  ) => void,
+): GameSessionController {
   const [session, setSession] = useState(() => initial ?? createGameSession());
   const latest = useRef(session);
-  const commit = useCallback((next: GameSession) => {
-    latest.current = next;
-    setSession(next);
-  }, []);
+  const commit = useCallback(
+    (next: GameSession, restart = false) => {
+      const before = latest.current.engineState;
+      latest.current = next;
+      setSession(next);
+      if (before !== next.engineState) onCommit?.(before, next.engineState, restart);
+    },
+    [onCommit],
+  );
   const tap = useCallback(
     (square: Square) => {
       const before = latest.current;
@@ -40,6 +52,6 @@ export function useGameSession(initial?: GameSession): GameSessionController {
     [commit],
   );
   const undo = useCallback(() => commit(undoSession(latest.current)), [commit]);
-  const restart = useCallback(() => commit(restartSession()), [commit]);
+  const restart = useCallback(() => commit(restartSession(), true), [commit]);
   return { session, tapSquare: tap, undo, restart };
 }

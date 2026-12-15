@@ -1,4 +1,7 @@
+import { bindSound } from '@state/bindSound';
 import { useEffect } from 'react';
+import { AppState, Text, View } from 'react-native';
+import { library, useLibrary } from '@state/library';
 import { createAudioPlayer } from 'expo-audio';
 import { sounds } from '../src/audio/sounds';
 import { Stack } from 'expo-router';
@@ -19,7 +22,37 @@ const clips = {
   illegal: require('../assets/sounds/illegal.wav'),
 };
 export default function RootLayout() {
-  useEffect(() => sounds.preload((cue) => createAudioPlayer(clips[cue])), []);
+  const { ready } = useLibrary();
+  useEffect(() => {
+    const disconnect = bindSound(library, sounds);
+    void library.load();
+    const sub = AppState.addEventListener('change', (status) => {
+      if (status !== 'active') void library.flush();
+    });
+    return () => {
+      disconnect();
+      sub.remove();
+    };
+  }, []);
+  useEffect(
+    () => (ready ? sounds.preload((cue) => createAudioPlayer(clips[cue])) : undefined),
+    [ready],
+  );
+  if (!ready)
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: colors.background,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Text accessibilityRole="alert" style={{ color: colors.text }}>
+          Checking saved game…
+        </Text>
+      </View>
+    );
 
   return (
     <SafeAreaProvider>

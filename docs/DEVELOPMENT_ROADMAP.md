@@ -1,7 +1,7 @@
 # Development Roadmap
 
 Status: in progress
-Current milestone: **M5 implemented - fully playable offline two-player game, awaiting physical-device acceptance**
+Current milestone: **M6 implemented, awaiting device acceptance. M5 and M5-R1 accepted.**
 
 Each milestone is small enough to review in one pass and ends with something demonstrable. No milestone starts before the previous one is accepted.
 
@@ -19,9 +19,9 @@ Development and validation are local. Every milestone must run, in order, `npm c
 | M3 | Core engine | Fully tested pure engine, no UI | M1, M2 |
 | M4 | Visual board and interface | Wooden identity, production board and pieces | M3 |
 | M5 | Fully playable offline game | Two-player hot-seat, rules, undo, endings | M4 |
-| M6 | Polish & persistence | Sound, themes, save/resume, refinement | M5 |
-| M7 | Android beta & release | Signed AAB, Play Store listing ready | M6 |
-| M8 | Post-v1 | AI opponent, online play, iOS | M7 |
+| M6 | Local saves and settings | Resume, names, mode selection | M5-R1 |
+| M7 | Player vs Computer | Future computer opponent, pending approval | M6 |
+| Later | Release and online play | Scope and timing undecided | Separate approval |
 
 ## M0 — Architecture & documentation
 
@@ -103,7 +103,7 @@ Acceptance: passed. The wooden identity is frozen; see `PROGRESS.md`.
 
 ## M5 — Fully playable offline two-player game
 
-**Status: implemented 2026-12-14, awaiting physical-device acceptance.**
+**M5 and M5-R1 accepted on 2026-12-15.**
 
 Scope consolidated from M4.4–M4.7:
 
@@ -121,21 +121,13 @@ Acceptance: the user can start a match, play both sides to a win or draw, undo,
 restart and open the rules on the same Android phone without a connection; see
 `docs/M5_OFFLINE_GAMEPLAY_ACCEPTANCE_REPORT.md`.
 
-## M6 — Polish and persistence
+## M6 local saves, settings and mode selection
 
-Sound effects, theme selection, haptics, save/resume of an in-progress game,
-settings screen, landscape layout and the deferred visual refinements. The
-M4.6 refinement backlog in `docs/M4_IMPLEMENTATION_PLAN.md` stays deferred.
+See the [M6 acceptance report](M6_PERSISTENCE_AND_SETTINGS_ACCEPTANCE_REPORT.md). M5-R1 supplied the approved sound and visual identity. Landscape, theme switching and haptics remain deferred.
 
-## M7 — Android beta and release
+## M7 Player vs Computer
 
-EAS build profile, internal testing track, Play Store assets, privacy policy
-(no data collected), store listing, release checklist, rollback plan.
-
-## M8 — Post-v1
-
-AI opponent (minimax over the existing engine), online multiplayer (requires a
-backend and a separate architecture decision), iOS release.
+Pending explicit approval. Only the mode identifier and unavailable label exist. Release preparation, store assets, online services and iOS release planning remain separate future work.
 
 ## Working agreements
 

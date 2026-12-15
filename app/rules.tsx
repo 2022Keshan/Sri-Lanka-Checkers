@@ -1,3 +1,4 @@
+import { useNavigationGuard } from '@ui/useNavigationGuard';
 import { useRouter } from 'expo-router';
 
 import { RulesScreen } from '@ui/screens/RulesScreen';
@@ -6,5 +7,6 @@ import { RulesScreen } from '@ui/screens/RulesScreen';
 export default function RulesRoute() {
   const router = useRouter();
 
-  return <RulesScreen onBack={() => router.back()} />;
+  const once = useNavigationGuard();
+  return <RulesScreen onBack={once(() => router.back())} />;
 }

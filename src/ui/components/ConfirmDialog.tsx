@@ -144,12 +144,11 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
   actions: {
-    flexDirection: 'row',
+    flexDirection: 'column',
     gap: spacing.sm,
     marginTop: spacing.xs,
   },
   button: {
-    flex: 1,
     minHeight: layout.minTouchTarget,
     alignItems: 'center',
     justifyContent: 'center',
@@ -174,7 +173,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   confirmText: {
-    color: colors.text,
+    color: wood.walnutDeep,
     fontSize: typography.label,
     fontWeight: '700',
   },

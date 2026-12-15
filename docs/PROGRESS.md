@@ -1,25 +1,31 @@
 # Development Progress Report
 
-Updated 2026-12-14. M5-R1 awaits device acceptance.
+Updated 2026-12-15. M5 and M5-R1 accepted. M6 awaits device acceptance.
 
 ## Status
 
 | Item | State |
 |---|---|
 | Overall phase | Offline two-player gameplay implemented |
-| Current milestone | [M5-R1 gameplay experience](M5_R1.md) |
-| Next milestone | M6 remains closed |
+| Current milestone | [M6 local saves, settings and modes](M6_PERSISTENCE_AND_SETTINGS_ACCEPTANCE_REPORT.md) |
+| Next milestone | M7 remains closed pending approval |
 | Blocking item | User's physical-device acceptance of the complete match flow |
 | Engine code | Frozen since M3.7; M5 changes no engine API, behaviour or serialization |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
-| Android device check | R2 wooden identity approved on device; M5 gameplay still needs a device pass |
+| Android device check | M6 persistence and navigation checks pending |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
-| Git | M5 published at `42e6d07`. M5-R1 pending manual push. |
+| Git | M5-R1 published at `0128809`. M6 local only. |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
+
+## M6 results
+
+One versioned local match preserves the engine position and full undo history. Settings persist sound and future player names separately. Local setup and replacement confirmation are available. Computer and online modes are disabled.
+
+All 529 tests in 41 suites passed. Repository statement coverage reached 96.50%. Persistence and settings logic reached 100% branch coverage. Clean install, typecheck, lint and Android export passed. Expo Doctor reported only the existing six-package drift. The acceptance report contains the full device procedure.
 
 ## M5 results - fully playable offline two-player game
 
-**Status: implemented 2026-12-14, awaiting physical-device acceptance.** M5
+**Accepted with M5-R1 on 2026-12-15.** M5
 consolidates the remaining essential M4.4–M4.7 scope, as directed on 2026-12-14.
 
 ### What was built

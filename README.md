@@ -11,7 +11,7 @@ A mobile implementation of **traditional Sri Lankan Dam (checkers)** on a **12×
 | Stack | React Native 0.88 + Expo SDK 58 + TypeScript |
 | First game mode | Offline two-player (hot-seat) |
 | Repo | https://github.com/2022Keshan/Sri-Lanka-Checkers |
-| Status | [M5-R1 gameplay and sound](docs/M5_R1.md), awaiting device acceptance |
+| Status | M5-R1 accepted. [M6 save and resume](docs/M6_PERSISTENCE_AND_SETTINGS_ACCEPTANCE_REPORT.md) awaits device acceptance. |
 
 ## Rules are approved
 
@@ -41,10 +41,10 @@ app/                 Expo Router screens (routing only)
   index.tsx          Home route -> src/ui/screens/HomeScreen
 src/
   core/              Pure game engine: rules, movegen, apply, undo, status
-  state/             Gameplay session and React binding
+  state/             Gameplay session, local saves and preferences
   ui/                Components, screens and the game view model
   theme/             Colours, spacing, type tokens
-assets/              Icons and splash images
+assets/              Icons, splash images and original sound effects
 docs/                Project documentation
 .github/workflows/   Retained workflow, disabled; validation is local
 ```
@@ -73,6 +73,7 @@ npm ci
 npm run typecheck
 npm run lint
 npm test -- --ci
+npm test -- --ci --coverage
 npx expo-doctor
 npx expo export --platform android   # when config, deps or UI change
 ```
@@ -83,7 +84,9 @@ See [docs/LOCAL_VALIDATION.md](docs/LOCAL_VALIDATION.md) for what each step prov
 
 1. Install **Expo Go** on an Android phone.
 2. Run `npm start` on this machine and scan the QR code with the phone on the same network.
-3. Expect the placeholder home screen: title, "12 x 12 - offline two-player", a "Rules approved - v1.0.0" badge and a disabled "New Game" button.
+3. Choose New Game, set optional player names and tap Start Game. Use Continue Game to return to an unfinished match. Settings controls sound and names. How to Play opens the approved rules.
+
+One local match and its undo history live in unencrypted AsyncStorage. Each completed turn is saved. An interrupted capture restarts from the previous committed position. Clearing app data removes saves and preferences.
 
 This manual device check is required for each UI milestone; Android SDK/emulator is not installed on the current machine.
 

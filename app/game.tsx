@@ -1,27 +1,47 @@
-import { useRouter } from 'expo-router';
-
+import { Redirect, useRouter, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { library, useLibrary } from '@state/library';
+import type { Match } from '@state/persistence';
+import { createGameSession } from '@state/gameSession';
 import { useGameSession } from '@state/useGameSession';
 import { GameScreen } from '@ui/screens/GameScreen';
-
-/**
- * Gameplay route (M5).
- *
- * The session owns the engine state and all rule decisions. This route only
- * supplies navigation: rules open on top of the current match, so returning
- * preserves the position and any capture chain in progress.
- */
+import { useNavigationGuard } from '@ui/useNavigationGuard';
 export default function GameRoute() {
-  const router = useRouter();
-  const { session, tapSquare, undo, restart } = useGameSession();
-
+  const { match, gameError } = useLibrary();
+  return match ? <Play match={match} error={gameError} /> : <Redirect href="/" />;
+}
+function Play({ match, error }: { match: Match; error: string }) {
+  const router = useRouter(),
+    once = useNavigationGuard();
+  const [focused, setFocused] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => {
+        setFocused(false);
+        void library.flush();
+      };
+    }, []),
+  );
+  const { session, tapSquare, undo, restart } = useGameSession(
+    createGameSession(match.engine),
+    library.commit,
+  );
   return (
     <GameScreen
+      names={match.names}
+      saveError={error}
+      focused={focused}
       session={session}
       onTapSquare={tapSquare}
       onUndo={undo}
       onRestart={restart}
-      onOpenRules={() => router.push('/rules')}
-      onBack={() => router.back()}
+      onOpenRules={once(() => router.push('/rules'))}
+      onBack={once(() => {
+        void library.flush();
+        if (router.canGoBack()) router.back();
+        else router.replace('/');
+      })}
     />
   );
 }

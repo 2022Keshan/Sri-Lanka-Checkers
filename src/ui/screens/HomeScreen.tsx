@@ -1,3 +1,4 @@
+import { Action } from './Preferences';
 import { withClick } from '../../audio/sounds';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -23,6 +24,9 @@ export const RULES_STATUS_LABEL = `Rules approved - v${RULE_SET_VERSION}`;
 
 export interface HomeScreenProps {
   /** Starts a fresh two-player match. Absent only in isolated component tests. */
+  readonly onContinue?: (() => void) | undefined;
+  readonly onSettings?: () => void;
+  readonly error?: string;
   readonly onOpenRules?: () => void;
   readonly onNewGame?: (() => void) | undefined;
 }
@@ -32,7 +36,13 @@ export interface HomeScreenProps {
  *
  * The brand and actions are centred on tall screens and scroll on short ones.
  */
-export default function HomeScreen({ onNewGame, onOpenRules }: HomeScreenProps) {
+export default function HomeScreen({
+  onNewGame,
+  onOpenRules,
+  onSettings,
+  onContinue,
+  error,
+}: HomeScreenProps) {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <FeltBackdrop />
@@ -42,7 +52,7 @@ export default function HomeScreen({ onNewGame, onOpenRules }: HomeScreenProps) 
         bounces={false}
       >
         <View style={styles.hero}>
-          <Emblem size={112} />
+          <Emblem size={88} />
           <Text style={styles.kicker} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
             SRI LANKA
           </Text>
@@ -72,6 +82,13 @@ export default function HomeScreen({ onNewGame, onOpenRules }: HomeScreenProps) 
         </View>
 
         <View style={styles.actions}>
+          {error ? (
+            <Text style={styles.hint} accessibilityRole="alert">
+              {error}
+            </Text>
+          ) : null}
+          {onContinue && <Action label="Continue Game" primary run={onContinue} />}
+
           <Pressable
             testID="new-game"
             accessibilityRole="button"
@@ -81,7 +98,11 @@ export default function HomeScreen({ onNewGame, onOpenRules }: HomeScreenProps) 
             onPress={withClick(onNewGame)}
             style={({ pressed }) => [
               styles.button,
-              onNewGame === undefined ? styles.buttonDisabled : styles.buttonPrimary,
+              onNewGame === undefined
+                ? styles.buttonDisabled
+                : onContinue
+                  ? { backgroundColor: colors.accent }
+                  : styles.buttonPrimary,
               pressed ? styles.pressed : null,
             ]}
           >
@@ -98,7 +119,7 @@ export default function HomeScreen({ onNewGame, onOpenRules }: HomeScreenProps) 
 
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Rules"
+            accessibilityLabel="How to Play"
             disabled={!onOpenRules}
             onPress={withClick(onOpenRules)}
             style={({ pressed }) => [
@@ -109,10 +130,11 @@ export default function HomeScreen({ onNewGame, onOpenRules }: HomeScreenProps) 
               },
             ]}
           >
-            <Text style={styles.buttonPrimaryText}>Rules</Text>
+            <Text style={styles.buttonPrimaryText}>How to Play</Text>
           </Pressable>
+          {onSettings && <Action label="Settings" run={onSettings} />}
           <Text style={styles.hint} maxFontSizeMultiplier={layout.maxFontScale}>
-            Two players share this device. Ivory moves first. The current match is not saved.
+            Two players share this device. Ivory moves first. Completed turns save automatically.
           </Text>
         </View>
 
@@ -144,7 +166,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
     paddingBottom: spacing.lg,
-    gap: spacing.lg,
+    gap: spacing.md,
   },
   hero: {
     alignItems: 'center',

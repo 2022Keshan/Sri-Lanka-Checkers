@@ -2,7 +2,7 @@
 
 Session state and persistence adapters.
 
-Current (M5):
+Current (M6):
 
 | Path | Role |
 |---|---|
@@ -32,4 +32,10 @@ stay on the supplied board and are painted as pending removals.
 Undo delegates to `canUndo`/`undo`; restart builds a fresh engine initial state.
 
 Boundary: may import from `src/core`; must not import from `src/ui` or `app`.
-No persistence is implemented in M5; the match lives only in memory.
+## Local persistence
+
+The app root waits for `library.load()` before mounting interactive routes. The singleton in `library.ts` adapts AsyncStorage to `createLibrary` in `persistence.ts`. Tests inject a memory adapter. The match record contains engine JSON from `serialize`, never the temporary display board. Reads call `deserialize`. The hook forwards only changed engine references. A stale callback cannot commit over a newer position.
+
+Each key has a single writer. A new pending value replaces any queued intermediate revision. A failed write stays pending for retry on the next change, exit or background flush. Partial captures never enter this queue. Terminal positions stay marked complete.
+
+`settings.ts` validates version 1 settings and normalizes names. `bindSound.ts` synchronizes the audio service and settings in both directions. Future names and current match names have separate actions.

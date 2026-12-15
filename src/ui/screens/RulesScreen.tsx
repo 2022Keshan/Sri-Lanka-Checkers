@@ -97,7 +97,7 @@ export const RULE_SECTIONS: readonly RuleSection[] = [
     paragraphs: [
       'Undo is unlimited in local two-player play and steps back one completed move at a time. It is unavailable in the middle of a capture chain.',
       'Restart asks for confirmation, then sets up a fresh match with no history from the previous game.',
-      'The current match is not saved. Leaving the game or closing the app loses the position.',
+      'Completed turns save on this device. Resume from Continue Game. An unfinished capture restarts from the last completed turn.',
     ],
   },
   {

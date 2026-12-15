@@ -45,7 +45,7 @@ describe('HomeScreen', () => {
     await render(<HomeScreen onNewGame={jest.fn()} />);
 
     expect(screen.getByText(/Two players share this device/)).toBeOnTheScreen();
-    expect(screen.getByText(/not saved/)).toBeOnTheScreen();
+    expect(screen.getByText(/save automatically/)).toBeOnTheScreen();
 
     for (const text of ['New Game', 'Checkers']) {
       expect(screen.getByText(text).props.numberOfLines).toBe(1);

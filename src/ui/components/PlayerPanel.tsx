@@ -20,7 +20,7 @@ import { WoodGrain } from './Texture';
 export interface PlayerPanelProps {
   readonly color: Color;
   /** Display name; falls back to the side's colour name. */
-  readonly name?: string;
+  readonly name?: string | undefined;
   /** Men and kings still on the board, supplied by the engine. */
   readonly piecesRemaining: number;
   /** Pieces this side has captured from the opponent. */
@@ -48,7 +48,8 @@ export function PlayerPanel({
   captured,
   isActive,
 }: PlayerPanelProps) {
-  const displayName = name ?? SIDE_LABEL[color];
+  const custom = name && name !== SIDE_LABEL[color];
+  const displayName = custom ? SIDE_LABEL[color] + ' · ' + name : SIDE_LABEL[color];
   const status = isActive ? TURN_LABEL.active : TURN_LABEL.idle;
 
   return (
@@ -67,7 +68,13 @@ export function PlayerPanel({
         </View>
         <View style={styles.names}>
           <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
-            {displayName}
+            {custom ? (
+              <>
+                {SIDE_LABEL[color]} · <Text>{name}</Text>
+              </>
+            ) : (
+              displayName
+            )}
           </Text>
           <Text style={styles.meta} numberOfLines={2} maxFontSizeMultiplier={layout.maxFontScale}>
             {`${piecesRemaining} pieces · ${captured} captured`}

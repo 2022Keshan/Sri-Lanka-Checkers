@@ -1,6 +1,8 @@
 import { sounds, useSoundEnabled } from '../../audio/sounds';
-import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useMemo, useState, useEffect } from 'react';
+
+import type { Names } from '@state/settings';
+import { BackHandler, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { Square } from '@core/index';
@@ -18,6 +20,9 @@ import { buildGameView, type MessageTone } from '../gameViewModel';
 import type { GameSession } from '@state/gameSession';
 
 export interface GameScreenProps {
+  readonly names?: Names;
+  readonly saveError?: string;
+  readonly focused?: boolean;
   /** Complete gameplay session; the screen never creates or mutates it. */
   readonly session: GameSession;
   /** Reports the engine index of a tapped playable square. */
@@ -37,7 +42,7 @@ const MESSAGE_COLOUR: Record<MessageTone, string> = {
   success: colors.success,
 };
 
-const MEMORY_NOTE = 'This match lives in memory · closing the app loses it';
+const MEMORY_NOTE = 'Completed turns save automatically on this device.';
 
 /**
  * Fully playable two-player gameplay screen (M5).
@@ -48,6 +53,9 @@ const MEMORY_NOTE = 'This match lives in memory · closing the app loses it';
  */
 export function GameScreen({
   session,
+  names,
+  saveError,
+  focused,
   onTapSquare,
   onUndo,
   onRestart,
@@ -80,6 +88,14 @@ export function GameScreen({
     onBack?.();
   };
 
+  useEffect(() => {
+    if (!focused) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      requestLeave();
+      return true;
+    });
+    return () => sub.remove();
+  });
   const actions: readonly ControlAction[] = [
     {
       key: 'undo',
@@ -116,6 +132,7 @@ export function GameScreen({
 
         <PlayerPanel
           color="ebony"
+          name={names?.ebony}
           piecesRemaining={view.ebony.remaining}
           captured={view.ebony.captured}
           isActive={active && view.turn === 'ebony'}
@@ -158,6 +175,7 @@ export function GameScreen({
 
         <PlayerPanel
           color="ivory"
+          name={names?.ivory}
           piecesRemaining={view.ivory.remaining}
           captured={view.ivory.captured}
           isActive={active && view.turn === 'ivory'}
@@ -173,13 +191,13 @@ export function GameScreen({
 
         <GameControls actions={actions} />
 
-        <Text
-          testID="game-note"
-          style={styles.note}
-          numberOfLines={2}
-          maxFontSizeMultiplier={layout.maxFontScale}
-        >
-          {MEMORY_NOTE}
+        <Text testID="game-note" style={styles.note} maxFontSizeMultiplier={layout.maxFontScale}>
+          {saveError ||
+            (view.chainActive
+              ? 'Finish this capture to save the turn.'
+              : active
+                ? MEMORY_NOTE
+                : 'Match complete.')}
         </Text>
       </ScrollView>
 
@@ -199,7 +217,12 @@ export function GameScreen({
       <ConfirmDialog
         visible={leaveVisible}
         title="Leave match?"
-        message="Return to the menu and abandon this match? The current position will be lost."
+        message={
+          saveError ||
+          (view.chainActive
+            ? 'Your last completed turn is saved. You’ll replay this capture from the start.'
+            : 'Your completed turns will be saved. Choose Continue Game to return.')
+        }
         confirmLabel="Leave"
         onConfirm={() => {
           setLeaveVisible(false);
