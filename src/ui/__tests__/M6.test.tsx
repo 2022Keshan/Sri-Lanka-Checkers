@@ -34,13 +34,13 @@ it('locks repeated navigation before a transition finishes', async () => {
   hook.result.current(run)();
   expect(run).toHaveBeenCalledTimes(1);
 });
-it('offers local setup with two clearly unavailable modes', async () => {
+it('offers local and computer setup with online unavailable', async () => {
   const start = jest.fn();
   await render(
     <ModesScreen initial={defaults.names} replace={false} start={start} back={jest.fn()} />,
   );
   expect(screen.getByText('Local Multiplayer')).toBeOnTheScreen();
-  expect(screen.getByLabelText(/Player vs Computer, Coming Soon/)).toBeDisabled();
+  expect(screen.getByLabelText('Player vs Computer')).toBeEnabled();
   expect(screen.getByLabelText(/Online Multiplayer, Coming Soon/)).toBeDisabled();
   await fireEvent.changeText(screen.getByLabelText('Player Ivory'), '  Mal  ');
   await fireEvent.changeText(screen.getByLabelText('Player Ebony'), ' ');

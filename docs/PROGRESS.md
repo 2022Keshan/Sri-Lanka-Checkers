@@ -1,21 +1,27 @@
 # Development Progress Report
 
-Updated 2026-12-15. M5 and M5-R1 accepted. M6 awaits device acceptance.
+Updated 2026-12-15. M6 accepted for progression. M7 awaits device review.
 
 ## Status
 
 | Item | State |
 |---|---|
-| Overall phase | Offline two-player gameplay implemented |
-| Current milestone | [M6 local saves, settings and modes](M6_PERSISTENCE_AND_SETTINGS_ACCEPTANCE_REPORT.md) |
-| Next milestone | M7 remains closed pending approval |
+| Overall phase | Offline Local Multiplayer and Player vs Computer |
+| Current milestone | [M7 offline computer opponent](M7_PLAYER_VS_COMPUTER_ACCEPTANCE_REPORT.md) |
+| Next milestone | No subsequent milestone started |
 | Blocking item | User's physical-device acceptance of the complete match flow |
 | Engine code | Frozen since M3.7; M5 changes no engine API, behaviour or serialization |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
-| Android device check | M6 persistence and navigation checks pending |
+| Android device check | M7 opponent, lifecycle and responsiveness pending |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
-| Git | M5-R1 published at `0128809`. M6 local only. |
+| Git | M6 published at `673d2b4`. M7 local only. |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
+
+## M7 results
+
+Easy chooses a random legal turn. Medium, Hard and Expert apply progressively larger search budgets to complete engine moves. The human plays Ivory and paired Undo restores the last human choice. Pending replies pause during confirmations, screen changes and backgrounding. Computer saves retain their level. Existing Local Multiplayer saves remain supported.
+
+All 562 tests passed in 43 suites. Repository branch coverage reached 92.04%. The engine remains unchanged. Clean install, typecheck, lint and Android export passed. Expo Doctor still flags six pre-existing version differences.
 
 ## M6 results
 

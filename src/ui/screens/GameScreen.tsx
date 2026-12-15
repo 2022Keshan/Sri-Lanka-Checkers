@@ -2,6 +2,9 @@ import { sounds, useSoundEnabled } from '../../audio/sounds';
 import { useMemo, useState, useEffect } from 'react';
 
 import type { Names } from '@state/settings';
+import { useComputerTurn } from '@state/useComputerTurn';
+import type { GameSessionController } from '@state/useGameSession';
+import type { Difficulty } from '../../ai/computer';
 import { BackHandler, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -21,6 +24,8 @@ import type { GameSession } from '@state/gameSession';
 
 export interface GameScreenProps {
   readonly names?: Names;
+  readonly difficulty?: Difficulty | undefined;
+  readonly onReply?: GameSessionController['reply'];
   readonly saveError?: string;
   readonly focused?: boolean;
   /** Complete gameplay session; the screen never creates or mutates it. */
@@ -54,6 +59,8 @@ const MEMORY_NOTE = 'Completed turns save automatically on this device.';
 export function GameScreen({
   session,
   names,
+  difficulty,
+  onReply,
   saveError,
   focused,
   onTapSquare,
@@ -64,9 +71,19 @@ export function GameScreen({
 }: GameScreenProps) {
   const enabled = useSoundEnabled();
   const { width } = useWindowDimensions();
-  const view = useMemo(() => buildGameView(session), [session]);
+  const thinking =
+    !!difficulty &&
+    session.engineState.turn === 'ebony' &&
+    session.engineState.status.kind === 'active';
+  const view = useMemo(() => buildGameView(session, thinking), [session, thinking]);
   const [restartVisible, setRestartVisible] = useState(false);
   const [leaveVisible, setLeaveVisible] = useState(false);
+  useComputerTurn(
+    session.engineState,
+    difficulty,
+    !!focused && !leaveVisible && !restartVisible,
+    onReply,
+  );
 
   // First-frame estimate before the slot reports its real size.
   const fallback = computeBoardMetrics({
@@ -145,7 +162,7 @@ export function GameScreen({
             style={[styles.message, { color: MESSAGE_COLOUR[view.message.tone] }]}
             maxFontSizeMultiplier={layout.maxFontScale}
           >
-            {view.message.text}
+            {thinking ? 'Computer is thinking…' : view.message.text}
           </Text>
         ) : null}
 
@@ -168,8 +185,8 @@ export function GameScreen({
             geometry={view.geometry}
             cellSize={cellSize}
             highlights={view.highlights}
-            onSquarePress={active ? onTapSquare : undefined}
-            disabled={!active}
+            onSquarePress={active && !thinking ? onTapSquare : undefined}
+            disabled={!active || thinking}
           />
         </View>
 
@@ -196,7 +213,9 @@ export function GameScreen({
             (view.chainActive
               ? 'Finish this capture to save the turn.'
               : active
-                ? MEMORY_NOTE
+                ? difficulty
+                  ? 'Player vs Computer · ' + difficulty + ' · Autosave'
+                  : MEMORY_NOTE
                 : 'Match complete.')}
         </Text>
       </ScrollView>

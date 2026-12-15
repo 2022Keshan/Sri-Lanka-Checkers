@@ -92,8 +92,10 @@ below 272 dp of usable width. Counts can wrap. Turn badges retain full labels.
 The board has a 4 dp inset per edge. Pieces use 86% of each cell before rounding.
 The original emblem stays on Home. PieceShowcase remains development-only.
 
-## M6 navigation
+## M7 navigation
 
-Home offers Continue Game only for an active match. New Game opens local setup with optional names. Computer and online modes are informational only. Starting replaces the setup route with gameplay. A replacement confirmation protects unfinished matches. Settings provides sound, separate editors for defaults and current names, confirmed reset, version information and How to Play.
+Home offers Continue Game for an active match. New Game defaults to Local Multiplayer. Player vs Computer exposes four difficulty choices and one human name. Online play remains disabled. Confirmation protects unfinished matches. Current computer matches keep Ebony labelled Computer. Settings still edits both future default names.
+
+While Ebony thinks, the screen shows the level, suppresses selectable markers and locks square taps. Previous move markings and controls remain available. Leaving the screen or opening a confirmation pauses the opponent.
 
 `Preferences.tsx` contains these screens and shared controls. `useNavigationGuard` locks a route after a navigation tap until focus returns. Rules opens over the game. Hardware Back on a focused match follows the header's leave flow. The approved M5-R1 board and toolbar are unchanged.

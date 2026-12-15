@@ -367,7 +367,7 @@ function chooseLanding(session: GameSession, landing: Square): GameSession {
   };
 }
 
-function commitMove(session: GameSession, move: Move): GameSession {
+export function commitMove(session: GameSession, move: Move): GameSession {
   const mover = session.engineState.turn;
   try {
     const next = applyMove(session.engineState, move);
@@ -423,10 +423,6 @@ function matchesPrefix(move: Move, prefix: readonly Square[]): boolean {
   return true;
 }
 
-function withFeedback(
-  session: GameSession,
-  kind: FeedbackKind,
-  message: string,
-): GameSession {
+function withFeedback(session: GameSession, kind: FeedbackKind, message: string): GameSession {
   return { ...session, feedback: { kind, message } };
 }

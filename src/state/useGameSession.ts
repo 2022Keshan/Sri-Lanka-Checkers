@@ -1,10 +1,12 @@
 import { sounds, tapCues } from '../audio/sounds';
 import { useCallback, useRef, useState } from 'react';
 
-import type { Square } from '@core/index';
+import type { Square, GameState, Move } from '@core/index';
+import type { Difficulty } from '../ai/computer';
 
 import {
   createGameSession,
+  commitMove,
   restartSession,
   tapSquare,
   undoSession,
@@ -13,6 +15,7 @@ import {
 
 export interface GameSessionController {
   readonly session: GameSession;
+  readonly reply: (position: GameState, move: Move) => void;
   /** Reports one board tap; the pure session decides what it means. */
   readonly tapSquare: (square: Square) => void;
   /** Restores the previous completed state through the engine. */
@@ -30,6 +33,7 @@ export function useGameSession(
     after: GameSession['engineState'],
     restart: boolean,
   ) => void,
+  difficulty?: Difficulty,
 ): GameSessionController {
   const [session, setSession] = useState(() => initial ?? createGameSession());
   const latest = useRef(session);
@@ -45,13 +49,39 @@ export function useGameSession(
   const tap = useCallback(
     (square: Square) => {
       const before = latest.current;
+      if (difficulty && before.engineState.turn === 'ebony') return;
       const after = tapSquare(before, square);
       commit(after);
       sounds.play(...tapCues(before, after));
     },
-    [commit],
+    [commit, difficulty],
   );
-  const undo = useCallback(() => commit(undoSession(latest.current)), [commit]);
+  const reply = useCallback(
+    (position: GameState, move: Move) => {
+      const before = latest.current;
+      if (
+        !difficulty ||
+        position !== before.engineState ||
+        position.turn !== 'ebony' ||
+        position.status.kind !== 'active'
+      )
+        return;
+      const after = commitMove(before, move);
+      commit(after);
+      const cues = tapCues(before, after);
+      if (move.captures.length > 1 && cues[0] === 'capture')
+        cues.splice(0, 1, ...Array<'jump'>(move.captures.length).fill('jump'));
+      sounds.play(...cues);
+    },
+    [commit, difficulty],
+  );
+  const undo = useCallback(() => {
+    const before = latest.current;
+    let next = undoSession(before);
+    if (difficulty && next.engineState !== before.engineState && next.engineState.turn === 'ebony')
+      next = undoSession(next);
+    commit(next);
+  }, [commit, difficulty]);
   const restart = useCallback(() => commit(restartSession(), true), [commit]);
-  return { session, tapSquare: tap, undo, restart };
+  return { session, tapSquare: tap, undo, restart, reply };
 }

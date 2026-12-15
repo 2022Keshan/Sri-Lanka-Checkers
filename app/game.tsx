@@ -23,13 +23,16 @@ function Play({ match, error }: { match: Match; error: string }) {
       };
     }, []),
   );
-  const { session, tapSquare, undo, restart } = useGameSession(
+  const { session, tapSquare, undo, restart, reply } = useGameSession(
     createGameSession(match.engine),
     library.commit,
+    match.difficulty,
   );
   return (
     <GameScreen
       names={match.names}
+      difficulty={match.difficulty}
+      onReply={reply}
       saveError={error}
       focused={focused}
       session={session}

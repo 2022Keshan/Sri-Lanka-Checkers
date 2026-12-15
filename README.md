@@ -11,7 +11,7 @@ A mobile implementation of **traditional Sri Lankan Dam (checkers)** on a **12×
 | Stack | React Native 0.88 + Expo SDK 58 + TypeScript |
 | First game mode | Offline two-player (hot-seat) |
 | Repo | https://github.com/2022Keshan/Sri-Lanka-Checkers |
-| Status | M5-R1 accepted. [M6 save and resume](docs/M6_PERSISTENCE_AND_SETTINGS_ACCEPTANCE_REPORT.md) awaits device acceptance. |
+| Status | M6 accepted. [M7 offline Player vs Computer](docs/M7_PLAYER_VS_COMPUTER_ACCEPTANCE_REPORT.md) awaits device review. |
 
 ## Rules are approved
 
@@ -40,6 +40,7 @@ app/                 Expo Router screens (routing only)
   _layout.tsx        Root stack, safe area, status bar
   index.tsx          Home route -> src/ui/screens/HomeScreen
 src/
+  ai/                Offline opponent and difficulty budgets
   core/              Pure game engine: rules, movegen, apply, undo, status
   state/             Gameplay session, local saves and preferences
   ui/                Components, screens and the game view model
@@ -84,7 +85,8 @@ See [docs/LOCAL_VALIDATION.md](docs/LOCAL_VALIDATION.md) for what each step prov
 
 1. Install **Expo Go** on an Android phone.
 2. Run `npm start` on this machine and scan the QR code with the phone on the same network.
-3. Choose New Game, set optional player names and tap Start Game. Use Continue Game to return to an unfinished match. Settings controls sound and names. How to Play opens the approved rules.
+3. Choose New Game and select Local Multiplayer or Player vs Computer. Set names and, against the computer, select Easy, Medium, Hard or Expert. Tap Start Game.
+4. You play Ivory and move first against Ebony. Undo returns to your previous decision. In Local Multiplayer it still reverses one turn. Continue Game restores the saved mode and difficulty. Settings controls sound and names. How to Play explains the rules.
 
 One local match and its undo history live in unencrypted AsyncStorage. Each completed turn is saved. An interrupted capture restarts from the previous committed position. Clearing app data removes saves and preferences.
 

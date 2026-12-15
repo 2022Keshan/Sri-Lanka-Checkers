@@ -7,7 +7,7 @@ describe('HomeScreen', () => {
     await render(<HomeScreen />);
 
     expect(screen.getByText('Checkers')).toBeOnTheScreen();
-    expect(screen.getByText('Traditional 12 × 12 · two players · offline')).toBeOnTheScreen();
+    expect(screen.getByText('Traditional 12 × 12 · offline')).toBeOnTheScreen();
     expect(screen.getByLabelText('Sri Lanka Checkers')).toBeOnTheScreen();
   });
 
@@ -44,7 +44,7 @@ describe('HomeScreen', () => {
   it('explains the offline two-player setup and keeps labels on one line', async () => {
     await render(<HomeScreen onNewGame={jest.fn()} />);
 
-    expect(screen.getByText(/Two players share this device/)).toBeOnTheScreen();
+    expect(screen.getByText(/Play offline with a friend or the computer/)).toBeOnTheScreen();
     expect(screen.getByText(/save automatically/)).toBeOnTheScreen();
 
     for (const text of ['New Game', 'Checkers']) {

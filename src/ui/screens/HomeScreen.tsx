@@ -67,7 +67,7 @@ export default function HomeScreen({
           </Text>
           <View style={styles.rule} />
           <Text style={styles.subtitle} maxFontSizeMultiplier={layout.maxFontScale}>
-            Traditional 12 × 12 · two players · offline
+            Traditional 12 × 12 · offline
           </Text>
         </View>
 
@@ -134,7 +134,8 @@ export default function HomeScreen({
           </Pressable>
           {onSettings && <Action label="Settings" run={onSettings} />}
           <Text style={styles.hint} maxFontSizeMultiplier={layout.maxFontScale}>
-            Two players share this device. Ivory moves first. Completed turns save automatically.
+            Play offline with a friend or the computer. Ivory moves first. Completed turns save
+            automatically.
           </Text>
         </View>
 

@@ -12,9 +12,9 @@ export default function Modes() {
       initial={settings.names}
       replace={unfinished(match) || !!gameError}
       back={once(() => router.back())}
-      start={(names) =>
+      start={(names, difficulty) =>
         once(() => {
-          library.start(names);
+          library.start(names, difficulty);
           router.replace('/game');
         })()
       }

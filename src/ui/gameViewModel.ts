@@ -1,9 +1,4 @@
-import {
-  canUndo,
-  type Color,
-  type GameStatus,
-  type PieceCode,
-} from '@core/index';
+import { canUndo, type Color, type GameStatus, type PieceCode } from '@core/index';
 
 import {
   capturingSquares,
@@ -61,13 +56,13 @@ function other(color: Color): Color {
  * status all come from the engine through the session; the view model only
  * chooses which pre-computed visual state belongs to each square.
  */
-export function buildGameView(session: GameSession): GameView {
+export function buildGameView(session: GameSession, computerTurn = false): GameView {
   const base = buildBoardViewModel(session.engineState);
 
   return {
     ...base,
     board: displayBoard(session),
-    highlights: buildHighlights(session),
+    highlights: buildHighlights(session, computerTurn),
     turn: session.engineState.turn,
     status: session.engineState.status,
     result: buildGameResult(session.engineState.status),
@@ -84,6 +79,7 @@ export function buildGameView(session: GameSession): GameView {
  */
 export function buildHighlights(
   session: GameSession,
+  computerTurn = false,
 ): Readonly<Record<number, SquareHighlight>> {
   const highlights: Record<number, SquareHighlight> = {};
 
@@ -95,7 +91,7 @@ export function buildHighlights(
     }
   }
 
-  if (session.engineState.status.kind !== 'active') {
+  if (computerTurn || session.engineState.status.kind !== 'active') {
     return highlights;
   }
 
@@ -116,9 +112,7 @@ export function buildHighlights(
   }
 
   for (const option of destinationOptions(session)) {
-    highlights[option.square] = option.captures
-      ? 'capture-destination'
-      : 'legal-destination';
+    highlights[option.square] = option.captures ? 'capture-destination' : 'legal-destination';
   }
 
   if (isChainActive(session)) {

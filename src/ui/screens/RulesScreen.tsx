@@ -96,6 +96,7 @@ export const RULE_SECTIONS: readonly RuleSection[] = [
     title: 'Undo and restart',
     paragraphs: [
       'Undo is unlimited in local two-player play and steps back one completed move at a time. It is unavailable in the middle of a capture chain.',
+      'Against the computer, you play Ivory. Undo takes back your last turn and the computer reply, if played. Difficulty changes how the computer chooses moves. The same rules apply.',
       'Restart asks for confirmation, then sets up a fresh match with no history from the previous game.',
       'Completed turns save on this device. Resume from Continue Game. An unfinished capture restarts from the last completed turn.',
     ],

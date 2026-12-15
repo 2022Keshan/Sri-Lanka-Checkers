@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { levels, type Difficulty } from '../../ai/computer';
 import { Pressable, Text, View, TextInput, ScrollView, StyleSheet, Switch } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, wood, spacing, control, radius, layout, typography, fonts } from '@theme/index';
@@ -54,29 +55,33 @@ function NameFields({
   names,
   change,
   prefix,
+  computer = false,
 }: {
+  computer?: boolean;
   names: Names;
   change: (n: Names) => void;
   prefix: string;
 }) {
   return (
     <>
-      {(['ivory', 'ebony'] as const).map((side) => (
-        <View key={side}>
-          <Text style={s.body}>
-            {side === 'ivory' ? 'Player 1 · Ivory · moves first' : 'Player 2 · Ebony'}
-          </Text>
-          <TextInput
-            accessibilityLabel={prefix + ' ' + defaults.names[side]}
-            value={names[side]}
-            placeholder={defaults.names[side]}
-            placeholderTextColor={wood.walnutLight}
-            maxLength={nameLimit}
-            style={s.input}
-            onChangeText={(v) => change({ ...names, [side]: v })}
-          />
-        </View>
-      ))}
+      {(['ivory', 'ebony'] as const)
+        .filter((side) => !computer || side === 'ivory')
+        .map((side) => (
+          <View key={side}>
+            <Text style={s.body}>
+              {side === 'ivory' ? 'Player 1 · Ivory · moves first' : 'Player 2 · Ebony'}
+            </Text>
+            <TextInput
+              accessibilityLabel={prefix + ' ' + defaults.names[side]}
+              value={names[side]}
+              placeholder={defaults.names[side]}
+              placeholderTextColor={wood.walnutLight}
+              maxLength={nameLimit}
+              style={s.input}
+              onChangeText={(v) => change({ ...names, [side]: v })}
+            />
+          </View>
+        ))}
     </>
   );
 }
@@ -93,21 +98,70 @@ export function ModesScreen({
 }: {
   initial: Names;
   replace: boolean;
-  start: (names: Names) => void;
+  start: (names: Names, difficulty?: Difficulty) => void;
   back: () => void;
 }) {
   const [names, setNames] = useState(initial);
   const [confirm, setConfirm] = useState(false);
-  const begin = () => start(cleanNames(names));
+  const [computer, setComputer] = useState(false);
+  const [difficulty, setDifficulty] = useState<Difficulty>('Medium');
+  const begin = () =>
+    computer
+      ? start({ ...cleanNames(names), ebony: 'Computer' }, difficulty)
+      : start(cleanNames(names));
+  const mode = computer ? 'computer' : 'local';
+  function option(label: string, selected: boolean, choose: () => void) {
+    return (
+      <Pressable
+        key={label}
+        accessibilityLabel={label}
+        accessibilityRole="radio"
+        accessibilityState={{ checked: selected }}
+        onPress={withClick(choose)}
+        style={({ pressed }) => [
+          s.button,
+          {
+            flexGrow: 1,
+            flexBasis: '45%',
+            backgroundColor: selected ? colors.accent : colors.backgroundDeep,
+            opacity: pressed ? 0.75 : 1,
+          },
+        ]}
+      >
+        <Text style={[s.action, { color: selected ? control.edge : colors.text }]}>
+          {selected ? '✓ ' : ''}
+          {label}
+        </Text>
+      </Pressable>
+    );
+  }
   return (
     <Page title="New Game" back={back}>
+      <View style={s.options}>
+        {option(modes.local[0], !computer, () => setComputer(false))}
+        {option(modes.computer[0], computer, () => setComputer(true))}
+      </View>
       <View style={s.card}>
-        <Text style={s.heading}>{modes.local[0]}</Text>
-        <Text style={s.body}>{modes.local[1]}</Text>
-        <NameFields names={names} change={setNames} prefix="Player" />
+        <Text style={s.heading}>{modes[mode][0]}</Text>
+        <Text style={s.body}>
+          {computer
+            ? 'Play offline as Ivory. You move first. The computer plays Ebony.'
+            : modes.local[1]}
+        </Text>
+        {computer && (
+          <>
+            <Text style={s.link}>Difficulty</Text>
+            <View style={s.options}>
+              {levels.map((level) =>
+                option(level, difficulty === level, () => setDifficulty(level)),
+              )}
+            </View>
+          </>
+        )}
+        <NameFields computer={computer} names={names} change={setNames} prefix="Player" />
         <Action label="Start Game" primary run={() => (replace ? setConfirm(true) : begin())} />
       </View>
-      {(['computer', 'online'] as const).map((mode) => (
+      {(['online'] as const).map((mode) => (
         <View
           key={mode}
           accessible
@@ -139,7 +193,9 @@ function NameEditor({
   title,
   initial,
   save,
+  computer = false,
 }: {
+  computer?: boolean;
   title: string;
   initial: Names;
   save: (n: Names) => void;
@@ -156,6 +212,7 @@ function NameEditor({
           setDraft(value);
         }}
         prefix={title}
+        computer={computer}
       />
       <Action
         label={'Apply ' + title.toLowerCase()}
@@ -171,6 +228,7 @@ function NameEditor({
   );
 }
 interface Props {
+  computer?: boolean;
   settings: Settings;
   current: Names | null;
   version: string;
@@ -181,6 +239,7 @@ interface Props {
   back: () => void;
 }
 export function SettingsScreen({
+  computer = false,
   settings,
   current,
   version,
@@ -213,7 +272,14 @@ export function SettingsScreen({
         initial={settings.names}
         save={(names) => configure({ ...settings, names })}
       />
-      {current && <NameEditor title="Current match names" initial={current} save={rename} />}
+      {current && (
+        <NameEditor
+          computer={computer}
+          title="Current match names"
+          initial={current}
+          save={rename}
+        />
+      )}
       <Action label="Reset to Defaults" run={() => setConfirm(true)} />
       <ConfirmDialog
         visible={confirm}
@@ -243,6 +309,7 @@ export function SettingsScreen({
   );
 }
 const s = StyleSheet.create({
+  options: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   page: { width: '100%', maxWidth: 520, alignSelf: 'center', padding: spacing.md, gap: spacing.md },
   back: {
     minHeight: layout.minTouchTarget,

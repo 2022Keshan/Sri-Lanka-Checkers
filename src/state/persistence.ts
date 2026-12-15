@@ -1,5 +1,6 @@
 import { serialize, deserialize, RULE_SET_VERSION, type GameState } from '@core/index';
 import { createGameSession } from './gameSession';
+import { isDifficulty, type Difficulty } from '../ai/computer';
 import {
   defaults,
   cleanNames,
@@ -12,6 +13,7 @@ import {
 export type Mode = 'local' | 'computer' | 'online';
 export interface Match {
   mode: Mode;
+  difficulty?: Difficulty;
   names: Names;
   created: number;
   saved: number;
@@ -49,7 +51,9 @@ export function decode(raw: string): Match {
   if (
     v.version !== 1 ||
     v.rules !== RULE_SET_VERSION ||
-    v.mode !== 'local' ||
+    !(v.mode === 'local'
+      ? v.difficulty === undefined
+      : v.mode === 'computer' && isDifficulty(v.difficulty) && v.names?.ebony === 'Computer') ||
     !validNames(v.names) ||
     !Number.isSafeInteger(v.created) ||
     v.created <= 0 ||
@@ -61,7 +65,14 @@ export function decode(raw: string): Match {
     throw Error('Invalid match');
   const engine = deserialize(v.engine);
   if (engine.history.length !== engine.ply) throw Error('Incomplete history');
-  return { mode: v.mode, names: v.names, created: v.created, saved: v.saved, engine };
+  return {
+    mode: v.mode,
+    ...(v.mode === 'computer' ? { difficulty: v.difficulty } : {}),
+    names: v.names,
+    created: v.created,
+    saved: v.saved,
+    engine,
+  };
 }
 
 export function createLibrary(storage: StoragePort) {
@@ -142,10 +153,18 @@ export function createLibrary(storage: StoragePort) {
     update({ match });
     void game(match);
   }
-  function start(names: Names) {
+  function start(names: Names, difficulty?: Difficulty) {
     const engine = createGameSession().engineState;
     const now = Date.now();
-    save({ mode: 'local', names: cleanNames(names), created: now, saved: now, engine });
+    const players = cleanNames(names);
+    save({
+      ...(difficulty
+        ? { mode: 'computer', difficulty, names: { ...players, ebony: 'Computer' } }
+        : { mode: 'local', names: players }),
+      created: now,
+      saved: now,
+      engine,
+    });
   }
   function commit(previous: GameState, engine: GameState, restart = false) {
     const m = state.match;
@@ -156,7 +175,7 @@ export function createLibrary(storage: StoragePort) {
   function rename(names: Names) {
     const m = state.match;
     if (!m || !unfinished(m)) return;
-    const next = cleanNames(names);
+    const next = cleanNames(m.mode === 'computer' ? { ...names, ebony: 'Computer' } : names);
     if (next.ivory === m.names.ivory && next.ebony === m.names.ebony) return;
     save({ ...m, names: next, saved: Math.max(Date.now(), m.saved) });
   }

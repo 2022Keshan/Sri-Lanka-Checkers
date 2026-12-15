@@ -32,6 +32,12 @@ stay on the supplied board and are painted as pending removals.
 Undo delegates to `canUndo`/`undo`; restart builds a fresh engine initial state.
 
 Boundary: may import from `src/core`; must not import from `src/ui` or `app`.
+## Offline opponent
+
+A validated difficulty in a computer match assigns Ebony to the computer. Local records keep the original version 1 shape. Computer records add difficulty and use the same engine payload. The settings schema is unchanged.
+
+The screen supplies focus and dialog state to useComputerTurn. A generation number invalidates delayed and running searches. The session checks position identity before applying an engine move, dispatching audio and notifying the save layer once. Undo reverses a pending human move or a completed human and computer pair in one persistence update. A pending human capture still cannot be undone.
+
 ## Local persistence
 
 The app root waits for `library.load()` before mounting interactive routes. The singleton in `library.ts` adapts AsyncStorage to `createLibrary` in `persistence.ts`. Tests inject a memory adapter. The match record contains engine JSON from `serialize`, never the temporary display board. Reads call `deserialize`. The hook forwards only changed engine references. A stale callback cannot commit over a newer position.
