@@ -1,3 +1,4 @@
+import { tactile } from '../audio/tactile';
 import { sounds, tapCues } from '../audio/sounds';
 import { useCallback, useRef, useState } from 'react';
 
@@ -35,6 +36,7 @@ export function useGameSession(
   ) => void,
   difficulty?: Difficulty,
   computerSide: GameState['turn'] = 'ebony',
+  haptics = false,
 ): GameSessionController {
   const [session, setSession] = useState(() => initial ?? createGameSession());
   const latest = useRef(session);
@@ -53,9 +55,11 @@ export function useGameSession(
       if (difficulty && before.engineState.turn === computerSide) return;
       const after = tapSquare(before, square);
       commit(after);
-      sounds.play(...tapCues(before, after));
+      const cues = tapCues(before, after);
+      sounds.play(...cues);
+      tactile(haptics, cues);
     },
-    [commit, difficulty, computerSide],
+    [commit, difficulty, computerSide, haptics],
   );
   const reply = useCallback(
     (position: GameState, move: Move, presented = false) => {
@@ -73,8 +77,9 @@ export function useGameSession(
       if (move.captures.length > 1 && cues[0] === 'capture')
         cues.splice(0, 1, ...Array<'jump'>(presented ? 1 : move.captures.length).fill('jump'));
       sounds.play(...cues);
+      tactile(haptics, cues);
     },
-    [commit, difficulty, computerSide],
+    [commit, difficulty, computerSide, haptics],
   );
   const undo = useCallback(() => {
     const before = latest.current;

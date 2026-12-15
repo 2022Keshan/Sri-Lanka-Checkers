@@ -195,7 +195,7 @@ export function createLibrary(storage: StoragePort) {
     save({ ...m, names: next, saved: Math.max(Date.now(), m.saved) });
   }
   function configure(value: Settings) {
-    const settings: Settings = { version: 1, names: cleanNames(value.names), sound: value.sound };
+    const settings: Settings = { ...value, version: 1, names: cleanNames(value.names) };
     update({ settings });
     void prefs(settings);
   }

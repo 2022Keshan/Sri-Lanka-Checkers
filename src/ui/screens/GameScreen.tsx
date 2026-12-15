@@ -1,7 +1,8 @@
+import { useHint, useEnvironment } from '../useAssistance';
+import { defaults, type Names, type Settings } from '@state/settings';
 import { sounds, useSoundEnabled } from '../../audio/sounds';
 import { useMemo, useState, useEffect } from 'react';
 
-import type { Names } from '@state/settings';
 import { useComputerTurn } from '@state/useComputerTurn';
 import type { GameSessionController } from '@state/useGameSession';
 import type { Difficulty } from '../../ai/computer';
@@ -23,6 +24,7 @@ import { buildGameView, type MessageTone } from '../gameViewModel';
 import type { GameSession } from '@state/gameSession';
 
 export interface GameScreenProps {
+  settings?: Settings;
   readonly names?: Names;
   readonly computerSide?: keyof Names | undefined;
   readonly difficulty?: Difficulty | undefined;
@@ -59,6 +61,7 @@ const MEMORY_NOTE = 'Completed turns save automatically on this device.';
  */
 export function GameScreen({
   session,
+  settings = defaults,
   names,
   difficulty,
   computerSide = 'ebony',
@@ -79,28 +82,31 @@ export function GameScreen({
     session.engineState.status.kind === 'active';
   const [restartVisible, setRestartVisible] = useState(false);
   const [leaveVisible, setLeaveVisible] = useState(false);
+  const { foreground, reduced } = useEnvironment();
+  const available = !!focused && foreground && !restartVisible && !leaveVisible;
+  const motion = available && settings.animations && !settings.reducedMotion && !reduced;
+  const hint = useHint(session, available && settings.hints && !thinking);
   const frame = useComputerTurn(
     session.engineState,
     difficulty,
     !!focused && !leaveVisible && !restartVisible,
     onReply,
     computerSide,
+    settings.haptics,
   );
-  const view = useMemo(
+  const presentation = useMemo(
     () =>
-      buildGameView(
-        frame
-          ? {
-              ...session,
-              selected: frame.move.from,
-              chainFrom: frame.move.from,
-              pendingPath: frame.move.path.slice(0, frame.step),
-            }
-          : session,
-        thinking,
-      ),
-    [session, thinking, frame],
+      frame
+        ? {
+            ...session,
+            selected: frame.move.from,
+            chainFrom: frame.move.from,
+            pendingPath: frame.move.path.slice(0, frame.step),
+          }
+        : session,
+    [session, frame],
   );
+  const view = useMemo(() => buildGameView(presentation, thinking), [presentation, thinking]);
   const openingOnly = difficulty && computerSide === 'ivory' && session.engineState.ply <= 1;
 
   // First-frame estimate before the slot reports its real size.
@@ -142,6 +148,7 @@ export function GameScreen({
       label: 'Restart',
       onPress: onRestart === undefined ? undefined : () => setRestartVisible(true),
     },
+    { key: 'hint', label: 'Hint', onPress: hint.request },
     { key: 'rules', label: 'Rules', onPress: onOpenRules },
     {
       key: 'sound',
@@ -180,7 +187,16 @@ export function GameScreen({
             style={[styles.message, { color: MESSAGE_COLOUR[view.message.tone] }]}
             maxFontSizeMultiplier={layout.maxFontScale}
           >
-            {thinking ? 'Computer is thinking…' : view.message.text}
+            {thinking
+              ? 'Computer is thinking…'
+              : hint.busy
+                ? 'Analyzing…'
+                : hint.move
+                  ? 'Hint · ' +
+                    [hint.move.from, ...hint.move.path]
+                      .map((s) => view.geometry.name(s))
+                      .join(' → ')
+                  : view.message.text}
           </Text>
         ) : null}
 
@@ -199,6 +215,9 @@ export function GameScreen({
           }}
         >
           <GameBoard
+            presentation={motion ? presentation : undefined}
+            hint={hint.move}
+            computerLast={!!difficulty && view.turn !== computerSide}
             board={view.board}
             geometry={view.geometry}
             cellSize={cellSize}
@@ -218,7 +237,24 @@ export function GameScreen({
 
         {view.result === null ? null : (
           <GameResultBanner
-            result={view.result}
+            celebrate={
+              motion && !!view.result.winner && (!difficulty || view.result.winner !== computerSide)
+            }
+            result={
+              !view.result.winner
+                ? view.result
+                : {
+                    ...view.result,
+                    detail:
+                      (difficulty
+                        ? view.result.winner === computerSide
+                          ? 'Computer wins. Try again! '
+                          : 'You win! '
+                        : names
+                          ? names[view.result.winner] + ' wins. '
+                          : '') + view.result.detail,
+                  }
+            }
             onPlayAgain={() => onRestart?.()}
             onMenu={() => onBack?.()}
           />

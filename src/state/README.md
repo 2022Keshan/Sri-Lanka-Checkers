@@ -2,7 +2,11 @@
 
 Session state and persistence adapters.
 
-Current (M6):
+M8 keeps the version 1 settings envelope. Missing hints and animations default on. Missing reducedMotion and haptics default off. Reset affects preferences only. The match and engine schemas stay unchanged.
+
+useGameSession dispatches a single tactile pulse alongside the existing sound cues. useComputerTurn handles the intermediate jump pulses. The final landing stays with the session. Selectable origins use one legalMoves query and deduplicate by square.
+
+Current modules
 
 | Path | Role |
 |---|---|

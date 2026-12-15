@@ -1,5 +1,6 @@
 import { withClick } from '../../audio/sounds';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
   border,
@@ -17,6 +18,7 @@ import {
 import type { GameResult } from '../gameViewModel';
 
 export interface GameResultBannerProps {
+  celebrate?: boolean;
   readonly result: GameResult;
   readonly onPlayAgain: () => void;
   readonly onMenu: () => void;
@@ -27,19 +29,49 @@ export interface GameResultBannerProps {
  * status through the view model; this component only presents them and offers
  * the two approved next actions.
  */
-export function GameResultBanner({ result, onPlayAgain, onMenu }: GameResultBannerProps) {
+export function GameResultBanner({
+  celebrate,
+  result,
+  onPlayAgain,
+  onMenu,
+}: GameResultBannerProps) {
+  const [shine] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!celebrate) return;
+    shine.setValue(0);
+    const effect = Animated.timing(shine, { toValue: 1, duration: 680, useNativeDriver: true });
+    effect.start();
+    return () => effect.stop();
+  }, [celebrate, shine]);
   const isDraw = result.winner === null;
 
   return (
     <View
       testID="game-result"
-      accessible
-      accessibilityRole="alert"
-      accessibilityLabel={`${result.title}. ${result.detail}`}
+
       style={[styles.banner, isDraw ? styles.drawBanner : styles.winBanner]}
     >
       <View pointerEvents="none" style={styles.sheen} />
-      <Text style={styles.title} numberOfLines={1} maxFontSizeMultiplier={layout.maxFontScale}>
+      {celebrate && (
+        <Animated.View
+          testID="win-shine"
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              backgroundColor: colors.accent,
+              opacity: shine.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 0.32, 0] }),
+            },
+          ]}
+        />
+      )}
+      <Text
+        accessibilityRole="alert"
+        accessibilityLabel={result.title + '. ' + result.detail}
+        style={styles.title}
+        numberOfLines={1}
+        maxFontSizeMultiplier={layout.maxFontScale}
+      >
         {result.title}
       </Text>
       <Text style={styles.detail} maxFontSizeMultiplier={layout.maxFontScale}>

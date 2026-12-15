@@ -1,8 +1,8 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, Pressable, StyleSheet, View } from 'react-native';
 
 import { colorOf, isKing, type PieceCode, type Square } from '@core/index';
-import { board as boardTokens, border, elevation } from '@theme/index';
+import { board as boardTokens, colors, wood, border, elevation } from '@theme/index';
 
 import { pieceDiameterForCell } from '../pieceLayout';
 import { Piece } from './Piece';
@@ -27,6 +27,8 @@ export type SquareHighlight =
 
 export interface BoardSquareProps {
   /** Engine index, passed back to `onPress`. Optional for isolated rendering. */
+  moving?: boolean;
+  marker?: string | undefined;
   readonly square?: Square | undefined;
   /** Playable dark square or decorative light square. */
   readonly playable: boolean;
@@ -81,6 +83,8 @@ function describe(piece: PieceCode): string {
  */
 export const BoardSquare = memo(function BoardSquare({
   square,
+  marker,
+  moving,
   playable,
   piece,
   cellSize,
@@ -109,7 +113,7 @@ export const BoardSquare = memo(function BoardSquare({
   ];
   const accessibility = {
     accessibilityRole: interactive ? ('button' as const) : ('image' as const),
-    accessibilityLabel: `${name}, ${playable ? 'dark' : 'light'} square, ${describe(piece)}${HIGHLIGHT_LABEL[highlight]}${mode}`,
+    accessibilityLabel: `${name}, ${playable ? 'dark' : 'light'} square, ${describe(piece)}${HIGHLIGHT_LABEL[highlight]}${marker === 'C' ? ', computer move' : marker === 'start' ? ', hint origin' : marker ? ', hint step ' + marker : ''}${mode}`,
     accessibilityState: playable ? { disabled: disabled || readOnly } : undefined,
   };
 
@@ -158,7 +162,7 @@ export const BoardSquare = memo(function BoardSquare({
           pointerEvents="none"
         />
       ) : null}
-      {owner !== null ? (
+      {owner !== null && !moving ? (
         <Piece
           color={owner}
           king={isKing(piece)}
@@ -166,6 +170,45 @@ export const BoardSquare = memo(function BoardSquare({
           faded={highlight === 'pending-removal'}
         />
       ) : null}
+      {highlight === 'previous-origin' && (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            width: cellSize * 0.45,
+            height: cellSize * 0.45,
+            borderColor: colors.textMuted,
+            borderWidth: 1,
+            borderRadius: 20,
+          }}
+        />
+      )}
+      {marker && (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            borderWidth: marker === 'C' ? 1 : 2,
+            borderColor: colors.accent,
+            alignItems: marker === 'start' || marker === 'C' ? 'flex-end' : 'center',
+            justifyContent: marker === 'start' || marker === 'C' ? 'flex-start' : 'center',
+          }}
+        >
+          <Text
+            allowFontScaling={false}
+            style={{
+              color: colors.textMuted,
+              backgroundColor: wood.walnutDeep,
+              fontSize: marker === 'C' ? 9 : 11,
+              fontWeight: '800',
+              paddingHorizontal: 2,
+            }}
+          >
+            {marker === 'start' ? '★' : marker}
+          </Text>
+        </View>
+      )}
     </>
   );
 

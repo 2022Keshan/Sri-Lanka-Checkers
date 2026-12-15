@@ -1,8 +1,20 @@
 export type Names = Readonly<{ ivory: string; ebony: string }>;
-export type Settings = Readonly<{ version: 1; sound: boolean; names: Names }>;
+export type Settings = Readonly<{
+  version: 1;
+  sound: boolean;
+  hints: boolean;
+  animations: boolean;
+  haptics: boolean;
+  reducedMotion: boolean;
+  names: Names;
+}>;
 export const defaults: Settings = {
   version: 1,
   sound: true,
+  hints: true,
+  animations: true,
+  haptics: false,
+  reducedMotion: false,
   names: { ivory: 'Ivory', ebony: 'Ebony' },
 };
 export const nameLimit = 20;
@@ -25,7 +37,15 @@ export function parseSettings(raw: string | null): Settings {
   try {
     const v = JSON.parse(raw);
     if (v?.version === 1 && typeof v.sound === 'boolean' && validNames(v.names))
-      return { version: 1, sound: v.sound, names: v.names };
+      return {
+        version: 1,
+        sound: v.sound,
+        names: v.names,
+        hints: v.hints !== false,
+        animations: v.animations !== false,
+        haptics: v.haptics === true,
+        reducedMotion: v.reducedMotion === true,
+      };
   } catch {
     /* Fall back independently of the match. */
   }

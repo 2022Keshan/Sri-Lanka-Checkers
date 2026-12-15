@@ -11,7 +11,13 @@ A mobile implementation of **traditional Sri Lankan Dam (checkers)** on a **12×
 | Stack | React Native 0.88 + Expo SDK 58 + TypeScript |
 | First game mode | Offline two-player (hot-seat) |
 | Repo | https://github.com/2022Keshan/Sri-Lanka-Checkers |
-| Status | M6 accepted. [M7 offline Player vs Computer](docs/M7_R1_AI_ACCEPTANCE_REPORT.md) awaits device review. |
+| Status | M7-R1 accepted. [M8 gameplay assistance and polish](docs/M8_GAMEPLAY_POLISH_ACCEPTANCE_REPORT.md) awaits device review. |
+
+## Gameplay assistance
+
+Use the lightbulb during a human turn to see a suggestion. Start at the star and follow the numbered landings. The coordinate line lists the full path. You still choose and play the move. A C marks the computer's last destination.
+
+Settings includes sound, hints, move animations, reduced motion and optional short Android vibrations. System reduced motion takes priority. Resetting preferences keeps the saved match.
 
 ## Rules are approved
 

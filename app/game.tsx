@@ -11,6 +11,7 @@ export default function GameRoute() {
   return match ? <Play match={match} error={gameError} /> : <Redirect href="/" />;
 }
 function Play({ match, error }: { match: Match; error: string }) {
+  const { settings } = useLibrary();
   const router = useRouter(),
     once = useNavigationGuard();
   const [focused, setFocused] = useState(false);
@@ -28,9 +29,11 @@ function Play({ match, error }: { match: Match; error: string }) {
     library.commit,
     match.difficulty,
     match.computerSide,
+    settings.haptics,
   );
   return (
     <GameScreen
+      settings={settings}
       names={match.names}
       computerSide={match.computerSide}
       difficulty={match.difficulty}

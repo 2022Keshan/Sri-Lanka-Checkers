@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { border, colors, control, layout, radius, spacing, typography, wood } from '@theme/index';
 
-export type ControlKey = 'undo' | 'restart' | 'rules' | 'sound' | 'menu';
+export type ControlKey = 'undo' | 'restart' | 'rules' | 'sound' | 'hint' | 'menu';
 
 export interface ControlAction {
   readonly key: ControlKey;
@@ -59,6 +59,16 @@ function Glyph({ name, muted, enabled }: { name: ControlKey; muted: boolean; ena
   } as const;
   return (
     <View testID={'control-icon-' + name} pointerEvents="none" style={{ width: 24, height: 24 }}>
+      {name === 'hint' && (
+        <>
+          <View style={{ ...ring, left: 5, width: 14, height: 14 }} />
+          {stroke(9, 16, 6, 2)}
+          {stroke(10, 20, 4, 2)}
+          {stroke(11, 10, 2, 6)}
+          {stroke(0, 7, 3, 2)}
+          {stroke(21, 7, 3, 2)}
+        </>
+      )}
       {name === 'menu' && (
         <>
           {stroke(0, 7, 14, 2, -42)}
@@ -137,7 +147,7 @@ function Glyph({ name, muted, enabled }: { name: ControlKey; muted: boolean; ena
 export function GameControls({ actions = DEFAULT_ACTIONS, note }: GameControlsProps) {
   return (
     <View style={styles.wrapper}>
-      <View testID="toolbar" style={styles.grid}>
+      <View testID="toolbar" style={actions.length === 6 ? [styles.grid, { gap: 4 }] : styles.grid}>
         {actions.map((action) => {
           const enabled = action.onPress !== undefined;
           return (
@@ -151,6 +161,7 @@ export function GameControls({ actions = DEFAULT_ACTIONS, note }: GameControlsPr
               onPress={action.key === 'sound' ? action.onPress : withClick(action.onPress)}
               style={({ pressed }) => [
                 styles.button,
+                actions.length === 6 && { width: 44 },
                 enabled ? styles.buttonEnabled : styles.buttonDisabled,
                 pressed && enabled ? styles.pressed : null,
               ]}

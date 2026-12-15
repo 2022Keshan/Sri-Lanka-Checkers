@@ -293,6 +293,23 @@ export function SettingsScreen({
           onValueChange={(sound) => configure({ ...settings, sound })}
         />
       </View>
+      {(
+        [
+          ['haptics', 'Haptic feedback (Android)'],
+          ['animations', 'Move animations'],
+          ['hints', 'Hints'],
+          ['reducedMotion', 'Reduced motion'],
+        ] as const
+      ).map(([key, label]) => (
+        <View key={key} style={[s.card, s.row]}>
+          <Text style={[s.heading, { flex: 1 }]}>{label}</Text>
+          <Switch
+            accessibilityLabel={label}
+            value={settings[key]}
+            onValueChange={(value) => configure({ ...settings, [key]: value })}
+          />
+        </View>
+      ))}
       <NameEditor
         key={reset}
         title="Future game names"
@@ -312,7 +329,7 @@ export function SettingsScreen({
       <ConfirmDialog
         visible={confirm}
         title="Reset settings?"
-        message="Sound will be on and future names will return to Ivory and Ebony. Your saved match stays unchanged."
+        message="Sound, animations and hints will be on. Haptics and extra motion reduction will be off. Future names will return to Ivory and Ebony. Your saved match stays unchanged."
         testID="reset"
         confirmLabel="Reset"
         onConfirm={() => {

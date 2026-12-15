@@ -21,6 +21,7 @@ import {
   colorOf,
   createInitialState,
   hasCaptureAvailable,
+  legalMoves,
   legalMovesFrom,
   undo,
   type Color,
@@ -106,8 +107,8 @@ export function displayBoard(session: GameSession): readonly PieceCode[] {
   }
 
   const board = [...source];
-  board[landing] = board[from] ?? PIECE.empty;
   board[from] = PIECE.empty;
+  board[landing] = source[from] ?? PIECE.empty;
   return board;
 }
 
@@ -133,18 +134,7 @@ export function capturingSquares(session: GameSession): readonly Square[] {
     return [];
   }
 
-  const squares: Square[] = [];
-  for (let index = 0; index < engineState.board.length; index += 1) {
-    const piece = engineState.board[index] ?? PIECE.empty;
-    if (colorOf(piece) !== engineState.turn) {
-      continue;
-    }
-    const moves = legalMovesFrom(engineState, index as Square);
-    if (moves.some((move) => move.captures.length > 0)) {
-      squares.push(index as Square);
-    }
-  }
-  return squares;
+  return [...new Set(legalMoves(engineState).map((move) => move.from))].sort((a, b) => a - b);
 }
 
 /** Complete legal moves still compatible with the chosen capture prefix. */
@@ -200,17 +190,7 @@ export function selectableSquares(session: GameSession): readonly Square[] {
     return [];
   }
 
-  const squares: Square[] = [];
-  for (let index = 0; index < engineState.board.length; index += 1) {
-    const piece = engineState.board[index] ?? PIECE.empty;
-    if (colorOf(piece) !== engineState.turn) {
-      continue;
-    }
-    if (legalMovesFrom(engineState, index as Square).length > 0) {
-      squares.push(index as Square);
-    }
-  }
-  return squares;
+  return [...new Set(legalMoves(engineState).map((move) => move.from))].sort((a, b) => a - b);
 }
 
 /**

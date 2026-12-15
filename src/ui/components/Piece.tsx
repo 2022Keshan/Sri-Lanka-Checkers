@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 
 import type { Color } from '@core/index';
 import { elevation, piece as pieceTokens } from '@theme/index';
@@ -18,6 +18,7 @@ export interface PieceProps {
    * still painted. Selection, legal moves and captures are square states, not
    * piece states.
    */
+  readonly crownOpacity?: Animated.AnimatedInterpolation<number> | undefined;
   readonly faded?: boolean;
 }
 
@@ -34,7 +35,13 @@ export interface PieceProps {
  * assets or rendering libraries are used, so the piece stays cheap on low-end
  * phones.
  */
-export const Piece = memo(function Piece({ color, king, size, faded = false }: PieceProps) {
+export const Piece = memo(function Piece({
+  color,
+  king,
+  size,
+  crownOpacity,
+  faded = false,
+}: PieceProps) {
   const crownInk = color === 'ivory' ? pieceTokens.ebonyBody : pieceTokens.crown;
   const isIvory = color === 'ivory';
   const metrics = computePieceMetrics(size);
@@ -139,10 +146,11 @@ export const Piece = memo(function Piece({ color, king, size, faded = false }: P
         }}
       />
       {king ? (
-        <View
+        <Animated.View
           testID="piece-king-crown"
           style={[
             styles.crown,
+            { opacity: crownOpacity ?? 1 },
             {
               width: crownWidth,
               height: crownBarHeight,
@@ -193,7 +201,7 @@ export const Piece = memo(function Piece({ color, king, size, faded = false }: P
             pointerEvents="none"
             style={[styles.crownShade, { backgroundColor: pieceTokens.crownShade }]}
           />
-        </View>
+        </Animated.View>
       ) : null}
     </View>
   );

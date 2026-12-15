@@ -1,6 +1,8 @@
 # src/ui
 
-Presentational components and screens for the playable app (M4, M5).
+Gameplay components and screens through M8.
+
+useAssistance runs one bounded recommendation for a human decision. It watches focus, foreground state and motion preferences. The board uses a star and numbered steps with accessible labels. GameBoard compares consecutive presentations through motion.ts and mounts one TravelLayer with a native transform. Undo, loss of focus and disabled motion remove the overlay. The animation never commits a move. The live toolbar uses six 44 dp controls and wraps without changing the board measurements.
 
 Rules:
 

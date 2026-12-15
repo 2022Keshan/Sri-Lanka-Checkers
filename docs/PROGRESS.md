@@ -1,20 +1,20 @@
 # Development Progress Report
 
-Updated 2026-12-15. M7 provisionally accepted. M7-R1 awaits device review and approval.
+Updated 2026-12-15. M7-R1 accepted and published. M8 awaits review.
 
 ## Status
 
 | Item | State |
 |---|---|
 | Overall phase | Offline Local Multiplayer and Player vs Computer |
-| Current milestone | [M7-R1 AI acceptance](M7_R1_AI_ACCEPTANCE_REPORT.md) |
+| Current milestone | [M8 gameplay polish](M8_GAMEPLAY_POLISH_ACCEPTANCE_REPORT.md) |
 | Next milestone | No subsequent milestone started |
 | Blocking item | User's physical-device acceptance of the complete match flow |
 | Engine code | Frozen since M3.7; M5 changes no engine API, behaviour or serialization |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
-| Android device check | M7 opponent, lifecycle and responsiveness pending |
+| Android device check | M8 device checks pending |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
-| Git | M6 published at `673d2b4`. M7 local only. |
+| Git | M7-R1 published at `fb58525`. M8 local only. |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
 
 ## M7-R1 results

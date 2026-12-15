@@ -1,3 +1,4 @@
+import { tactile } from '../audio/tactile';
 import { sounds } from '../audio/sounds';
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
@@ -10,6 +11,7 @@ export function useComputerTurn(
   active: boolean,
   reply: ((position: GameState, move: Move, presented?: boolean) => void) | undefined,
   computerSide: GameState['turn'] = 'ebony',
+  haptics = false,
 ) {
   const [frame, setFrame] = useState<{ position: GameState; move: Move; step: number } | null>(
     null,
@@ -45,7 +47,10 @@ export function useComputerTurn(
             if (cancelled()) return;
             if (move.captures.length > 1 && step < move.path.length) {
               setFrame({ position, move, step });
-              if (step > 0) sounds.play('jump');
+              if (step > 0) {
+                sounds.play('jump');
+                tactile(haptics, ['jump']);
+              }
               timer = setTimeout(() => present(step + 1), 280);
               return;
             }
@@ -63,6 +68,6 @@ export function useComputerTurn(
       stop();
       sub.remove();
     };
-  }, [position, difficulty, active, reply, computerSide]);
+  }, [position, difficulty, active, reply, computerSide, haptics]);
   return active && frame?.position === position ? frame : null;
 }

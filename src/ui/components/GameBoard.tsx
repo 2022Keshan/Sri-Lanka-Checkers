@@ -1,7 +1,11 @@
-import { useMemo } from 'react';
+import { TravelLayer } from './TravelLayer';
+import { transition, type Travel } from '../motion';
+import type { GameSession } from '@state/gameSession';
+
+import { memo, useRef, useLayoutEffect, useState, useCallback, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import type { BoardGeometry, PieceCode, Square } from '@core/index';
+import type { BoardGeometry, Move, PieceCode, Square } from '@core/index';
 import { board as boardTokens, border, elevation, radius, spacing, wood } from '@theme/index';
 
 import { BoardSquare, type SquareHighlight } from './BoardSquare';
@@ -13,6 +17,9 @@ export interface GameBoardProps {
    * builds a position of its own; it paints exactly what the engine supplies.
    * Any valid engine position is accepted, including empty and endgame boards.
    */
+  presentation?: GameSession | undefined;
+  hint?: Move | null | undefined;
+  computerLast?: boolean;
   readonly board: readonly PieceCode[];
   /** Engine geometry helper, so the UI never does its own square arithmetic. */
   readonly geometry: BoardGeometry;
@@ -50,8 +57,11 @@ export interface GameBoardProps {
  * cell size, so rows and columns cannot drift away from the frame. `cellSize` is
  * computed from measured space by `computeBoardMetrics`.
  */
-export function GameBoard({
+export const GameBoard = memo(function GameBoard({
   board,
+  presentation,
+  hint,
+  computerLast,
   geometry,
   cellSize,
   highlights,
@@ -59,6 +69,16 @@ export function GameBoard({
   disabled = false,
   readOnly = false,
 }: GameBoardProps) {
+  const previous = useRef(presentation);
+  const sequence = useRef(0);
+  const [animation, setAnimation] = useState<{ travel: Travel; id: number } | null>(null);
+  const done = useCallback(() => setAnimation(null), []);
+  useLayoutEffect(() => {
+    const before = previous.current;
+    previous.current = presentation;
+    const travel = before && presentation && transition(before, presentation);
+    setAnimation(travel ? { travel, id: ++sequence.current } : null);
+  }, [presentation]);
   const side = cellSize * geometry.size;
   const boardInteractive = onSquarePress !== undefined && !disabled && !readOnly;
   const mode = disabled ? ', disabled' : readOnly ? ', read only' : '';
@@ -90,6 +110,16 @@ export function GameBoard({
                   <BoardSquare
                     key={`cell-${square}`}
                     square={square}
+                    moving={animation?.travel.to === square}
+                    marker={
+                      hint?.from === square
+                        ? 'start'
+                        : hint?.path.includes(square)
+                          ? String(hint.path.indexOf(square) + 1)
+                          : computerLast && highlights?.[square] === 'previous-destination'
+                            ? 'C'
+                            : undefined
+                    }
                     playable={geometry.isPlayable(square)}
                     piece={board[square] ?? 0}
                     cellSize={cellSize}
@@ -104,12 +134,20 @@ export function GameBoard({
                 ))}
               </View>
             ))}
+            {animation && (
+              <TravelLayer
+                key={animation.id}
+                travel={animation.travel}
+                cellSize={cellSize}
+                done={done}
+              />
+            )}
           </View>
         </View>
       </View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   frame: {
