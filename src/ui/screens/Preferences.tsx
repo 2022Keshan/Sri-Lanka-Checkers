@@ -9,7 +9,15 @@ import { defaults, cleanNames, nameLimit, type Names, type Settings } from '@sta
 import type { Mode } from '@state/persistence';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 
-function Page({ title, back, children }: { title: string; back: () => void; children: ReactNode }) {
+export function Page({
+  title,
+  back,
+  children,
+}: {
+  title: string;
+  back: () => void;
+  children: ReactNode;
+}) {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView
@@ -353,7 +361,7 @@ export function SettingsScreen({
     </Page>
   );
 }
-const s = StyleSheet.create({
+export const s = StyleSheet.create({
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   page: { width: '100%', maxWidth: 520, alignSelf: 'center', padding: spacing.md, gap: spacing.md },
   back: {

@@ -1,7 +1,7 @@
 # Development Roadmap
 
 Status: in progress
-Current milestone: **M8 gameplay assistance and polish awaiting device review.**
+Current milestone: **M9 history, statistics and replay awaiting device review.**
 
 Each milestone is small enough to review in one pass and ends with something demonstrable. No milestone starts before the previous one is accepted.
 
@@ -21,7 +21,8 @@ Development and validation are local. Every milestone must run, in order, `npm c
 | M5 | Fully playable offline game | Two-player hot-seat, rules, undo, endings | M4 |
 | M6 | Local saves and settings | Resume, names, mode selection | M5-R1 |
 | M7 | Player vs Computer | Accepted and published at fb58525 | M6 |
-| M8 | Gameplay assistance and polish | Offline hints, movement, tactile feedback and accessible preferences, pending review | M7-R1 |
+| M8 | Gameplay assistance and polish | Offline hints, movement, tactile feedback and accessible preferences, published at 11b6cc1 | M7-R1 |
+| M9 | Offline history and statistics | 200 completed matches, active time, read-only replay and confirmed deletion | M8 |
 | Later | Release and online play | Scope and timing undecided | Separate approval |
 
 ## M0 — Architecture & documentation
@@ -128,7 +129,11 @@ See the [M6 acceptance report](M6_PERSISTENCE_AND_SETTINGS_ACCEPTANCE_REPORT.md)
 
 ## M8 Gameplay assistance and polish
 
-See the [M8 acceptance checklist and validation](M8_GAMEPLAY_POLISH_ACCEPTANCE_REPORT.md). Device review and acceptance are pending.
+See the [M8 acceptance checklist and validation](M8_GAMEPLAY_POLISH_ACCEPTANCE_REPORT.md). Published at 11b6cc1. Physical verification remains unconfirmed.
+
+## M9 Offline history and statistics
+
+See the [M9 acceptance report](M9_HISTORY_STATISTICS_ACCEPTANCE_REPORT.md). Device review and acceptance remain pending. No further milestone has started.
 
 ## M7 Player vs Computer
 

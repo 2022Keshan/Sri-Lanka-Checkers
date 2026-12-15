@@ -1,3 +1,4 @@
+import { AppState } from 'react-native';
 import { Redirect, useRouter, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { library, useLibrary } from '@state/library';
@@ -18,7 +19,13 @@ function Play({ match, error }: { match: Match; error: string }) {
   useFocusEffect(
     useCallback(() => {
       setFocused(true);
+      library.active(
+        AppState.currentState !== 'background' && AppState.currentState !== 'inactive',
+      );
+      const listener = AppState.addEventListener('change', (s) => library.active(s === 'active'));
       return () => {
+        listener.remove();
+        library.active(false);
         setFocused(false);
         void library.flush();
       };

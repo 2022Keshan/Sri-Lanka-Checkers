@@ -25,6 +25,8 @@ export const RULES_STATUS_LABEL = `Rules approved - v${RULE_SET_VERSION}`;
 export interface HomeScreenProps {
   /** Starts a fresh two-player match. Absent only in isolated component tests. */
   readonly onContinue?: (() => void) | undefined;
+  readonly onHistory?: () => void;
+  readonly onStatistics?: () => void;
   readonly onSettings?: () => void;
   readonly error?: string;
   readonly onOpenRules?: () => void;
@@ -39,6 +41,8 @@ export interface HomeScreenProps {
 export default function HomeScreen({
   onNewGame,
   onOpenRules,
+  onHistory,
+  onStatistics,
   onSettings,
   onContinue,
   error,
@@ -117,6 +121,18 @@ export default function HomeScreen({
             </Text>
           </Pressable>
 
+          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+            {onHistory && (
+              <View style={{ flex: 1 }}>
+                <Action label="History" run={onHistory} />
+              </View>
+            )}
+            {onStatistics && (
+              <View style={{ flex: 1 }}>
+                <Action label="Statistics" run={onStatistics} />
+              </View>
+            )}
+          </View>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="How to Play"

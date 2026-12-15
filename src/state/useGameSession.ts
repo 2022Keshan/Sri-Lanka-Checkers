@@ -33,6 +33,7 @@ export function useGameSession(
     before: GameSession['engineState'],
     after: GameSession['engineState'],
     restart: boolean,
+    last: GameSession['lastMove'],
   ) => void,
   difficulty?: Difficulty,
   computerSide: GameState['turn'] = 'ebony',
@@ -45,7 +46,7 @@ export function useGameSession(
       const before = latest.current.engineState;
       latest.current = next;
       setSession(next);
-      if (before !== next.engineState) onCommit?.(before, next.engineState, restart);
+      if (before !== next.engineState) onCommit?.(before, next.engineState, restart, next.lastMove);
     },
     [onCommit],
   );

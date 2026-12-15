@@ -5,6 +5,8 @@
  *  - ui:   jest-expo, React Native Testing Library.
  */
 module.exports = {
+  // Bound simultaneous Expo renderer cold starts on memory-constrained hosts.
+  maxWorkers: 2,
   projects: [
     {
       displayName: 'core',

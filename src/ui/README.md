@@ -1,6 +1,10 @@
 # src/ui
 
-Gameplay components and screens through M8.
+Gameplay components and screens through M9.
+
+History uses a FlatList for the latest 200 results, with mode and difficulty filters. Details and replay live inside the History route. Back leaves playback before details. ConfirmDialog guards both deletion actions. Statistics renders retained results by mode and difficulty.
+
+Replay passes readOnly to GameBoard and supplies completed positions, the previous move and a coordinate line for all landings. Automatic steps pause in the background. Manual seeking and exit cancel playback. App and system motion settings govern board transitions. No gameplay controller, computer turn, hint or save handler is mounted in replay.
 
 useAssistance runs one bounded recommendation for a human decision. It watches focus, foreground state and motion preferences. The board uses a star and numbered steps with accessible labels. GameBoard compares consecutive presentations through motion.ts and mounts one TravelLayer with a native transform. Undo, loss of focus and disabled motion remove the overlay. The animation never commits a move. The live toolbar uses six 44 dp controls and wraps without changing the board measurements.
 

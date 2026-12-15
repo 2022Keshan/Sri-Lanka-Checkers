@@ -6,10 +6,12 @@ import { useNavigationGuard } from '@ui/useNavigationGuard';
 export default function HomeRoute() {
   const router = useRouter(),
     once = useNavigationGuard();
-  const { match, gameError, settingsError } = useLibrary();
+  const { match, historyError, gameError, settingsError } = useLibrary();
   return (
     <HomeScreen
-      error={[gameError, settingsError].filter(Boolean).join(' ')}
+      onHistory={once(() => router.push('/history'))}
+      onStatistics={once(() => router.push('/statistics'))}
+      error={[historyError, gameError, settingsError].filter(Boolean).join(' ')}
       onContinue={unfinished(match) ? once(() => router.push('/game')) : undefined}
       onNewGame={once(() => router.push('/modes'))}
       onOpenRules={once(() => router.push('/rules'))}

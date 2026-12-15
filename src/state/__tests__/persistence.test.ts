@@ -35,7 +35,12 @@ describe('single local match', () => {
     expect(db.snapshot().ready).toBe(false);
     await Promise.all([db.load(), db.load()]);
     expect(db.snapshot()).toMatchObject({ ready: true, match: null, settings: defaults });
-    expect(disk.getItem).toHaveBeenCalledTimes(2);
+    expect(disk.getItem).toHaveBeenCalledTimes(3);
+    expect(disk.getItem.mock.calls.map(([key]) => key)).toEqual([
+      settingsKey,
+      gameKey,
+      'sl.history',
+    ]);
     await db.flush();
     expect(disk.setItem).not.toHaveBeenCalled();
   });

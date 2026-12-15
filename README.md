@@ -11,7 +11,13 @@ A mobile implementation of **traditional Sri Lankan Dam (checkers)** on a **12×
 | Stack | React Native 0.88 + Expo SDK 58 + TypeScript |
 | First game mode | Offline two-player (hot-seat) |
 | Repo | https://github.com/2022Keshan/Sri-Lanka-Checkers |
-| Status | M7-R1 accepted. [M8 gameplay assistance and polish](docs/M8_GAMEPLAY_POLISH_ACCEPTANCE_REPORT.md) awaits device review. |
+| Status | [M9 history, statistics and replay](docs/M9_HISTORY_STATISTICS_ACCEPTANCE_REPORT.md) awaits device acceptance. |
+
+## Review offline matches
+
+Open History to filter the latest 200 completed games on this device. Tap a result for both colours, counts, elapsed play and replay. Replay steps by completed turn and cannot replace the live game. Delete match and Clear history require confirmation. Uninstalling or clearing app data can remove all local records.
+
+Statistics reads those same results. The human win rate divides wins by all retained computer games including draws. Local results count colours separately. Removing results or reaching the limit changes totals and streaks.
 
 ## Gameplay assistance
 

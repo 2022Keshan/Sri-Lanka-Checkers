@@ -1,21 +1,25 @@
 # Development Progress Report
 
-Updated 2026-12-15. M7-R1 accepted and published. M8 awaits review.
+Updated 2026-12-15. M8 published. M9 awaits device review.
 
 ## Status
 
 | Item | State |
 |---|---|
 | Overall phase | Offline Local Multiplayer and Player vs Computer |
-| Current milestone | [M8 gameplay polish](M8_GAMEPLAY_POLISH_ACCEPTANCE_REPORT.md) |
+| Current milestone | [M9 history, statistics and replay](M9_HISTORY_STATISTICS_ACCEPTANCE_REPORT.md) |
 | Next milestone | No subsequent milestone started |
 | Blocking item | User's physical-device acceptance of the complete match flow |
 | Engine code | Frozen since M3.7; M5 changes no engine API, behaviour or serialization |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
-| Android device check | M8 device checks pending |
+| Android device check | M8 and M9 device checks unconfirmed |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
-| Git | M7-R1 published at `fb58525`. M8 local only. |
+| Git | M8 published at `11b6cc1`. M9 local only. |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
+
+## M9 results
+
+Added 200-result local history, filters, details, confirmed deletion, active duration, statistics by mode and level, and read-only replay. The 602-test M8 baseline grew by 39 tests. Both two-worker and serial coverage runs passed all 641 tests across 48 suites. Branch coverage reached 93.60% overall, 97.14% in core, 97.33% for history, 100% for statistics and 95.65% for replay logic. A separate 200-game simulation matched all 32,328 turns. See the acceptance report for validation, storage measurements, limitations and the Expo Go checklist.
 
 ## M7-R1 results
 

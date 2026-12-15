@@ -2,6 +2,15 @@
 
 Session state and persistence adapters.
 
+## M9
+
+The existing match envelope adds optional id, duration in milliseconds and paths (one origin and landing list per ply). Legacy saves start timing from zero and use a stable creation-based ID. The core serializer stays unchanged. Game focus and AppState drive active(). A monotonic clock accumulates on commit and pause. Restart starts a new identity and timer.
+
+History uses sl.history version 1, newest first. Each record holds a summary, a separate replay string and checksums for each. Validate fields, discard invalid or duplicate summaries and retain at most 200. Each key has a serial writer with one pending revision. Undo from a terminal position removes that ID. A restored unfinished match takes precedence over a conflicting result.
+
+Statistics consumes filtered rows in newest-first order. Divide human wins by all computer games including draws. Scan oldest first for streaks, resetting on losses or draws. Local totals use colours. Replay deserializes the starting state, resolves each path against engine moves and applies it without a live controller.
+
+
 M8 keeps the version 1 settings envelope. Missing hints and animations default on. Missing reducedMotion and haptics default off. Reset affects preferences only. The match and engine schemas stay unchanged.
 
 useGameSession dispatches a single tactile pulse alongside the existing sound cues. useComputerTurn handles the intermediate jump pulses. The final landing stays with the session. Selectable origins use one legalMoves query and deduplicate by square.
