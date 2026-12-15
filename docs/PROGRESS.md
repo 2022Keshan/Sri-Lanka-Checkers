@@ -1,13 +1,13 @@
 # Development Progress Report
 
-Updated 2026-12-15. M6 accepted for progression. M7 awaits device review.
+Updated 2026-12-15. M7 provisionally accepted. M7-R1 awaits device review and approval.
 
 ## Status
 
 | Item | State |
 |---|---|
 | Overall phase | Offline Local Multiplayer and Player vs Computer |
-| Current milestone | [M7 offline computer opponent](M7_PLAYER_VS_COMPUTER_ACCEPTANCE_REPORT.md) |
+| Current milestone | [M7-R1 AI acceptance](M7_R1_AI_ACCEPTANCE_REPORT.md) |
 | Next milestone | No subsequent milestone started |
 | Blocking item | User's physical-device acceptance of the complete match flow |
 | Engine code | Frozen since M3.7; M5 changes no engine API, behaviour or serialization |
@@ -17,7 +17,13 @@ Updated 2026-12-15. M6 accepted for progression. M7 awaits device review.
 | Git | M6 published at `673d2b4`. M7 local only. |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
 
-## M7 results
+## M7-R1 results
+
+Added Ivory, Ebony and Random, protected computer openings, saved sides, staged multi-jumps and weighted Easy play. Retained cooperative search and production budgets. The seeded benchmark finished 28 games under engine rules and capped four, with no illegal moves or runtime failures.
+
+All 583 tests in 45 suites passed. Computer-turn branch coverage reached 93.75%. Core branch coverage remained 97.14%. See the [report](M7_R1_AI_ACCEPTANCE_REPORT.md) for validation and physical checks.
+
+## Original M7 results before R1
 
 Easy chooses a random legal turn. Medium, Hard and Expert apply progressively larger search budgets to complete engine moves. The human plays Ivory and paired Undo restores the last human choice. Pending replies pause during confirmations, screen changes and backgrounding. Computer saves retain their level. Existing Local Multiplayer saves remain supported.
 

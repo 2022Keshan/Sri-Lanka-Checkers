@@ -11,7 +11,7 @@ A mobile implementation of **traditional Sri Lankan Dam (checkers)** on a **12×
 | Stack | React Native 0.88 + Expo SDK 58 + TypeScript |
 | First game mode | Offline two-player (hot-seat) |
 | Repo | https://github.com/2022Keshan/Sri-Lanka-Checkers |
-| Status | M6 accepted. [M7 offline Player vs Computer](docs/M7_PLAYER_VS_COMPUTER_ACCEPTANCE_REPORT.md) awaits device review. |
+| Status | M6 accepted. [M7 offline Player vs Computer](docs/M7_R1_AI_ACCEPTANCE_REPORT.md) awaits device review. |
 
 ## Rules are approved
 
@@ -86,7 +86,7 @@ See [docs/LOCAL_VALIDATION.md](docs/LOCAL_VALIDATION.md) for what each step prov
 1. Install **Expo Go** on an Android phone.
 2. Run `npm start` on this machine and scan the QR code with the phone on the same network.
 3. Choose New Game and select Local Multiplayer or Player vs Computer. Set names and, against the computer, select Easy, Medium, Hard or Expert. Tap Start Game.
-4. You play Ivory and move first against Ebony. Undo returns to your previous decision. In Local Multiplayer it still reverses one turn. Continue Game restores the saved mode and difficulty. Settings controls sound and names. How to Play explains the rules.
+4. Choose Ivory, Ebony or Random. Ivory opens, including when it belongs to the computer. Undo returns to your previous decision. In Local Multiplayer it still reverses one turn. Continue Game restores the saved mode, sides and difficulty. Settings controls sound and names. How to Play explains the rules.
 
 One local match and its undo history live in unencrypted AsyncStorage. Each completed turn is saved. An interrupted capture restarts from the previous committed position. Clearing app data removes saves and preferences.
 

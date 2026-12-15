@@ -94,7 +94,7 @@ The original emblem stays on Home. PieceShowcase remains development-only.
 
 ## M7 navigation
 
-Home offers Continue Game for an active match. New Game defaults to Local Multiplayer. Player vs Computer exposes four difficulty choices and one human name. Online play remains disabled. Confirmation protects unfinished matches. Current computer matches keep Ebony labelled Computer. Settings still edits both future default names.
+Home offers Continue Game for an active match. New Game defaults to Local Multiplayer. Player vs Computer exposes four difficulty choices, Ivory/Ebony/Random and one human name. Online play remains disabled. Confirmation protects unfinished matches. Current computer matches label the assigned opponent Computer. Settings still edits both future default names.
 
 While Ebony thinks, the screen shows the level, suppresses selectable markers and locks square taps. Previous move markings and controls remain available. Leaving the screen or opening a confirmation pauses the opponent.
 

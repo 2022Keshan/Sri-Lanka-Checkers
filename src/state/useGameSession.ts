@@ -15,7 +15,7 @@ import {
 
 export interface GameSessionController {
   readonly session: GameSession;
-  readonly reply: (position: GameState, move: Move) => void;
+  readonly reply: (position: GameState, move: Move, presented?: boolean) => void;
   /** Reports one board tap; the pure session decides what it means. */
   readonly tapSquare: (square: Square) => void;
   /** Restores the previous completed state through the engine. */
@@ -34,6 +34,7 @@ export function useGameSession(
     restart: boolean,
   ) => void,
   difficulty?: Difficulty,
+  computerSide: GameState['turn'] = 'ebony',
 ): GameSessionController {
   const [session, setSession] = useState(() => initial ?? createGameSession());
   const latest = useRef(session);
@@ -49,20 +50,20 @@ export function useGameSession(
   const tap = useCallback(
     (square: Square) => {
       const before = latest.current;
-      if (difficulty && before.engineState.turn === 'ebony') return;
+      if (difficulty && before.engineState.turn === computerSide) return;
       const after = tapSquare(before, square);
       commit(after);
       sounds.play(...tapCues(before, after));
     },
-    [commit, difficulty],
+    [commit, difficulty, computerSide],
   );
   const reply = useCallback(
-    (position: GameState, move: Move) => {
+    (position: GameState, move: Move, presented = false) => {
       const before = latest.current;
       if (
         !difficulty ||
         position !== before.engineState ||
-        position.turn !== 'ebony' ||
+        position.turn !== computerSide ||
         position.status.kind !== 'active'
       )
         return;
@@ -70,18 +71,23 @@ export function useGameSession(
       commit(after);
       const cues = tapCues(before, after);
       if (move.captures.length > 1 && cues[0] === 'capture')
-        cues.splice(0, 1, ...Array<'jump'>(move.captures.length).fill('jump'));
+        cues.splice(0, 1, ...Array<'jump'>(presented ? 1 : move.captures.length).fill('jump'));
       sounds.play(...cues);
     },
-    [commit, difficulty],
+    [commit, difficulty, computerSide],
   );
   const undo = useCallback(() => {
     const before = latest.current;
+    if (difficulty && computerSide === 'ivory' && before.engineState.ply <= 1) return;
     let next = undoSession(before);
-    if (difficulty && next.engineState !== before.engineState && next.engineState.turn === 'ebony')
+    if (
+      difficulty &&
+      next.engineState !== before.engineState &&
+      next.engineState.turn === computerSide
+    )
       next = undoSession(next);
     commit(next);
-  }, [commit, difficulty]);
+  }, [commit, difficulty, computerSide]);
   const restart = useCallback(() => commit(restartSession(), true), [commit]);
   return { session, tapSquare: tap, undo, restart, reply };
 }

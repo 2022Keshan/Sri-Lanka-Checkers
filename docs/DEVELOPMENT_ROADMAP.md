@@ -1,7 +1,7 @@
 # Development Roadmap
 
 Status: in progress
-Current milestone: **M7 offline Player vs Computer implemented. M6 accepted for progression.**
+Current milestone: **M7-R1 computer opponent corrections awaiting device review and approval.**
 
 Each milestone is small enough to review in one pass and ends with something demonstrable. No milestone starts before the previous one is accepted.
 
@@ -20,7 +20,7 @@ Development and validation are local. Every milestone must run, in order, `npm c
 | M4 | Visual board and interface | Wooden identity, production board and pieces | M3 |
 | M5 | Fully playable offline game | Two-player hot-seat, rules, undo, endings | M4 |
 | M6 | Local saves and settings | Resume, names, mode selection | M5-R1 |
-| M7 | Player vs Computer | Four offline levels, awaiting device review | M6 |
+| M7 | Player vs Computer | Four levels, colour choice and staged captures, pending review | M6 |
 | Later | Release and online play | Scope and timing undecided | Separate approval |
 
 ## M0 — Architecture & documentation
@@ -127,7 +127,7 @@ See the [M6 acceptance report](M6_PERSISTENCE_AND_SETTINGS_ACCEPTANCE_REPORT.md)
 
 ## M7 Player vs Computer
 
-See the [M7 acceptance report](M7_PLAYER_VS_COMPUTER_ACCEPTANCE_REPORT.md). Local Multiplayer remains available. Online play remains disabled. Further work awaits approval.
+See the [M7-R1 tests and benchmarks](M7_R1_AI_ACCEPTANCE_REPORT.md) and the original [M7 acceptance report](M7_PLAYER_VS_COMPUTER_ACCEPTANCE_REPORT.md). Local Multiplayer remains available. Online play remains disabled. Further work awaits approval.
 
 ## Working agreements
 

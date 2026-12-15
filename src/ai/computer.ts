@@ -96,6 +96,8 @@ function* iteration(
 }
 
 export interface SearchOptions {
+  maxNodes?: number;
+  report?: (nodes: number, depth: number, exhausted: boolean) => void;
   cancelled?: () => boolean;
   random?: () => number;
   now?: () => number;
@@ -118,17 +120,29 @@ export async function chooseMove(
   const deadline = slice + budget.ms;
   const moves = ordered(legalMoves(state));
   if (moves.length <= 1) return moves[0] ?? null;
-  if (level === 'Easy') return moves[Math.floor(random() * moves.length)]!;
+  if (level === 'Easy') {
+    // Every legal turn retains a ticket, even when a promotion is available.
+    const minimum = Math.min(...moves.map((m) => m.captures.length));
+    const weights = moves.map((m) => 1 + Number(m.promotes) * 2 + m.captures.length - minimum);
+    let ticket = random() * weights.reduce((a, b) => a + b, 0);
+    return moves.find((_, i) => (ticket -= weights[i]!) < 0) ?? moves[0]!;
+  }
   // Discard the real undo history for simulations only. No engine data is mutated.
   const root: GameState = { ...state, history: [] };
   let best = moves[0]!,
-    nodes = 0;
+    nodes = 0,
+    completed = 0;
+  function finish(exhausted: boolean) {
+    options.report?.(nodes, completed, exhausted);
+    return best;
+  }
   const extra = level === 'Expert' ? 3 : level === 'Hard' ? 1 : 0;
   for (let depth = 1; depth <= budget.depth; depth++) {
     const pass = iteration(root, moves, depth, extra);
     for (;;) {
       if (cancelled()) return null;
-      if (nodes >= budget.nodes || now() >= deadline) return best;
+      if (nodes >= Math.min(options.maxNodes ?? budget.nodes, budget.nodes) || now() >= deadline)
+        return finish(true);
       if (now() - slice >= 7) {
         await pause();
         slice = now();
@@ -136,8 +150,9 @@ export async function chooseMove(
       }
       const result = pass.next();
       if (result.done) {
+        completed = depth;
         best = result.value.move;
-        if (result.value.score >= WIN - 1) return best;
+        if (result.value.score >= WIN - 1) return finish(false);
         moves.splice(moves.indexOf(best), 1);
         moves.unshift(best);
         break;
@@ -145,5 +160,5 @@ export async function chooseMove(
       nodes++;
     }
   }
-  return best;
+  return finish(false);
 }

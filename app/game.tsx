@@ -27,10 +27,12 @@ function Play({ match, error }: { match: Match; error: string }) {
     createGameSession(match.engine),
     library.commit,
     match.difficulty,
+    match.computerSide,
   );
   return (
     <GameScreen
       names={match.names}
+      computerSide={match.computerSide}
       difficulty={match.difficulty}
       onReply={reply}
       saveError={error}

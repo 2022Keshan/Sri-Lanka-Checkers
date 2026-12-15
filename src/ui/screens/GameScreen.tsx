@@ -24,6 +24,7 @@ import type { GameSession } from '@state/gameSession';
 
 export interface GameScreenProps {
   readonly names?: Names;
+  readonly computerSide?: keyof Names | undefined;
   readonly difficulty?: Difficulty | undefined;
   readonly onReply?: GameSessionController['reply'];
   readonly saveError?: string;
@@ -60,6 +61,7 @@ export function GameScreen({
   session,
   names,
   difficulty,
+  computerSide = 'ebony',
   onReply,
   saveError,
   focused,
@@ -73,17 +75,33 @@ export function GameScreen({
   const { width } = useWindowDimensions();
   const thinking =
     !!difficulty &&
-    session.engineState.turn === 'ebony' &&
+    session.engineState.turn === computerSide &&
     session.engineState.status.kind === 'active';
-  const view = useMemo(() => buildGameView(session, thinking), [session, thinking]);
   const [restartVisible, setRestartVisible] = useState(false);
   const [leaveVisible, setLeaveVisible] = useState(false);
-  useComputerTurn(
+  const frame = useComputerTurn(
     session.engineState,
     difficulty,
     !!focused && !leaveVisible && !restartVisible,
     onReply,
+    computerSide,
   );
+  const view = useMemo(
+    () =>
+      buildGameView(
+        frame
+          ? {
+              ...session,
+              selected: frame.move.from,
+              chainFrom: frame.move.from,
+              pendingPath: frame.move.path.slice(0, frame.step),
+            }
+          : session,
+        thinking,
+      ),
+    [session, thinking, frame],
+  );
+  const openingOnly = difficulty && computerSide === 'ivory' && session.engineState.ply <= 1;
 
   // First-frame estimate before the slot reports its real size.
   const fallback = computeBoardMetrics({
@@ -117,7 +135,7 @@ export function GameScreen({
     {
       key: 'undo',
       label: 'Undo',
-      onPress: view.canUndo && !view.chainActive ? onUndo : undefined,
+      onPress: view.canUndo && !openingOnly && (thinking || !view.chainActive) ? onUndo : undefined,
     },
     {
       key: 'restart',
@@ -210,7 +228,7 @@ export function GameScreen({
 
         <Text testID="game-note" style={styles.note} maxFontSizeMultiplier={layout.maxFontScale}>
           {saveError ||
-            (view.chainActive
+            (view.chainActive && !thinking
               ? 'Finish this capture to save the turn.'
               : active
                 ? difficulty
@@ -238,7 +256,7 @@ export function GameScreen({
         title="Leave match?"
         message={
           saveError ||
-          (view.chainActive
+          (view.chainActive && !thinking
             ? 'Your last completed turn is saved. You’ll replay this capture from the start.'
             : 'Your completed turns will be saved. Choose Continue Game to return.')
         }

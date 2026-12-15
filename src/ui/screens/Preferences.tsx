@@ -56,8 +56,10 @@ function NameFields({
   change,
   prefix,
   computer = false,
+  computerSide = 'ebony',
 }: {
   computer?: boolean;
+  computerSide?: keyof Names | undefined;
   names: Names;
   change: (n: Names) => void;
   prefix: string;
@@ -65,11 +67,15 @@ function NameFields({
   return (
     <>
       {(['ivory', 'ebony'] as const)
-        .filter((side) => !computer || side === 'ivory')
+        .filter((side) => !computer || side !== computerSide)
         .map((side) => (
           <View key={side}>
             <Text style={s.body}>
-              {side === 'ivory' ? 'Player 1 · Ivory · moves first' : 'Player 2 · Ebony'}
+              {computer
+                ? 'Your name'
+                : side === 'ivory'
+                  ? 'Player 1 · Ivory · moves first'
+                  : 'Player 2 · Ebony'}
             </Text>
             <TextInput
               accessibilityLabel={prefix + ' ' + defaults.names[side]}
@@ -98,17 +104,29 @@ export function ModesScreen({
 }: {
   initial: Names;
   replace: boolean;
-  start: (names: Names, difficulty?: Difficulty) => void;
+  start: (names: Names, difficulty?: Difficulty, computerSide?: keyof Names) => void;
   back: () => void;
 }) {
   const [names, setNames] = useState(initial);
   const [confirm, setConfirm] = useState(false);
   const [computer, setComputer] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>('Medium');
-  const begin = () =>
-    computer
-      ? start({ ...cleanNames(names), ebony: 'Computer' }, difficulty)
-      : start(cleanNames(names));
+  const [colour, setColour] = useState('Ivory');
+  const begin = () => {
+    const players = cleanNames(names);
+    if (!computer) return start(players);
+    if (colour === 'Ebony' || (colour === 'Random' && Math.random() < 0.5)) {
+      return start(
+        {
+          ivory: 'Computer',
+          ebony: players.ivory === defaults.names.ivory ? defaults.names.ebony : players.ivory,
+        },
+        difficulty,
+        'ivory',
+      );
+    }
+    return start({ ...players, ebony: 'Computer' }, difficulty);
+  };
   const mode = computer ? 'computer' : 'local';
   function option(label: string, selected: boolean, choose: () => void) {
     return (
@@ -145,11 +163,15 @@ export function ModesScreen({
         <Text style={s.heading}>{modes[mode][0]}</Text>
         <Text style={s.body}>
           {computer
-            ? 'Play offline as Ivory. You move first. The computer plays Ebony.'
+            ? 'Ivory moves first. Random assigns your colour when the game starts.'
             : modes.local[1]}
         </Text>
         {computer && (
           <>
+            <Text style={s.link}>Your colour</Text>
+            <View style={s.options}>
+              {['Ivory', 'Ebony', 'Random'].map((c) => option(c, colour === c, () => setColour(c)))}
+            </View>
             <Text style={s.link}>Difficulty</Text>
             <View style={s.options}>
               {levels.map((level) =>
@@ -194,8 +216,10 @@ function NameEditor({
   initial,
   save,
   computer = false,
+  computerSide = 'ebony',
 }: {
   computer?: boolean;
+  computerSide?: keyof Names | undefined;
   title: string;
   initial: Names;
   save: (n: Names) => void;
@@ -212,6 +236,7 @@ function NameEditor({
           setDraft(value);
         }}
         prefix={title}
+        computerSide={computerSide}
         computer={computer}
       />
       <Action
@@ -229,6 +254,7 @@ function NameEditor({
 }
 interface Props {
   computer?: boolean;
+  computerSide?: keyof Names | undefined;
   settings: Settings;
   current: Names | null;
   version: string;
@@ -240,6 +266,7 @@ interface Props {
 }
 export function SettingsScreen({
   computer = false,
+  computerSide = 'ebony',
   settings,
   current,
   version,
@@ -274,6 +301,7 @@ export function SettingsScreen({
       />
       {current && (
         <NameEditor
+          computerSide={computerSide}
           computer={computer}
           title="Current match names"
           initial={current}

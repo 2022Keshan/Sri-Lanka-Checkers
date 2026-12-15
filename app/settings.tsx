@@ -12,6 +12,7 @@ export default function SettingsRoute() {
     <SettingsScreen
       version={config.expo.version}
       error={[settingsError, gameError].filter(Boolean).join(' ')}
+      computerSide={match?.computerSide}
       computer={match?.mode === 'computer'}
       current={match && unfinished(match) ? match.names : null}
       settings={settings}

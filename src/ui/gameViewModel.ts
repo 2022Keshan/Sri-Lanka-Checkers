@@ -91,7 +91,7 @@ export function buildHighlights(
     }
   }
 
-  if (computerTurn || session.engineState.status.kind !== 'active') {
+  if ((computerTurn && session.selected === null) || session.engineState.status.kind !== 'active') {
     return highlights;
   }
 
@@ -111,7 +111,7 @@ export function buildHighlights(
     highlights[session.selected] = 'selected';
   }
 
-  for (const option of destinationOptions(session)) {
+  for (const option of computerTurn ? [] : destinationOptions(session)) {
     highlights[option.square] = option.captures ? 'capture-destination' : 'legal-destination';
   }
 

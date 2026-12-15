@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { sounds } from '../audio/sounds';
+import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { legalMoves, type GameState, type Move } from '@core/index';
 import { chooseMove, type Difficulty } from '../ai/computer';
@@ -7,14 +8,18 @@ export function useComputerTurn(
   position: GameState,
   difficulty: Difficulty | undefined,
   active: boolean,
-  reply: ((position: GameState, move: Move) => void) | undefined,
+  reply: ((position: GameState, move: Move, presented?: boolean) => void) | undefined,
+  computerSide: GameState['turn'] = 'ebony',
 ) {
+  const [frame, setFrame] = useState<{ position: GameState; move: Move; step: number } | null>(
+    null,
+  );
   useEffect(() => {
     if (
       !difficulty ||
       !reply ||
       !active ||
-      position.turn !== 'ebony' ||
+      position.turn !== computerSide ||
       position.status.kind !== 'active'
     )
       return;
@@ -23,6 +28,7 @@ export function useComputerTurn(
     let completed = false;
     function stop() {
       generation++;
+      setFrame(null);
       clearTimeout(timer);
     }
     const schedule = (foreground: boolean) => {
@@ -35,8 +41,19 @@ export function useComputerTurn(
           cancelled() ? null : legalMoves(position)[0],
         );
         if (move && !cancelled()) {
-          completed = true;
-          reply(position, move);
+          const present = (step: number) => {
+            if (cancelled()) return;
+            if (move.captures.length > 1 && step < move.path.length) {
+              setFrame({ position, move, step });
+              if (step > 0) sounds.play('jump');
+              timer = setTimeout(() => present(step + 1), 280);
+              return;
+            }
+            completed = true;
+            setFrame(null);
+            reply(position, move, true);
+          };
+          present(0);
         }
       }, 350);
     };
@@ -46,5 +63,6 @@ export function useComputerTurn(
       stop();
       sub.remove();
     };
-  }, [position, difficulty, active, reply]);
+  }, [position, difficulty, active, reply, computerSide]);
+  return active && frame?.position === position ? frame : null;
 }
