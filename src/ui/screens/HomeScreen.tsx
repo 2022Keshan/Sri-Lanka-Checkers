@@ -1,3 +1,4 @@
+import config from '../../../app.json';
 import { Action } from './Preferences';
 import { withClick } from '../../audio/sounds';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -20,7 +21,7 @@ import {
 import { Emblem } from '../components/Emblem';
 import { FeltBackdrop, WoodGrain } from '../components/Texture';
 
-export const RULES_STATUS_LABEL = `Rules approved - v${RULE_SET_VERSION}`;
+export const RULES_STATUS_LABEL = `Family rules v${RULE_SET_VERSION}`;
 
 export interface HomeScreenProps {
   /** Starts a fresh two-player match. Absent only in isolated component tests. */
@@ -161,7 +162,7 @@ export default function HomeScreen({
             numberOfLines={1}
             maxFontSizeMultiplier={layout.maxFontScale}
           >
-            v0.1.0 · wooden theme
+            Version {config.expo.version}
           </Text>
         </View>
       </ScrollView>

@@ -11,7 +11,11 @@ A mobile implementation of **traditional Sri Lankan Dam (checkers)** on a **12×
 | Stack | React Native 0.88 + Expo SDK 58 + TypeScript |
 | First game mode | Offline two-player (hot-seat) |
 | Repo | https://github.com/2022Keshan/Sri-Lanka-Checkers |
-| Status | [M9 history, statistics and replay](docs/M9_HISTORY_STATISTICS_ACCEPTANCE_REPORT.md) awaits device acceptance. |
+| Status | [M10 Android release preparation](docs/M10_RELEASE_READINESS_REPORT.md) is local. Standalone testing pending. |
+
+## Android release preparation
+
+The offline feature set is frozen. See the [build guide](docs/ANDROID_BUILD_GUIDE.md), [device checks](docs/ANDROID_DEVICE_ACCEPTANCE_CHECKLIST.md), [release issues](docs/RELEASE_BLOCKERS.md) and [Play checklist](docs/GOOGLE_PLAY_RELEASE_CHECKLIST.md). The provisional ID and starter imagery must be resolved before distribution. Expo export alone produces no installable application.
 
 ## Review offline matches
 

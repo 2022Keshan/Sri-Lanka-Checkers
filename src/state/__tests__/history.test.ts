@@ -283,3 +283,61 @@ it('calculates both streaks, draws in denominator, times and separate local wins
   });
   expect(statistics([])).toMatchObject({ rate: 0, average: 0, current: 0 });
 });
+
+describe('interrupted result delivery', () => {
+  it('recovers exactly once when only the terminal write survived', async () => {
+    const { db, store, finish } = await setup('ivory');
+    finish();
+    await db.flush();
+    store.data.delete(historyKey);
+    for (let i = 0; i < 2; i++) {
+      const cold = createLibrary(store);
+      await cold.load();
+      await cold.flush();
+      expect(cold.snapshot().match).toBeNull();
+      expect(cold.snapshot().history).toHaveLength(1);
+      expect(cold.snapshot().history[0]).toMatchObject({
+        id: 'one',
+        computer: 'ivory',
+        winner: 'ivory',
+      });
+    }
+  });
+  it.each(['delete', 'clear'])('respects intentional %s on relaunch', async (action) => {
+    const { db, store, finish } = await setup();
+    finish();
+    await db.flush();
+    if (action === 'delete') db.remove('one');
+    else db.clear();
+    await db.flush();
+    const cold = createLibrary(store);
+    await cold.load();
+    expect(cold.snapshot().history).toEqual([]);
+  });
+  it('distinguishes a second finish after undo and preserves earlier games', async () => {
+    const { db, store, finish } = await setup();
+    finish();
+    await db.flush();
+    const back = undo(end);
+    db.commit(end, back);
+    await db.flush();
+    const old = JSON.parse(store.data.get(historyKey)!);
+    const active = createLibrary(store);
+    await active.load();
+    expect(active.snapshot().history).toEqual([]);
+    expect(active.snapshot().match).not.toBeNull();
+    db.commit(back, end, false, move);
+    await db.flush();
+    store.data.set(historyKey, encodeHistory([{ ...row, id: 'previous' }], old.receipt));
+    const cold = createLibrary(store);
+    await cold.load();
+    expect(cold.snapshot().history.map((r) => r.id)).toEqual(['one', 'previous']);
+  });
+  it('does not import unmarked legacy completions', async () => {
+    const store = disk();
+    store.data.set(gameKey, encode({ ...base, engine: end }));
+    const cold = createLibrary(store);
+    await cold.load();
+    expect(cold.snapshot().history).toEqual([]);
+  });
+});

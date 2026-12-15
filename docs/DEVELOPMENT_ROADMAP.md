@@ -1,7 +1,7 @@
 # Development Roadmap
 
 Status: in progress
-Current milestone: **M9 history, statistics and replay awaiting device review.**
+Current milestone: **M10 Android preparation, awaiting standalone acceptance.**
 
 Each milestone is small enough to review in one pass and ends with something demonstrable. No milestone starts before the previous one is accepted.
 
@@ -23,7 +23,7 @@ Development and validation are local. Every milestone must run, in order, `npm c
 | M7 | Player vs Computer | Accepted and published at fb58525 | M6 |
 | M8 | Gameplay assistance and polish | Offline hints, movement, tactile feedback and accessible preferences, published at 11b6cc1 | M7-R1 |
 | M9 | Offline history and statistics | 200 completed matches, active time, read-only replay and confirmed deletion | M8 |
-| Later | Release and online play | Scope and timing undecided | Separate approval |
+| M10 | Android preparation | Offline feature freeze, build profiles and release gates | M9 provisionally accepted |
 
 ## M0 — Architecture & documentation
 
@@ -133,7 +133,11 @@ See the [M8 acceptance checklist and validation](M8_GAMEPLAY_POLISH_ACCEPTANCE_R
 
 ## M9 Offline history and statistics
 
-See the [M9 acceptance report](M9_HISTORY_STATISTICS_ACCEPTANCE_REPORT.md). Device review and acceptance remain pending. No further milestone has started.
+See the [M9 acceptance report](M9_HISTORY_STATISTICS_ACCEPTANCE_REPORT.md). Provisionally accepted for M10. Device review is pending.
+
+## M10 Android preparation
+
+See [readiness report](M10_RELEASE_READINESS_REPORT.md). The initial public release remains blocked on owner decisions, signed builds and device acceptance. No further milestone has started.
 
 ## M7 Player vs Computer
 

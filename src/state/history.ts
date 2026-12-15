@@ -94,9 +94,10 @@ function valid(v: Result) {
       : side(v.winner) && ['all-captured', 'no-moves'].includes(v.reason))
   );
 }
-export function encodeHistory(list: Result[]) {
+export function encodeHistory(list: Result[], receipt?: string) {
   return JSON.stringify({
     version: 1,
+    receipt,
     records: list.map(({ replay, ...item }) => ({
       item,
       check: checksum(JSON.stringify(item)),

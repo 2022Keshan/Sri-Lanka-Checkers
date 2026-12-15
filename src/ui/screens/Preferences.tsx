@@ -99,10 +99,9 @@ function NameFields({
     </>
   );
 }
-const modes: Record<Mode, [string, string]> = {
+const modes: Record<Exclude<Mode, 'online'>, [string, string]> = {
   local: ['Local Multiplayer', 'Play against another person on the same device.'],
   computer: ['Player vs Computer', 'Challenge a computer opponent at different difficulty levels.'],
-  online: ['Online Multiplayer', 'Play against other players online.'],
 };
 export function ModesScreen({
   initial,
@@ -191,19 +190,6 @@ export function ModesScreen({
         <NameFields computer={computer} names={names} change={setNames} prefix="Player" />
         <Action label="Start Game" primary run={() => (replace ? setConfirm(true) : begin())} />
       </View>
-      {(['online'] as const).map((mode) => (
-        <View
-          key={mode}
-          accessible
-          accessibilityState={{ disabled: true }}
-          accessibilityLabel={modes[mode][0] + ', Coming Soon. ' + modes[mode][1]}
-          style={s.later}
-        >
-          <Text style={s.heading}>{modes[mode][0]}</Text>
-          <Text style={s.link}>Coming Soon</Text>
-          <Text style={s.body}>{modes[mode][1]}</Text>
-        </View>
-      ))}
       <ConfirmDialog
         testID="replace"
         visible={confirm}

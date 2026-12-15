@@ -49,7 +49,7 @@ describe('RulesScreen', () => {
   it('shows the approved rules version', async () => {
     await render(<RulesScreen />);
 
-    expect(screen.getByText('Approved rules · v1.0.0')).toBeOnTheScreen();
+    expect(screen.getByText('Family rules · v1.0.0')).toBeOnTheScreen();
   });
 
   it('returns to the game through the back control', async () => {

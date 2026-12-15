@@ -41,7 +41,8 @@ it('offers local and computer setup with online unavailable', async () => {
   );
   expect(screen.getByText('Local Multiplayer')).toBeOnTheScreen();
   expect(screen.getByLabelText('Player vs Computer')).toBeEnabled();
-  expect(screen.getByLabelText(/Online Multiplayer, Coming Soon/)).toBeDisabled();
+  expect(screen.queryByText(/Online Multiplayer|Coming Soon/i)).toBeNull();
+  expect(screen.queryByLabelText(/Online Multiplayer/i)).toBeNull();
   await fireEvent.changeText(screen.getByLabelText('Player Ivory'), '  Mal  ');
   await fireEvent.changeText(screen.getByLabelText('Player Ebony'), ' ');
   await press('Start Game');

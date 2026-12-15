@@ -24,6 +24,7 @@ import {
 export type Mode = 'local' | 'computer' | 'online';
 export interface Match {
   id?: string;
+  finalization?: string | undefined;
   duration?: number;
   paths?: string[];
   mode: Mode;
@@ -85,6 +86,10 @@ export function decode(raw: string): Match {
   if (engine.history.length !== engine.ply) throw Error('Incomplete history');
   return {
     id: typeof v.id === 'string' && /^[a-z0-9-]{1,100}$/.test(v.id) ? v.id : 'legacy-' + v.created,
+    finalization:
+      typeof v.finalization === 'string' && v.finalization.length <= 100
+        ? v.finalization
+        : undefined,
     duration: Number.isSafeInteger(v.duration) && v.duration >= 0 ? v.duration : 0,
     paths:
       Array.isArray(v.paths) &&
@@ -120,6 +125,7 @@ export function createLibrary(storage: StoragePort, clock = () => performance.no
   }
   let loading: Promise<void> | undefined;
   async function read() {
+    let terminal: Match | undefined;
     let settings = defaults,
       match: Match | null = null,
       gameError = '',
@@ -134,6 +140,10 @@ export function createLibrary(storage: StoragePort, clock = () => performance.no
       if (raw !== null) {
         const restored = decode(raw);
         if (unfinished(restored)) match = restored;
+        else if (restored.finalization) {
+          terminal = restored;
+          receipt = restored.finalization;
+        }
       }
     } catch {
       gameError = 'The saved match could not be restored. You can start a new game.';
@@ -143,6 +153,17 @@ export function createLibrary(storage: StoragePort, clock = () => performance.no
       let history: Result[];
       try {
         history = decodeHistory(rawHistory);
+        // A receipt survives intentional removal of the result. Never infer a
+        // pending write from a missing row in an older, unmarked terminal save.
+        const committed = rawHistory === null ? undefined : JSON.parse(rawHistory).receipt;
+        receipt = terminal?.finalization ?? committed;
+        if (terminal && terminal.finalization !== committed) {
+          const recovered = result(terminal);
+          if (recovered) {
+            history = merge([recovered], history);
+            void archive(history);
+          }
+        }
       } catch {
         history = [];
         update({ historyError: 'History data was damaged.' });
@@ -218,7 +239,10 @@ export function createLibrary(storage: StoragePort, clock = () => performance.no
 
   let unread = false;
   const removed = new Set<string>();
-  const archive = writer<Result[]>(historyKey, 'historyError', encodeHistory);
+  let receipt: string | undefined;
+  const archive = writer<Result[]>(historyKey, 'historyError', (rows) =>
+    encodeHistory(rows, receipt),
+  );
   function merge(fresh: Result[], old: Result[]) {
     const ids = new Set(fresh.map((r) => r.id));
     return [...fresh, ...old.filter((r) => !ids.has(r.id))]
@@ -303,7 +327,12 @@ export function createLibrary(storage: StoragePort, clock = () => performance.no
       saved,
       ...(restart ? { ...identity(), created: saved } : {}),
     };
-    if (engine.status.kind !== 'active') since = null;
+    // Each re-finish after Undo gets a different receipt even for the same match.
+    next.finalization = engine.status.kind === 'active' ? undefined : identity().id;
+    if (next.finalization) {
+      since = null;
+      receipt = next.finalization;
+    }
     save(next);
     if (!restart && previous.status.kind !== 'active' && m.id) remove(m.id);
     const row = result(next);

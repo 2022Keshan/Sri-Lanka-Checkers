@@ -55,6 +55,6 @@ describe('HomeScreen', () => {
   it('shows the current version', async () => {
     await render(<HomeScreen />);
 
-    expect(screen.getByText('v0.1.0 · wooden theme')).toBeOnTheScreen();
+    expect(screen.getByText('Version 1.0.0')).toBeOnTheScreen();
   });
 });

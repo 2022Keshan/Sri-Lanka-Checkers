@@ -154,7 +154,7 @@ export function RulesScreen({ onBack }: RulesScreenProps) {
             numberOfLines={1}
             maxFontSizeMultiplier={layout.maxFontScale}
           >
-            {`Approved rules · v${RULE_SET_VERSION}`}
+            {`Family rules · v${RULE_SET_VERSION}`}
           </Text>
         </View>
 

@@ -1,21 +1,25 @@
 # Development Progress Report
 
-Updated 2026-12-15. M8 published. M9 awaits device review.
+Updated 2026-12-15. M9 provisionally accepted. M10 Android preparation completed locally.
 
 ## Status
 
 | Item | State |
 |---|---|
 | Overall phase | Offline Local Multiplayer and Player vs Computer |
-| Current milestone | [M9 history, statistics and replay](M9_HISTORY_STATISTICS_ACCEPTANCE_REPORT.md) |
+| Current milestone | [M10 release preparation](M10_RELEASE_READINESS_REPORT.md) |
 | Next milestone | No subsequent milestone started |
 | Blocking item | User's physical-device acceptance of the complete match flow |
 | Engine code | Frozen since M3.7; M5 changes no engine API, behaviour or serialization |
 | App scaffold | Expo SDK 58, React Native 0.88.1, TypeScript 6 |
-| Android device check | M8 and M9 device checks unconfirmed |
+| Android device check | Standalone preview installation and acceptance pending |
 | Board size | **12×12, 30 pieces** (approved rule set v1.0.0) |
-| Git | M8 published at `11b6cc1`. M9 local only. |
+| Git | M8 published at `11b6cc1`. M9 and M10 local only. |
 | Validation | Local only; GitHub Actions disabled 2026-12-08 (ADR-014) |
+
+## M10 results
+
+The M9 baseline passed 641 tests. The offline release profiles, permissions, production labels and result recovery were prepared. All 646 tests passed in both runs with 93.61% repository branch coverage. Expo Doctor remains at 19/20. Android export passed. There is no APK, AAB, signed-device acceptance or publication. [Release issues](RELEASE_BLOCKERS.md) and [owner decisions](M10_RELEASE_READINESS_REPORT.md) remain open.
 
 ## M9 results
 
